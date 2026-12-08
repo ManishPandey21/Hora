@@ -40,6 +40,15 @@ PLANET_KARAKA = {
 }
 
 
+def _ord(n: int) -> str:
+    """Ordinal: 1->1st, 2->2nd, 3->3rd, 11->11th, 12->12th ..."""
+    if 10 <= n % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 def _find(planets, name):
     for p in planets:
         if p["name"] == name:
@@ -76,7 +85,7 @@ def build_rule_based(k: dict) -> dict:
     lp = _find(planets, lagnesh)
     if lp:
         pers.append(
-            f"The Lagna lord {lagnesh} sits in the {lp['house']}th house in {lp['sign']} "
+            f"The Lagna lord {lagnesh} sits in the {_ord(lp['house'])} house in {lp['sign']} "
             f"({_dignity_phrase(lp)}), directing the native's drive toward "
             f"{HOUSE_THEMES[lp['house']]}."
         )
@@ -94,7 +103,7 @@ def build_rule_based(k: dict) -> dict:
     tl = _find(planets, tenth_lord)
     if tl:
         career.append(
-            f"The 10th lord {tenth_lord} is in the {tl['house']}th house in {tl['sign']} "
+            f"The 10th lord {tenth_lord} is in the {_ord(tl['house'])} house in {tl['sign']} "
             f"({_dignity_phrase(tl)}), shaping profession through "
             f"{HOUSE_THEMES[tl['house']]}."
         )
@@ -116,15 +125,15 @@ def build_rule_based(k: dict) -> dict:
         lp2 = _find(planets, lord)
         if lp2:
             wealth.append(
-                f"The {h}th lord {lord} is in the {lp2['house']}th house in {lp2['sign']} "
+                f"The {_ord(h)} lord {lord} is in the {_ord(lp2['house'])} house in {lp2['sign']} "
                 f"({_dignity_phrase(lp2)})."
             )
         occ = _planets_in_house(planets, h)
         if occ:
-            wealth.append(f"{_join(occ)} occupy the {h}th house ({HOUSE_THEMES[h]}).")
+            wealth.append(f"{_join(occ)} occupy the {_ord(h)} house ({HOUSE_THEMES[h]}).")
     jup = _find(planets, "Jupiter")
     if jup:
-        wealth.append(f"Jupiter, karaka of wealth, is in the {jup['house']}th house in "
+        wealth.append(f"Jupiter, karaka of wealth, is in the {_ord(jup['house'])} house in "
                       f"{jup['sign']} ({_dignity_phrase(jup)}).")
     areas["Wealth (2nd & 11th)"] = wealth
 
@@ -134,7 +143,7 @@ def build_rule_based(k: dict) -> dict:
     sl = _find(planets, seventh_lord)
     if sl:
         rel.append(
-            f"The 7th lord {seventh_lord} is in the {sl['house']}th house in {sl['sign']} "
+            f"The 7th lord {seventh_lord} is in the {_ord(sl['house'])} house in {sl['sign']} "
             f"({_dignity_phrase(sl)}), describing the partner and partnership."
         )
     seventh = _planets_in_house(planets, 7)
@@ -143,7 +152,7 @@ def build_rule_based(k: dict) -> dict:
                    f"({_karakas(seventh)}).")
     ven = _find(planets, "Venus")
     if ven:
-        rel.append(f"Venus, karaka of marriage, is in the {ven['house']}th house in "
+        rel.append(f"Venus, karaka of marriage, is in the {_ord(ven['house'])} house in "
                    f"{ven['sign']} ({_dignity_phrase(ven)}); the Navamsha (D9) refines "
                    "all marriage judgements and should be read alongside.")
     mangal = next((y for y in k["yogas"] if y["name"].startswith("Mangal")), None)
@@ -157,7 +166,7 @@ def build_rule_based(k: dict) -> dict:
     md, ad, pd = act["mahadasha"], act["antardasha"], act["pratyantardasha"]
     if md:
         mdp = _find(planets, md)
-        where = f"in the {mdp['house']}th house in {mdp['sign']} ({_dignity_phrase(mdp)})" if mdp else ""
+        where = f"in the {_ord(mdp['house'])} house in {mdp['sign']} ({_dignity_phrase(mdp)})" if mdp else ""
         dasha_lines.append(
             f"The native currently runs the {md} Mahadasha. {md} {where} governs "
             f"{PLANET_KARAKA.get(md,'its significations')}, so its house and dignity set "

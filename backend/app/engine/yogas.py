@@ -15,6 +15,14 @@ from . import constants as C
 _KENDRA = {1, 4, 7, 10}
 _TRIKONA = {1, 5, 9}
 
+def _ord(n: int) -> str:
+    if 10 <= n % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
 
 def _house_from(ref_sign: int, sign: int) -> int:
     return ((sign - ref_sign) % 12) + 1
@@ -45,7 +53,7 @@ def detect_gajakesari(positions, lagna_sign) -> dict | None:
             "present": True,
             "strength": 0.7,
             "planets": ["Jupiter", "Moon"],
-            "basis": f"Jupiter is in a kendra ({dist}th) from the Moon, forming "
+            "basis": f"Jupiter is in a kendra ({_ord(dist)}) from the Moon, forming "
                      "Gajakesari — classically giving intelligence, repute and "
                      "lasting fortune (BPHS, Nabhasa/lunar yogas).",
         }
@@ -89,7 +97,7 @@ def detect_mahapurusha(positions, lagna_sign) -> list[dict]:
                 "planets": [planet],
                 "house": house,
                 "basis": f"{planet} is in its own/exaltation sign and in a kendra "
-                         f"({house}th) from Lagna, forming {yoga_name} — a "
+                         f"({_ord(house)}) from Lagna, forming {yoga_name} — a "
                          "Pancha Mahapurusha yoga conferring marked, lasting eminence.",
             })
     return out
@@ -195,9 +203,9 @@ def detect_mangal_dosha(positions, lagna_sign) -> dict:
     present = lagna_hit or moon_hit
     refs = []
     if lagna_hit:
-        refs.append(f"{from_lagna}th from Lagna")
+        refs.append(f"{_ord(from_lagna)} from Lagna")
     if moon_hit:
-        refs.append(f"{from_moon}th from Moon")
+        refs.append(f"{_ord(from_moon)} from Moon")
     return {
         "name": "Mangal Dosha (Kuja Dosha)",
         "present": present,

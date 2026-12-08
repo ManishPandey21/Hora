@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ivory: #fdfcf7;
+  --indigo: #1e1b4b;
+  --gold: #b08d3f;
+}
+
+html, body {
+  background: var(--ivory);
+  color: var(--indigo);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 15% 10%, rgba(176, 141, 63, 0.06), transparent 40%),
+    radial-gradient(circle at 85% 0%, rgba(30, 27, 75, 0.05), transparent 35%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-gold-pale/70 bg-ivory-50 shadow-card;
+  }
+  .label {
+    @apply block text-xs font-medium uppercase tracking-wide text-indigo-ink/70 mb-1;
+  }
+  .input {
+    @apply w-full rounded-lg border border-gold-pale bg-white px-3 py-2 text-sm text-indigo-night
+      outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/30;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-ink px-5 py-2.5
+      text-sm font-semibold text-ivory-50 transition hover:bg-indigo-night
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gold-pale
+      bg-white px-4 py-2 text-sm font-medium text-indigo-ink transition hover:bg-ivory-100;
+  }
+  .tab {
+    @apply relative whitespace-nowrap px-4 py-2.5 text-sm font-medium text-indigo-ink/60
+      transition hover:text-indigo-ink;
+  }
+  .tab-active {
+    @apply text-indigo-ink;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium;
+  }
+}
+
+/* Smooth tooltip */
+.planet-tip {
+  pointer-events: none;
+}
+
+/* ---------------- Print / PDF ---------------- */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-break { break-before: page; }
+  .card { box-shadow: none !important; border-color: #d8cba6 !important; }
+  .print-grid { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 1rem; }
+  main { max-width: none !important; padding: 0 !important; }
+}
