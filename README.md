@@ -189,6 +189,47 @@ cd backend && source .venv/bin/activate && PYTHONPATH=. pytest -q
 See **[docs/METHODOLOGY.md](docs/METHODOLOGY.md)** for the classical formulas,
 ayanamsa handling and tradition-dependent choices.
 
+## Blind Validation & Benchmarking
+
+A separate module (`backend/app/benchmark/`, CLI `scripts/benchmark.py`, and
+`/api/benchmark/*` endpoints) stress-tests both halves of the system against
+verified charts of well-known figures (`backend/tests/famous_charts.json`).
+
+**1 — Engine math audit.** Runs the `pyswisseph` engine on each subject and checks
+external facts (e.g. Gandhi's documented Libra Lagna), internal invariants
+(Vimshottari sums to 120 y, each planet's sign matches its longitude, D1/D9/D10/D7
+re-derivation) and a committed **engine baseline** within **±0.05°**. Jagannatha
+Hora — the de-facto reference tool — also runs on Swiss Ephemeris + Lahiri, so our
+longitudes are equivalent by construction; the baseline makes that a testable
+artifact.
+
+**2 — Strict blind protocol (zero-cheat).** Before any prediction, the chart is
+**anonymised**: the name, place, lat/lon and **every calendar date/year** are
+stripped, and dashas are converted to **age ranges** (e.g. *"Age 22.4–25.1: Jupiter
+MD / Saturn AD"*) so a frontier LLM cannot recognise a famous birth date and
+reverse-engineer the identity. A hard `assert_no_leak` gate refuses to send any
+payload containing a 4-digit year or an identity token. The LLM returns a
+structured BPHS prediction — core career/domain, personality/stature, and the top-5
+predicted life-event **age windows**, each citing a BPHS rule.
+
+**3 — Unmasking scorecard.** The locked blind prediction is scored 0–100 on
+**Domain Match**, **Timing Accuracy** (age windows vs. real milestones, ±1 yr) and
+**BPHS Grounding** (every cited placement must exist in the chart JSON — hallucinated
+placements are detected and penalised), then exported as a Markdown/HTML
+**Validation Report** (`Blind ID → Real Name → Predicted vs. Actual → Score → tuning
+notes`).
+
+```bash
+cd backend && source .venv/bin/activate
+python -m scripts.benchmark audit                 # math audit (offline)
+python -m scripts.benchmark blind                 # blind predictions (needs an LLM key)
+python -m scripts.benchmark evaluate              # score locked predictions
+python -m scripts.benchmark all -o report.md      # audit → blind → evaluate → report
+```
+
+The blind step needs `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`) in the engine env;
+every other step is fully offline and deterministic.
+
 ## Disclaimer
 
 Predictions describe classical Jyotisha tendencies and timing per *Brihat

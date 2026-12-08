@@ -256,6 +256,44 @@ an embedded A4 print stylesheet, and `pdf.py` converts it with **WeasyPrint**.
 Because the report is built from the already-computed Kundali JSON, the PDF and
 the live dashboard can never disagree.
 
+## 13. Blind validation & benchmarking
+
+The benchmark module (`app/benchmark/`) validates the engine and the prediction
+pipeline against verified charts of well-known figures without letting the AI cheat.
+
+**Math audit.** Three check kinds per subject: *external* (independently documented
+facts such as a known Lagna sign), *invariant* (Vimshottari total = 120 y; nakshatra
+lord = dasha start lord; every planet's sign equals ⌊longitude/30⌋; D1/D9/D10/D7
+re-derivation), and *regression* against a committed engine baseline within **±0.05°**.
+Because Jagannatha Hora also uses Swiss Ephemeris + Lahiri, our longitudes equal its
+by construction; the committed baseline (`tests/famous_charts_baseline.json`,
+regenerated only on an intentional engine change) turns that into a testable artifact.
+
+**Anti-leakage (zero-cheat).** Frontier models can recognise a famous birth date and
+reverse-engineer the person, so the blind payload is stripped of the name, place,
+latitude/longitude and **all calendar dates/years**. Vimshottari periods are converted
+to **age ranges** relative to birth:
+
+```
+age = (period_boundary − birth_instant) / 365.2425 days
+```
+
+A hard gate, `assert_no_leak`, scans the serialised payload for any 4-digit year
+(1500–2099) and for identity tokens derived from the name/place, and refuses to send a
+leaking payload. The model receives only D1/D9/D10/D7 positions, dignities, functional
+natures, yogas and the age-range dashas, and is instructed to reason solely from the
+chart and output structured JSON (core career/domain from the 10th + D10 + Lagna-lord
+strength; personality/stature from Lagna, Moon and Raja/Dhana yogas; the top-5
+life-event age windows, each citing a BPHS rule).
+
+**Scorecard.** After the blind prediction is locked, the subject is unmasked and scored
+0–100 on three axes: **Domain Match** (archetype → canonical domain tags), **Timing
+Accuracy** (predicted age windows vs. real milestone ages, ±1 year), and **BPHS
+Grounding** (each cited placement — planet-in-house/sign, dignity, yoga — is parsed and
+verified against the chart JSON; contradictions are reported as hallucinations and
+penalised). The overall score weights timing 0.40, domain 0.35, grounding 0.25, and the
+results export as a Markdown/HTML validation report with per-subject tuning notes.
+
 ## References
 
 - *Brihat Parashara Hora Shastra* (tr. R. Santhanam / G. C. Sharma).
