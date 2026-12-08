@@ -89,6 +89,102 @@ export interface RuleBasedPredictions {
   summary: string;
 }
 
+export interface FunctionalNature {
+  planet: string;
+  nature: string; // Yogakaraka | Benefic | Malefic | Neutral
+  is_yogakaraka: boolean;
+  is_maraka: boolean;
+  owned_houses: number[];
+  natural: string;
+  reason: string;
+}
+
+export interface GemRec {
+  planet: string;
+  stone: string;
+  metal: string;
+  finger: string;
+  day: string;
+  priority: boolean;
+  reason: string;
+}
+export interface GemCaution {
+  planet: string;
+  stone: string;
+  reason: string;
+}
+export interface Mantra {
+  planet: string;
+  deity: string;
+  beej_mantra: string;
+  when: string;
+  purpose: string;
+  reason: string;
+}
+export interface Daana {
+  planet: string;
+  items: string;
+  day: string;
+  reason: string;
+}
+export interface Remedies {
+  layer: string;
+  lagna: string;
+  lagna_lord: string;
+  functional: Record<string, FunctionalNature>;
+  mantras: Mantra[];
+  daana: Daana[];
+  gemstones: { recommended: GemRec[]; cautions: GemCaution[] };
+  notes: string[];
+}
+
+export interface EventFit {
+  type: string;
+  date: string;
+  mahadasha: string | null;
+  antardasha: string | null;
+  significators: string[];
+  matched: string[];
+  points: number;
+}
+export interface RectifyCandidate {
+  rep_local: string;
+  hour: number;
+  minute: number;
+  second: number;
+  start_local: string;
+  end_local: string;
+  slot_minutes: number;
+  lagna_sign: number;
+  lagna_sign_name: string;
+  d9_lagna: string;
+  d10_lagna: string;
+  d7_lagna: string;
+  score: number;
+  match_pct: number;
+  events_fit: EventFit[];
+  kundali: Kundali;
+  ai_rank?: number;
+  ai_note?: string;
+}
+export interface RectifyResult {
+  base_local_time: string;
+  window_minutes: number;
+  step_minutes: number;
+  events: { type: string; date: string }[];
+  total_slots: number;
+  candidates: RectifyCandidate[];
+  best_index: number | null;
+  method: string;
+  ai_available?: boolean;
+  ai_summary?: string;
+}
+export interface LifeEventInput {
+  type: string;
+  date: string;
+  note?: string;
+}
+
 export interface Kundali {
   meta: {
     name: string;
@@ -119,7 +215,10 @@ export interface Kundali {
   panchadha: Record<string, Record<string, string>>;
   dasha: DashaTree;
   yogas: Yoga[];
+  functional?: Record<string, FunctionalNature>;
   predictions: RuleBasedPredictions;
+  remedies?: Remedies;
+  rectified?: boolean;
 }
 
 export interface BirthInput {

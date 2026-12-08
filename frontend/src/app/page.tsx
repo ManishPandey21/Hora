@@ -12,11 +12,13 @@ export default function Home() {
   const [kundali, setKundali] = useState<Kundali | null>(null);
   const [style, setStyle] = useState<"north" | "south">("north");
   const [showForm, setShowForm] = useState(true);
+  const [lastInput, setLastInput] = useState<BirthInput | null>(null);
 
-  async function handleSubmit(input: BirthInput) {
+  async function fetchKundali(input: BirthInput, rectified: boolean) {
     setLoading(true);
     setError("");
     setStyle(input.chart_style);
+    setLastInput(input);
     try {
       const res = await fetch("/api/kundali", {
         method: "POST",
@@ -28,7 +30,9 @@ export default function Home() {
         setError(data.error || data.detail || "Calculation failed.");
         setKundali(null);
       } else {
-        setKundali(data as Kundali);
+        const k = data as Kundali;
+        k.rectified = rectified;
+        setKundali(k);
         setShowForm(false);
       }
     } catch (e) {
@@ -36,6 +40,13 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
+  }
+
+  const handleSubmit = (input: BirthInput) => fetchKundali(input, false);
+
+  function applyRectified(hour: number, minute: number, second: number) {
+    if (!lastInput) return;
+    fetchKundali({ ...lastInput, hour, minute, second }, true);
   }
 
   return (
@@ -96,7 +107,12 @@ export default function Home() {
               <BirthForm onSubmit={handleSubmit} loading={loading} />
             </div>
           )}
-          <Dashboard k={kundali} initialStyle={style} />
+          <Dashboard
+            k={kundali}
+            initialStyle={style}
+            base={lastInput!}
+            onApplyRectified={(h, m, s) => applyRectified(h, m, s)}
+          />
         </div>
       )}
 

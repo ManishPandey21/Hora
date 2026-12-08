@@ -145,7 +145,7 @@ def test_full_build():
         assert 1 <= p["house"] <= 12
         assert p["dignity"]["status"]
     # Vargas present.
-    assert set(k["vargas"].keys()) == {"D1", "D2", "D9", "D10"}
+    assert set(k["vargas"].keys()) == {"D1", "D2", "D7", "D9", "D10"}
     # D1 lagna sign equals rashi lagna.
     assert k["vargas"]["D1"]["lagna_sign"] == k["lagna"]["sign_index"]
     # Dasha + yogas present.

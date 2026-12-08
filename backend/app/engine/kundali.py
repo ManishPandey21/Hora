@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from . import constants as C
-from . import core, dignity, vargas, dasha, yogas
+from . import core, dignity, vargas, dasha, yogas, functional
 
 
 def build_kundali(
@@ -23,6 +23,7 @@ def build_kundali(
     node_type: str = "true",
     varga_list: list[str] | None = None,
     asof_utc: datetime | None = None,
+    include_pratyantar: bool = True,
 ) -> dict:
     core.set_ayanamsa(ayanamsa)
 
@@ -68,10 +69,12 @@ def build_kundali(
     varga_charts = vargas.build_all_vargas(positions, ascendant, varga_list)
 
     vim = dasha.compute_vimshottari(
-        positions["Moon"].longitude, birth_dt_utc, asof_utc
+        positions["Moon"].longitude, birth_dt_utc, asof_utc,
+        include_pratyantar=include_pratyantar,
     )
 
     detected_yogas = yogas.detect_all_yogas(positions, ascendant.sign_index)
+    functional_nature = functional.classify(ascendant.sign_index)
 
     # House lords (whole-sign): which planet lords each of the 12 bhavas.
     house_lords = []
@@ -114,6 +117,7 @@ def build_kundali(
         "panchadha": panchadha,
         "dasha": vim,
         "yogas": detected_yogas,
+        "functional": functional_nature,
     }
 
 

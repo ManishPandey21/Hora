@@ -1,2 +1,5 @@
 """Vedic (Parashara / BPHS) calculation engine built on Swiss Ephemeris."""
-from . import constants, core, dignity, vargas, dasha, yogas, kundali, predictions  # noqa: F401
+from . import (  # noqa: F401
+    constants, core, dignity, vargas, dasha, yogas, kundali, predictions,
+    functional, remedies, rectify,
+)

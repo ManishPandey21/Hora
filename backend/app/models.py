@@ -32,7 +32,7 @@ class KundaliRequest(BaseModel):
 
     ayanamsa: str = Field(default="lahiri")
     node_type: str = Field(default="true")  # "true" | "mean"
-    vargas: list[str] = Field(default_factory=lambda: ["D1", "D2", "D9", "D10"])
+    vargas: list[str] = Field(default_factory=lambda: ["D1", "D2", "D7", "D9", "D10"])
     chart_style: str = Field(default="north")  # UI hint only
 
     # Optional reference instant for dasha "active" marking (defaults: now UTC).
@@ -55,10 +55,11 @@ class KundaliRequest(BaseModel):
     @field_validator("vargas")
     @classmethod
     def _valid_vargas(cls, v: list[str]) -> list[str]:
-        bad = [x for x in v if x not in ("D1", "D2", "D9", "D10")]
+        supported = ("D1", "D2", "D7", "D9", "D10")
+        bad = [x for x in v if x not in supported]
         if bad:
             raise ValueError(f"unsupported vargas: {bad}")
-        return v or ["D1", "D2", "D9", "D10"]
+        return v or list(supported)
 
     def birth_datetime_utc(self) -> datetime:
         local = datetime(
@@ -74,3 +75,48 @@ class KundaliRequest(BaseModel):
         if a.tzinfo is not None:
             a = a.astimezone(timezone.utc).replace(tzinfo=None)
         return a
+
+
+EVENT_TYPES = (
+    "Marriage", "Job Change", "Promotion", "Birth of Child",
+    "Property Purchase", "Relocation", "Custom",
+)
+
+
+class LifeEvent(BaseModel):
+    type: str = Field(description="One of EVENT_TYPES or a custom label.")
+    date: str = Field(description="Event date, YYYY-MM-DD.")
+    note: str = Field(default="", max_length=200)
+
+    @field_validator("date")
+    @classmethod
+    def _valid_date(cls, v: str) -> str:
+        datetime.strptime(v, "%Y-%m-%d")  # raises if malformed
+        return v
+
+    def date_utc_noon(self) -> datetime:
+        d = datetime.strptime(self.date, "%Y-%m-%d")
+        return d.replace(hour=12)  # noon avoids day-boundary ambiguity
+
+
+class RectifyRequest(KundaliRequest):
+    """Base birth data (inherited) + the rectification window and life events."""
+    window_minutes: int = Field(default=30, ge=1, le=240)
+    step_minutes: int = Field(default=2, ge=1, le=15)
+    events: list[LifeEvent] = Field(min_length=1, max_length=8)
+    max_candidates: int = Field(default=12, ge=2, le=30)
+
+
+class ExportRequest(BaseModel):
+    """A fully-computed Kundali (as returned by /api/kundali) plus options.
+
+    The chart math is NOT recomputed here; the engine-produced JSON is rendered.
+    Optional AI-authored sections (predictions_markdown, remedies_markdown) may be
+    supplied by the frontend after its LLM calls; otherwise the rule-based layers
+    already present in the kundali are used.
+    """
+    kundali: dict
+    chart_style: str = Field(default="north")
+    rectified: bool = Field(default=False)
+    predictions_markdown: Optional[str] = None
+    remedies_markdown: Optional[str] = None

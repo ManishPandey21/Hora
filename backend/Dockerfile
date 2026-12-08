@@ -2,8 +2,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# System deps for building pyswisseph wheels if needed
-RUN apt-get update && apt-get install -y --no-install-recommends gcc \
+# System deps: gcc for pyswisseph; Pango/Cairo/GDK-Pixbuf for WeasyPrint PDF
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpango-1.0-0 libpangocairo-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 \
+    libffi-dev fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

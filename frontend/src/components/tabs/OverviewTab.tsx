@@ -12,7 +12,7 @@ export default function OverviewTab({
 }) {
   const d1 = d1Model(k);
   const d9 = k.vargas?.D9 ? vargaModel(k.vargas.D9) : null;
-  const extraVargas = (["D2", "D10"] as const)
+  const extraVargas = (["D2", "D7", "D10"] as const)
     .filter((v) => k.vargas?.[v])
     .map((v) => ({ v, chart: k.vargas[v], model: vargaModel(k.vargas[v]) }));
 

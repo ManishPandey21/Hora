@@ -1,0 +1,269 @@
+"""
+Multi-page HTML report assembler for the complete PDF export.
+
+Consumes the engine-produced Kundali JSON (never recomputes astronomy) and
+renders: cover/birth profile, vector charts (D1/D9/D10/D7), core data tables,
+yogas & doshas, full predictions, and personalised remedies.
+"""
+
+from __future__ import annotations
+
+import html
+import re
+from datetime import datetime
+
+from . import svg_charts
+
+_CSS = """
+@page { size: A4; margin: 15mm 14mm; @bottom-center { content: "Jyotish Kundali — page " counter(page) " of " counter(pages); font-size: 8px; color: #9a8a5a; } }
+* { box-sizing: border-box; }
+body { font-family: Georgia, 'Times New Roman', serif; color: #1e1b4b; font-size: 11px; line-height: 1.5; }
+h1 { font-size: 26px; margin: 0 0 4px; color: #1e1b4b; }
+h2 { font-size: 16px; color: #2a2560; border-bottom: 1.5px solid #c9a86a; padding-bottom: 4px; margin: 0 0 10px; }
+h3 { font-size: 12.5px; color: #2a2560; margin: 10px 0 4px; }
+.section { page-break-inside: avoid; margin-bottom: 16px; }
+.page-break { page-break-before: always; }
+.muted { color: #6b6690; }
+.gold { color: #b08d3f; }
+.cover { text-align: center; padding-top: 40px; }
+.cover .sub { font-size: 13px; color: #6b6690; letter-spacing: 1px; text-transform: uppercase; }
+.rectified-badge { display: inline-block; background: #fff3e0; color: #c25e2a; border: 1px solid #e0b088; border-radius: 10px; padding: 2px 10px; font-size: 10px; font-family: sans-serif; }
+.profile { margin: 24px auto 0; width: 70%; border-collapse: collapse; }
+.profile td { padding: 7px 10px; border-bottom: 1px solid #ecdfbf; font-size: 12px; }
+.profile td:first-child { color: #6b6690; width: 40%; text-transform: uppercase; font-size: 9.5px; letter-spacing: .5px; font-family: sans-serif; }
+table.data { width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9.5px; }
+table.data th { text-align: left; color: #6b6690; text-transform: uppercase; font-size: 8.5px; letter-spacing: .4px; border-bottom: 1px solid #c9a86a; padding: 4px 5px; }
+table.data td { padding: 4px 5px; border-bottom: 1px solid #f0e8d2; }
+.charts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.chart { width: 46%; text-align: center; margin-bottom: 8px; }
+.chart svg { width: 230px; height: 230px; }
+.card { border: 1px solid #e3d6b3; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; page-break-inside: avoid; }
+.chip { display: inline-block; border-radius: 10px; padding: 1px 7px; font-size: 8.5px; font-family: sans-serif; border: 1px solid #ccc; margin-right: 3px; }
+.chip.ben { background:#eafaf1; color:#1f7a4d; border-color:#bfe6cf; }
+.chip.mal { background:#fdecec; color:#b23b3b; border-color:#eecaca; }
+.chip.yk  { background:#fff6e0; color:#b08d3f; border-color:#e7d3a0; }
+ul { margin: 4px 0 4px 16px; padding: 0; }
+li { margin-bottom: 3px; }
+.small { font-size: 9px; color: #8a82a8; }
+.area { margin-bottom: 8px; }
+"""
+
+
+# --------------------------- tiny markdown -> html -------------------------- #
+def _md(md: str) -> str:
+    out, buf = [], []
+    def flush():
+        if buf:
+            out.append("<ul>" + "".join(f"<li>{_inline(x)}</li>" for x in buf) + "</ul>")
+            buf.clear()
+    for raw in md.split("\n"):
+        line = raw.rstrip()
+        if re.match(r"^###\s+", line):
+            flush(); out.append(f"<h3>{_inline(re.sub(r'^###\\s+','',line))}</h3>")
+        elif re.match(r"^##\s+", line):
+            flush(); out.append(f"<h3>{_inline(re.sub(r'^##\\s+','',line))}</h3>")
+        elif re.match(r"^[-*]\s+", line):
+            buf.append(re.sub(r"^[-*]\s+", "", line))
+        elif line.strip() == "":
+            flush()
+        else:
+            flush(); out.append(f"<p>{_inline(line)}</p>")
+    flush()
+    return "".join(out)
+
+
+def _inline(t: str) -> str:
+    t = html.escape(t)
+    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
+
+
+def _fmt_date(iso: str) -> str:
+    try:
+        return datetime.fromisoformat(iso.replace("Z", "")).strftime("%d %b %Y")
+    except Exception:
+        return iso
+
+
+# ------------------------------- sections ----------------------------------- #
+def _cover(k: dict, rectified: bool) -> str:
+    m = k["meta"]
+    tob = ""
+    try:
+        birth = datetime.fromisoformat(m["birth_utc"].replace("Z", ""))
+        from datetime import timedelta
+        local = birth + timedelta(hours=m["tz_offset_hours"])
+        tob = local.strftime("%d %B %Y, %H:%M:%S")
+    except Exception:
+        tob = m["birth_utc"]
+    badge = '<div class="rectified-badge">★ Rectified birth time</div>' if rectified else ""
+    rows = [
+        ("Name", html.escape(m.get("name") or "—")),
+        ("Date &amp; Time of Birth", f"{tob} (local) {badge}"),
+        ("Place", html.escape(m.get("place") or "—")),
+        ("Coordinates", f"{m['latitude']:.4f}, {m['longitude']:.4f}"),
+        ("Ayanamsa", f"{m['ayanamsa']} ({m['ayanamsa_value']}&deg;)"),
+        ("Lagna (Ascendant)", f"{k['lagna']['sign']} {k['lagna']['dms']} &middot; {k['lagna']['nakshatra']} pada {k['lagna']['pada']}"),
+        ("House system / Nodes", f"{m['house_system']} &middot; {'True' if m['node_type']=='true' else 'Mean'} node"),
+    ]
+    tr = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)
+    return f"""
+    <div class="cover">
+      <div class="sub">Vedic Kundali &amp; Parashara (BPHS) Report</div>
+      <h1>{html.escape(m.get('name') or 'Birth Chart')}</h1>
+      <table class="profile">{tr}</table>
+      <p class="small" style="margin-top:28px;">Computed with the Swiss Ephemeris (sidereal). Generated {datetime.utcnow().strftime('%d %b %Y')}.</p>
+    </div>"""
+
+
+def _charts(k: dict, style: str) -> str:
+    charts = []
+    charts.append(svg_charts.chart_svg(style, k["lagna"]["sign_index"], svg_charts.d1_placements(k), "D1 · Rashi"))
+    for v, label in (("D9", "D9 · Navamsha"), ("D10", "D10 · Dashamsha"), ("D7", "D7 · Saptamsha")):
+        if k["vargas"].get(v):
+            charts.append(svg_charts.chart_svg(style, k["vargas"][v]["lagna_sign"], svg_charts.varga_placements(k, v), label))
+    return f'<div class="section page-break"><h2>Charts</h2><div class="charts">{"".join(charts)}</div></div>'
+
+
+def _planet_table(k: dict) -> str:
+    rows = []
+    for p in k["planets"]:
+        dig = (p.get("dignity") or {}).get("status", "—")
+        state = []
+        if p.get("retrograde") and p["name"] != "Ascendant":
+            state.append("R")
+        if p.get("combust"):
+            state.append("Combust")
+        rows.append(
+            f"<tr><td>{p['name']}</td><td>{p['sign']}</td><td>{p['dms']}</td>"
+            f"<td>{1 if p['name']=='Ascendant' else p['house']}</td><td>{p['nakshatra']}</td>"
+            f"<td>{p['pada']}</td><td>{dig}</td><td>{', '.join(state) or '—'}</td></tr>"
+        )
+    return f"""
+    <div class="section"><h2>Planetary Positions</h2>
+    <table class="data"><thead><tr>
+    <th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Pada</th><th>Dignity</th><th>State</th>
+    </tr></thead><tbody>{''.join(rows)}</tbody></table></div>"""
+
+
+def _dasha_table(k: dict) -> str:
+    rows = []
+    for md in k["dasha"]["mahadashas"]:
+        act = " &#9733;" if md.get("active") else ""
+        rows.append(
+            f'<tr><td colspan="4" style="padding-top:7px;"><strong>{md["lord"]} Mahadasha</strong>{act} '
+            f'<span class="muted">{_fmt_date(md["start"])} – {_fmt_date(md["end"])}</span></td></tr>'
+        )
+        for ad in md.get("antardashas", []):
+            aact = " &#9733;" if ad.get("active") else ""
+            rows.append(
+                f'<tr><td style="padding-left:16px;">{md["lord"]} / {ad["lord"]}{aact}</td>'
+                f'<td>{_fmt_date(ad["start"])}</td><td>{_fmt_date(ad["end"])}</td>'
+                f'<td>{ad["years"]:.2f} yr</td></tr>'
+            )
+    return f"""
+    <div class="section page-break"><h2>Vimshottari Dasha (Mahadasha &amp; Antardasha)</h2>
+    <p class="small">Starting dasha {k['dasha']['start_lord']} &middot; balance {k['dasha']['balance_years']:.2f} yrs &middot; Moon in {k['dasha']['moon_nakshatra']}. &#9733; marks the currently active period.</p>
+    <table class="data"><tbody>{''.join(rows)}</tbody></table></div>"""
+
+
+def _yogas(k: dict) -> str:
+    cards = []
+    for y in k["yogas"]:
+        if not y.get("present"):
+            continue
+        chips = "".join(f'<span class="chip">{html.escape(p)}</span>' for p in y["planets"])
+        cards.append(f'<div class="card"><strong>{html.escape(y["name"])}</strong> {chips}'
+                     f'<div style="margin-top:3px;">{html.escape(y["basis"])}</div></div>')
+    absent = [y for y in k["yogas"] if not y.get("present")]
+    absent_html = ""
+    if absent:
+        items = "".join(f'<li><strong>{html.escape(y["name"])}:</strong> {html.escape(y["basis"])}</li>' for y in absent)
+        absent_html = f'<h3>Checked and not present</h3><ul>{items}</ul>'
+    body = "".join(cards) or "<p>No major classical yogas detected by the current rule set.</p>"
+    return f'<div class="section page-break"><h2>Yogas &amp; Doshas</h2>{body}{absent_html}</div>'
+
+
+def _predictions(k: dict, md: str | None) -> str:
+    if md:
+        return f'<div class="section page-break"><h2>Parashara Predictions</h2>{_md(md)}</div>'
+    preds = k.get("predictions", {})
+    areas = preds.get("areas", {})
+    blocks = []
+    if preds.get("summary"):
+        blocks.append(f'<p><em>{html.escape(preds["summary"])}</em></p>')
+    for area, lines in areas.items():
+        items = "".join(f"<li>{html.escape(l)}</li>" for l in lines)
+        blocks.append(f'<div class="area"><h3>{html.escape(area)}</h3><ul>{items}</ul></div>')
+    return f'<div class="section page-break"><h2>Parashara Predictions</h2>{"".join(blocks)}</div>'
+
+
+def _remedies(k: dict, md: str | None) -> str:
+    if md:
+        return f'<div class="section page-break"><h2>Remedies (Upayas)</h2>{_md(md)}</div>'
+    r = k.get("remedies")
+    if not r:
+        return ""
+    # Functional classification table
+    frows = []
+    for pl, fn in r["functional"].items():
+        cls = "yk" if fn["is_yogakaraka"] else ("ben" if fn["nature"] == "Benefic" else ("mal" if fn["nature"] == "Malefic" else ""))
+        label = fn["nature"] + (" / Maraka" if fn["is_maraka"] else "")
+        frows.append(f'<tr><td>{pl}</td><td><span class="chip {cls}">{label}</span></td>'
+                     f'<td>{", ".join(str(h) for h in fn["owned_houses"]) or "—"}</td></tr>')
+    func_tbl = (f'<h3>Functional nature (for {html.escape(r["lagna"])} Lagna)</h3>'
+                f'<table class="data"><thead><tr><th>Planet</th><th>Nature</th><th>Owns houses</th></tr></thead>'
+                f'<tbody>{"".join(frows)}</tbody></table>')
+
+    mantra_items = "".join(
+        f'<li><strong>{m["planet"]}</strong> ({m["deity"]}) — <em>{html.escape(m["beej_mantra"])}</em>. '
+        f'{html.escape(m["when"])}. <span class="small">{html.escape(m["reason"])}</span></li>'
+        for m in r["mantras"]) or "<li>No planet strongly indicated for mantra remedies.</li>"
+
+    daana_items = "".join(
+        f'<li><strong>{d["planet"]}</strong>: donate {html.escape(d["items"])} on {html.escape(d["day"])}. '
+        f'<span class="small">{html.escape(d["reason"])}</span></li>'
+        for d in r["daana"]) or "<li>No specific charity strongly indicated.</li>"
+
+    gem_rec = "".join(
+        f'<li><strong>{g["planet"]} — {html.escape(g["stone"])}</strong>{" ★" if g["priority"] else ""}: '
+        f'{html.escape(g["metal"])}, {html.escape(g["finger"])}, wear on {html.escape(g["day"])}. '
+        f'<span class="small">{html.escape(g["reason"])}</span></li>'
+        for g in r["gemstones"]["recommended"]) or "<li>No gemstone strongly indicated.</li>"
+
+    gem_caut = "".join(
+        f'<li><strong>Avoid {html.escape(g["stone"])} ({g["planet"]})</strong>: '
+        f'<span class="small">{html.escape(g["reason"])}</span></li>'
+        for g in r["gemstones"]["cautions"]) or "<li>None.</li>"
+
+    notes = "".join(f"<li>{html.escape(n)}</li>" for n in r.get("notes", []))
+
+    return f"""
+    <div class="section page-break"><h2>Remedies (Upayas)</h2>
+      {func_tbl}
+      <h3>Mantras &amp; Worship</h3><ul>{mantra_items}</ul>
+      <h3>Daana (Charity)</h3><ul>{daana_items}</ul>
+      <h3>Gemstones — Recommended (functional benefics)</h3><ul>{gem_rec}</ul>
+      <h3>Gemstones — Cautions (functional malefics / marakas)</h3><ul>{gem_caut}</ul>
+      <h3>Notes</h3><ul>{notes}</ul>
+    </div>"""
+
+
+def build_report_html(
+    kundali: dict, chart_style: str = "north", rectified: bool = False,
+    predictions_markdown: str | None = None, remedies_markdown: str | None = None,
+) -> str:
+    style = chart_style if chart_style in ("north", "south") else "north"
+    sections = [
+        _cover(kundali, rectified),
+        _charts(kundali, style),
+        _planet_table(kundali),
+        _dasha_table(kundali),
+        _yogas(kundali),
+        _predictions(kundali, predictions_markdown),
+        _remedies(kundali, remedies_markdown),
+    ]
+    disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'
+                  'Predictions and remedies reflect classical Jyotisha tradition, offered for reflection '
+                  'and cultural interest — not deterministic forecasts or professional advice.</p>')
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{_CSS}</style></head>
+    <body>{''.join(sections)}{disclaimer}</body></html>"""

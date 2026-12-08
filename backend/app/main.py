@@ -9,13 +9,17 @@ from __future__ import annotations
 
 import os
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from .models import KundaliRequest
+from .models import KundaliRequest, RectifyRequest, ExportRequest, EVENT_TYPES
 from .engine import kundali as kundali_engine
 from .engine import predictions as prediction_engine
+from .engine import remedies as remedies_engine
+from .engine import rectify as rectify_engine
 from .engine import constants as C
+from . import report as report_builder
+from . import pdf as pdf_render
 
 app = FastAPI(
     title="Vedic Kundali Engine",
@@ -43,7 +47,9 @@ def options() -> dict:
     return {
         "ayanamsas": list(C.AYANAMSA_MODES.keys()),
         "vargas": [{"id": k, "name": v} for k, v in
-                   {"D1": "Rashi", "D2": "Hora", "D9": "Navamsha", "D10": "Dashamsha"}.items()],
+                   {"D1": "Rashi", "D2": "Hora", "D7": "Saptamsha",
+                    "D9": "Navamsha", "D10": "Dashamsha"}.items()],
+        "event_types": list(EVENT_TYPES),
         "node_types": ["true", "mean"],
         "chart_styles": ["north", "south"],
         "signs": C.SIGNS,
@@ -70,6 +76,46 @@ def compute_kundali(req: KundaliRequest) -> dict:
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"calculation error: {exc}") from exc
 
-    rule_based = prediction_engine.build_rule_based(k)
-    k["predictions"] = rule_based
+    k["predictions"] = prediction_engine.build_rule_based(k)
+    k["remedies"] = remedies_engine.build_remedies(k)
     return k
+
+
+@app.post("/api/rectify")
+def rectify_birth_time(req: RectifyRequest) -> dict:
+    """Pure-math time sweep + BPHS event correlation. No AI here."""
+    from datetime import datetime
+
+    base_local = datetime(req.year, req.month, req.day, req.hour, req.minute, req.second)
+    try:
+        result = rectify_engine.rectify(
+            name=req.name, base_local=base_local, tz_offset_hours=req.tz_offset_hours,
+            lat=req.latitude, lon=req.longitude, place_label=req.place_label,
+            ayanamsa=req.ayanamsa, node_type=req.node_type,
+            window_minutes=req.window_minutes, step_minutes=req.step_minutes,
+            events=req.events, max_candidates=req.max_candidates,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=400, detail=f"rectification error: {exc}") from exc
+    return result
+
+
+@app.post("/api/export-pdf")
+def export_pdf(req: ExportRequest) -> Response:
+    """Render the complete multi-page PDF from a pre-computed Kundali."""
+    try:
+        html_str = report_builder.build_report_html(
+            req.kundali, chart_style=req.chart_style, rectified=req.rectified,
+            predictions_markdown=req.predictions_markdown,
+            remedies_markdown=req.remedies_markdown,
+        )
+        pdf_bytes = pdf_render.render_pdf(html_str)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"pdf render error: {exc}") from exc
+
+    name = (req.kundali.get("meta", {}).get("name") or "kundali").replace(" ", "_")
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{name}_kundali_report.pdf"'},
+    )

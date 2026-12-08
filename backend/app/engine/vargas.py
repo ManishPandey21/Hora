@@ -55,6 +55,19 @@ def d9_navamsa_sign(longitude: float) -> int:
     return (start + part) % 12
 
 
+def d7_saptamsa_sign(longitude: float) -> int:
+    """Saptamsha (D7). 7 parts of 4deg17'8.57".
+
+    Odd signs start from the same sign; even signs start from the 7th sign
+    from it. Governs progeny/children.
+    """
+    si, deg = _deg_in_sign(longitude)
+    part = int(deg // (30.0 / 7.0))  # 0..6
+    is_odd = (si % 2) == 0
+    start = si if is_odd else (si + 6) % 12  # 7th sign = +6 (0-based)
+    return (start + part) % 12
+
+
 def d10_dashamsa_sign(longitude: float) -> int:
     """Dashamsha (D10). 10 parts of 3deg.
 
@@ -70,12 +83,14 @@ def d10_dashamsa_sign(longitude: float) -> int:
 VARGA_FUNCS = {
     "D1": d1_sign,
     "D2": d2_hora_sign,
+    "D7": d7_saptamsa_sign,
     "D9": d9_navamsa_sign,
     "D10": d10_dashamsa_sign,
 }
 VARGA_NAMES = {
     "D1": "Rashi",
     "D2": "Hora",
+    "D7": "Saptamsha",
     "D9": "Navamsha",
     "D10": "Dashamsha",
 }
@@ -115,5 +130,5 @@ def build_all_vargas(
     ascendant: PlanetPosition,
     vargas: list[str] | None = None,
 ) -> dict[str, dict]:
-    vargas = vargas or ["D1", "D2", "D9", "D10"]
+    vargas = vargas or ["D1", "D2", "D7", "D9", "D10"]
     return {v: build_varga_chart(v, positions, ascendant) for v in vargas}

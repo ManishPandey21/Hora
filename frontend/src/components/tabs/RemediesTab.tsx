@@ -1,0 +1,228 @@
+"use client";
+
+import { useState } from "react";
+import { Gem, Sparkles, BookOpen, HandCoins, AlertTriangle, Loader2, Info, ShieldCheck } from "lucide-react";
+import type { Kundali } from "@/lib/types";
+import { PLANET_COLOR } from "@/lib/astro";
+import { renderMarkdown } from "@/lib/markdown";
+
+function natureChip(nature: string, maraka: boolean) {
+  const base = "chip ";
+  if (nature === "Yogakaraka") return base + "border-gold/40 bg-gold/15 text-gold";
+  if (nature === "Benefic") return base + "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (nature === "Malefic") return base + "border-rose-200 bg-rose-50 text-rose-700";
+  return base + "border-gold-pale bg-ivory-200 text-indigo-ink/70";
+}
+
+export default function RemediesTab({ k }: { k: Kundali }) {
+  const r = k.remedies;
+  const [aiMode, setAiMode] = useState(false);
+  const [aiText, setAiText] = useState<string | null>(null);
+  const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "unavailable" | "done">("idle");
+  const [aiReason, setAiReason] = useState("");
+
+  if (!r) return <div className="card p-5 text-sm text-indigo-ink/70">No remedies available.</div>;
+
+  const runAI = async () => {
+    setAiMode(true);
+    if (aiText || aiStatus === "loading") return;
+    setAiStatus("loading");
+    try {
+      const res = await fetch("/api/remedies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kundali: k }),
+      });
+      const data = await res.json();
+      if (data.available && data.markdown) {
+        setAiText(data.markdown);
+        setAiStatus("done");
+      } else {
+        setAiStatus("unavailable");
+        setAiReason(data.reason || "AI layer unavailable.");
+      }
+    } catch (e) {
+      setAiStatus("unavailable");
+      setAiReason(String(e));
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      {/* Layer toggle */}
+      <div className="card flex flex-wrap items-center gap-3 p-4 no-print">
+        <span className="text-xs font-medium uppercase tracking-wide text-indigo-ink/55">Remedies layer</span>
+        <div className="inline-flex rounded-lg border border-gold-pale bg-white p-0.5">
+          <button
+            onClick={() => setAiMode(false)}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              !aiMode ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
+            }`}
+          >
+            <BookOpen size={14} /> Rule-based (BPHS)
+          </button>
+          <button
+            onClick={runAI}
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+              aiMode ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
+            }`}
+          >
+            <Sparkles size={14} /> AI synthesis
+          </button>
+        </div>
+        <span className="text-xs text-indigo-ink/45">
+          Functional benefics/malefics are classified first — gems only for benefics.
+        </span>
+      </div>
+
+      {/* Functional nature */}
+      <div className="card p-5">
+        <h3 className="mb-3 font-serif text-lg text-indigo-night">
+          Functional Nature — {r.lagna} Lagna (lord {r.lagna_lord})
+        </h3>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {Object.values(r.functional).map((f) => (
+            <div key={f.planet} className="flex items-center gap-2 rounded-lg border border-gold-pale/60 bg-white px-3 py-2">
+              <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: PLANET_COLOR[f.planet] }} />
+              <span className="text-sm font-medium text-indigo-night">{f.planet}</span>
+              <span className={natureChip(f.nature, f.is_maraka)}>
+                {f.nature}
+                {f.is_maraka ? " · Maraka" : ""}
+              </span>
+              <span className="ml-auto text-[11px] text-indigo-ink/45">H{f.owned_houses.join(",")}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {aiMode ? (
+        <div className="card p-6">
+          {aiStatus === "loading" && (
+            <div className="flex items-center gap-2 text-sm text-indigo-ink/70">
+              <Loader2 size={16} className="animate-spin text-gold" /> Composing personalised remedies…
+            </div>
+          )}
+          {aiStatus === "unavailable" && (
+            <div className="flex items-start gap-2 rounded-lg border border-gold-pale bg-ivory-100 p-3 text-sm text-indigo-ink/80">
+              <Info size={16} className="mt-0.5 shrink-0 text-gold" />
+              <span>{aiReason} The rule-based remedies below remain available — switch back above.</span>
+            </div>
+          )}
+          {aiStatus === "done" && aiText && (
+            <div>
+              <div className="mb-3 flex items-center gap-2 text-xs uppercase tracking-wide text-gold">
+                <Sparkles size={14} /> AI synthesis · grounded in the computed classification
+              </div>
+              {renderMarkdown(aiText)}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Gemstones */}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="card p-5">
+              <h3 className="mb-3 flex items-center gap-2 font-serif text-lg text-indigo-night">
+                <Gem size={18} className="text-emerald-600" /> Recommended Gemstones
+              </h3>
+              <ul className="space-y-3">
+                {r.gemstones.recommended.length === 0 && (
+                  <li className="text-sm text-indigo-ink/60">No gemstone strongly indicated.</li>
+                )}
+                {r.gemstones.recommended.map((g) => (
+                  <li key={g.planet} className="rounded-lg border border-emerald-100 bg-emerald-50/40 p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-indigo-night">{g.stone}</span>
+                      {g.priority && (
+                        <span className="chip border-gold/40 bg-gold/15 text-[10px] text-gold">★ priority</span>
+                      )}
+                      <span className="ml-auto text-xs text-indigo-ink/55">{g.planet}</span>
+                    </div>
+                    <div className="mt-1 text-xs text-indigo-ink/70">
+                      {g.metal} · {g.finger} · wear {g.day}
+                    </div>
+                    <p className="mt-1 text-xs text-indigo-ink/60">{g.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="card p-5">
+              <h3 className="mb-3 flex items-center gap-2 font-serif text-lg text-indigo-night">
+                <AlertTriangle size={18} className="text-saffron" /> Gemstone Cautions
+              </h3>
+              <ul className="space-y-3">
+                {r.gemstones.cautions.length === 0 && (
+                  <li className="text-sm text-indigo-ink/60">No specific cautions.</li>
+                )}
+                {r.gemstones.cautions.map((g) => (
+                  <li key={g.planet} className="rounded-lg border border-rose-100 bg-rose-50/40 p-3">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle size={13} className="text-rose-500" />
+                      <span className="font-medium text-indigo-night">Avoid {g.stone}</span>
+                      <span className="ml-auto text-xs text-indigo-ink/55">{g.planet}</span>
+                    </div>
+                    <p className="mt-1 text-xs text-indigo-ink/60">{g.reason}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Mantras */}
+          <div className="card p-5">
+            <h3 className="mb-3 flex items-center gap-2 font-serif text-lg text-indigo-night">
+              <ShieldCheck size={18} className="text-gold" /> Mantras &amp; Worship
+            </h3>
+            <ul className="space-y-3">
+              {r.mantras.length === 0 && (
+                <li className="text-sm text-indigo-ink/60">No planet strongly indicated for mantra remedies.</li>
+              )}
+              {r.mantras.map((m) => (
+                <li key={m.planet} className="border-l-2 border-gold/40 pl-3">
+                  <div className="text-sm font-medium text-indigo-night">
+                    {m.planet} · {m.deity}
+                    <span className="ml-2 chip border-gold-pale bg-ivory-100 text-[10px] text-indigo-ink/70">
+                      {m.purpose}
+                    </span>
+                  </div>
+                  <div className="font-serif text-sm italic text-indigo-ink/85">“{m.beej_mantra}”</div>
+                  <div className="text-xs text-indigo-ink/55">{m.when}</div>
+                  <p className="text-xs text-indigo-ink/60">{m.reason}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Daana */}
+          <div className="card p-5">
+            <h3 className="mb-3 flex items-center gap-2 font-serif text-lg text-indigo-night">
+              <HandCoins size={18} className="text-gold" /> Daana (Charity)
+            </h3>
+            <ul className="space-y-2">
+              {r.daana.length === 0 && (
+                <li className="text-sm text-indigo-ink/60">No specific charity strongly indicated.</li>
+              )}
+              {r.daana.map((d) => (
+                <li key={d.planet} className="flex gap-2 text-sm text-indigo-ink/85">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gold" />
+                  <span>
+                    <strong className="text-indigo-night">{d.planet}:</strong> donate {d.items} on {d.day}.{" "}
+                    <span className="text-indigo-ink/55">{d.reason}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
+
+      <div className="card bg-ivory-100/60 p-4">
+        <ul className="space-y-1 text-xs text-indigo-ink/60">
+          {r.notes.map((n, i) => (
+            <li key={i}>• {n}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}

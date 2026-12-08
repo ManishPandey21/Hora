@@ -93,6 +93,9 @@ whole-sign houses from the varga-Lagna.
 - **D1 Rashi** — the sign itself.
 - **D2 Hora** (Parashari) — two 15° halves. Odd signs: 0–15° → **Leo** (Sun's
   hora), 15–30° → **Cancer** (Moon's hora). Even signs: reversed.
+- **D7 Saptamsha** — seven parts of 30°/7 (≈4°17′08″). Odd signs count the
+  parts from the **same** sign; even signs from the **7th** from it; result =
+  (start + part) mod 12. The varga for progeny / children.
 - **D9 Navamsha** — nine 3°20′ parts. Start sign by element of the Rashi:
   Fire → Aries, Earth → Capricorn, Air → Libra, Water → Cancer; result =
   (start + part) mod 12. The key varga for marriage, dharma and inner strength.
@@ -139,6 +142,119 @@ Birth time is civil/local; the frontend resolves the IANA zone from the place
 ICU/Intl database for the specific birth date. The offset is user-overridable in
 Advanced Settings for cases where a verified offset is known. The backend converts
 local → UT before any astronomy.
+
+## 9. Functional nature (benefic / malefic / yogakaraka / maraka)
+
+Beyond a planet's *natural* benefic/malefic character, BPHS judges each graha
+**functionally**, by the houses it rules **from the Ascendant**. This is a
+deterministic, lordship-based classification (`engine/functional.py`) and is the
+foundation of the Remedies layer.
+
+```
+owned_houses(planet) = sorted( ((own_sign − lagna_sign) mod 12) + 1 )
+```
+
+- **Yogakaraka** — a planet that lords **both** a kendra (4/7/10) **and** a
+  trikona (5/9). The single most benefic functional role (e.g. Saturn for Taurus
+  or Libra Lagna; Mars for Cancer or Leo Lagna).
+- **Functional benefic / malefic** — scored from the owned houses: trikona
+  (1/5/9) strongly benefic; trishadaya (3/6/11) malefic; the 8th mildly malefic;
+  the 2nd/12th neutral. The **Kendradhipati** rule applies to kendra (4/7/10)
+  lordship: a *natural benefic* owning a kendra loses benefic status, while a
+  *natural malefic* owning one sheds malefice. The Lagna lord (house 1) leans
+  benefic.
+- **Maraka** — a planet lording the 2nd and/or 7th ("death-inflicting" houses);
+  flagged independently of the benefic/malefic verdict.
+
+Each planet carries a plain-language `reason` so the classification is auditable.
+
+## 10. Remedies (Upayas)
+
+`engine/remedies.py` turns the functional classification into concrete, classical
+remedies, keyed off whether a planet is strong/weak and benefic/malefic. Each
+graha has a curated record (ruling deity, *beej* mantra, auspicious day, metal,
+finger, charity items, gemstone).
+
+- **Mantras & worship** — recommended for **afflicted** planets (debilitated, in
+  an enemy sign, combust, or placed in a dusthana 6/8/12): strengthening worship
+  for afflicted functional benefics, pacifying worship for afflicted malefics.
+- **Daana (charity)** — the traditional items/days for pacifying a troublesome
+  planet.
+- **Gemstones** — recommended **only** for functional benefics and yogakarakas
+  (to amplify a supportive graha). For functional **malefics and marakas** the
+  engine emits an explicit **caution** *against* wearing the stone, since a
+  gemstone strengthens whatever it represents — strengthening a functional
+  malefic is counter-productive. The recommended and caution sets are therefore
+  disjoint by construction.
+
+This is a rule-based layer; the optional `/api/remedies` LLM route only
+*synthesises prose* from this pre-computed JSON (functional natures +
+rule-based remedies) and never derives the classification itself.
+
+## 11. Birth Time Rectification (BTR)
+
+Rectification (`engine/rectify.py`) corrects an uncertain birth time by
+correlating **dated life events** with the chart. All astronomy stays in Python;
+the LLM, when present, only ranks and explains the candidates it is handed.
+
+**Sweep & slotting.** The engine steps the birth time across the uncertainty
+window (`base ± window_minutes`, in `step_minutes` increments) and, at each step,
+computes a boundary-sensitive **signature**:
+
+```
+signature = ( D1-Lagna, D9-Lagna, D10-Lagna, D7-Lagna,
+              [ (Mahadasha, Antardasha) active on each event date ] )
+```
+
+Contiguous steps with an identical signature collapse into one **slot**; only the
+transitions — where a varga Lagna flips or a Dasha/Antardasha boundary is crossed
+on an event date — produce distinct candidates. The representative time of each
+slot (its midpoint) seeds one fully-built candidate Kundali.
+
+**Event significators.** Each event type maps to classical karakas, houses and a
+confirming varga:
+
+| Event | Karaka(s) | House(s) | Varga |
+|-------|-----------|----------|-------|
+| Marriage | Venus | 7, 2 | D9 |
+| Job Change | Saturn, Mercury, Sun | 10, 6 | D10 |
+| Promotion | Sun, Jupiter | 10, 11 | D10 |
+| Birth of Child | Jupiter | 5 | D7 |
+| Property Purchase | Mars, Saturn, Venus | 4 | D1 |
+| Relocation | Moon, Rahu | 4, 12, 3 | D1 |
+
+The set of **relevant significators** for an event is its karakas plus the lords
+of its houses (computed from the candidate's own Lagna).
+
+**Scoring.** For each event the active Mahadasha/Antardasha on that date are
+compared to the relevant significators:
+
+```
++2  Antardasha lord is a significator   (the finer, decisive timing lord)
++1  Mahadasha lord is a significator
+```
+
+A candidate's score is summed over all events and expressed as `match_pct`
+(normalised to the best possible score). Candidates are returned best-first.
+
+**Honest ties.** When the dasha lords do not change across the window (common for
+a narrow ±15 min window), candidates tie on dasha score and are separated only by
+their varga-Lagna differences — surfaced for the AI or the user to adjudicate.
+The UI labels the ranking *AI-ranked* when an LLM key is present and
+*engine-scored* otherwise, rather than overstating certainty. Applying a
+candidate re-runs the full pipeline on the chosen time and flags the chart
+**Rectified**.
+
+## 12. Complete PDF report
+
+`/api/export-pdf` renders a self-contained, multi-page report entirely
+server-side — no headless browser. `svg_charts.py` draws the North/South Indian
+charts as vector SVG (mirroring the frontend geometry), `report.py` assembles the
+HTML (cover + birth profile marked *Rectified* when applicable, D1/D9/D10/D7
+charts, planetary and full Vimshottari tables, yogas, predictions, remedies) with
+an embedded A4 print stylesheet, and `pdf.py` converts it with **WeasyPrint**.
+Because the report is built from the already-computed Kundali JSON, the PDF and
+the live dashboard can never disagree.
 
 ## References
 
