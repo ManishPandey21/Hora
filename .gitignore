@@ -15,3 +15,8 @@ out/
 .DS_Store
 /tmp/
 testvenv/
+
+# Benchmark module: locked blind runs and generated reports are per-run outputs
+backend/benchmark_runs/*.json
+!backend/benchmark_runs/.gitkeep
+backend/benchmark_report.*

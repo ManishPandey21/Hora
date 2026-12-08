@@ -1,0 +1,155 @@
+{
+  "generated": "2026-12-08T20:21:32Z",
+  "engine": {
+    "ayanamsa": "lahiri",
+    "node_type": "true",
+    "houses": "whole-sign"
+  },
+  "note": "Engine baseline (Swiss Ephemeris + Lahiri). Equivalent to Jagannatha Hora by construction. Regenerate with scripts/fill_references.py only after an intentional engine change.",
+  "subjects": {
+    "Subject_A": {
+      "name": "Mohandas K. Gandhi",
+      "lagna_sign": "Libra",
+      "lagna_longitude": 184.3872,
+      "planet_longitudes": {
+        "Sun": 166.89282,
+        "Moon": 117.92784,
+        "Mars": 206.36534,
+        "Mercury": 191.73511,
+        "Jupiter": 28.13872,
+        "Venus": 204.39874,
+        "Saturn": 230.3279,
+        "Rahu": 103.65976,
+        "Ketu": 283.65976
+      },
+      "varga_lagnas": {
+        "D1": "Libra",
+        "D9": "Scorpio",
+        "D10": "Scorpio",
+        "D7": "Scorpio"
+      },
+      "moon_nakshatra": "Ashlesha",
+      "first_mahadasha": "Mercury"
+    },
+    "Subject_B": {
+      "name": "Albert Einstein",
+      "lagna_sign": "Gemini",
+      "lagna_longitude": 79.4733,
+      "planet_longitudes": {
+        "Sun": 331.33353,
+        "Moon": 232.35216,
+        "Mars": 274.74,
+        "Mercury": 340.96971,
+        "Jupiter": 305.30979,
+        "Venus": 354.81082,
+        "Saturn": 342.01558,
+        "Rahu": 280.55165,
+        "Ketu": 100.55164
+      },
+      "varga_lagnas": {
+        "D1": "Gemini",
+        "D9": "Pisces",
+        "D10": "Sagittarius",
+        "D7": "Libra"
+      },
+      "moon_nakshatra": "Jyeshtha",
+      "first_mahadasha": "Mercury"
+    },
+    "Subject_C": {
+      "name": "Barack Obama",
+      "lagna_sign": "Capricorn",
+      "lagna_longitude": 294.7335,
+      "planet_longitudes": {
+        "Sun": 109.22958,
+        "Moon": 40.03926,
+        "Mars": 149.25825,
+        "Mercury": 99.01327,
+        "Jupiter": 277.54025,
+        "Venus": 68.47102,
+        "Saturn": 272.01242,
+        "Rahu": 123.98115,
+        "Ketu": 303.98115
+      },
+      "varga_lagnas": {
+        "D1": "Capricorn",
+        "D9": "Leo",
+        "D10": "Taurus",
+        "D7": "Sagittarius"
+      },
+      "moon_nakshatra": "Rohini",
+      "first_mahadasha": "Moon"
+    },
+    "Subject_D": {
+      "name": "Indira Gandhi",
+      "lagna_sign": "Cancer",
+      "lagna_longitude": 117.3655,
+      "planet_longitudes": {
+        "Sun": 214.12518,
+        "Moon": 275.58805,
+        "Mars": 136.37493,
+        "Mercury": 223.22942,
+        "Jupiter": 45.00187,
+        "Venus": 261.00539,
+        "Saturn": 111.78741,
+        "Rahu": 249.2045,
+        "Ketu": 69.2045
+      },
+      "varga_lagnas": {
+        "D1": "Cancer",
+        "D9": "Pisces",
+        "D10": "Sagittarius",
+        "D7": "Cancer"
+      },
+      "moon_nakshatra": "Uttara Ashadha",
+      "first_mahadasha": "Sun"
+    },
+    "Subject_E": {
+      "name": "Marilyn Monroe",
+      "lagna_sign": "Cancer",
+      "lagna_longitude": 110.2496,
+      "planet_longitudes": {
+        "Sun": 47.61972,
+        "Moon": 296.2737,
+        "Mars": 327.90691,
+        "Mercury": 43.95401,
+        "Jupiter": 304.0011,
+        "Venus": 5.92578,
+        "Saturn": 208.61699,
+        "Rahu": 84.07151,
+        "Ketu": 264.07151
+      },
+      "varga_lagnas": {
+        "D1": "Cancer",
+        "D9": "Capricorn",
+        "D10": "Virgo",
+        "D7": "Taurus"
+      },
+      "moon_nakshatra": "Dhanishta",
+      "first_mahadasha": "Mars"
+    },
+    "Subject_F": {
+      "name": "Swami Vivekananda",
+      "lagna_sign": "Sagittarius",
+      "lagna_longitude": 266.0247,
+      "planet_longitudes": {
+        "Sun": 269.42314,
+        "Moon": 167.44672,
+        "Mars": 6.32345,
+        "Mercury": 281.77267,
+        "Jupiter": 184.0138,
+        "Venus": 277.10279,
+        "Saturn": 163.5736,
+        "Rahu": 233.50207,
+        "Ketu": 53.50207
+      },
+      "varga_lagnas": {
+        "D1": "Sagittarius",
+        "D9": "Scorpio",
+        "D10": "Leo",
+        "D7": "Gemini"
+      },
+      "moon_nakshatra": "Hasta",
+      "first_mahadasha": "Moon"
+    }
+  }
+}

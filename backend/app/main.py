@@ -20,6 +20,14 @@ from .engine import rectify as rectify_engine
 from .engine import constants as C
 from . import report as report_builder
 from . import pdf as pdf_render
+from .benchmark import audit as bench_audit
+from .benchmark import blind as bench_blind
+from .benchmark import dataset as bench_dataset
+from .benchmark import evaluate as bench_eval
+from .benchmark import report as bench_report
+from .benchmark import llm as bench_llm
+from pydantic import BaseModel
+from typing import Optional
 
 app = FastAPI(
     title="Vedic Kundali Engine",
@@ -119,3 +127,84 @@ def export_pdf(req: ExportRequest) -> Response:
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{name}_kundali_report.pdf"'},
     )
+
+
+# ----------------------------------------------------------------------------- #
+# Blind Validation & Benchmarking module
+# ----------------------------------------------------------------------------- #
+class BenchmarkRunRequest(BaseModel):
+    blind_ids: Optional[list[str]] = None  # subset to run; None = all
+
+
+@app.get("/api/benchmark/dataset")
+def benchmark_dataset() -> dict:
+    """List the benchmark subjects (identities visible — this is an admin tool)."""
+    data = bench_dataset.load_dataset()
+    return {
+        "engine": data.get("engine", {}),
+        "subjects": [
+            {
+                "blind_id": s["blind_id"], "name": s["name"], "domain": s["domain"],
+                "domain_tags": s.get("domain_tags", []),
+                "milestones": len(s.get("milestones", [])),
+                "rodden": s["birth"].get("rodden"),
+                "has_locked_run": bench_blind.load_locked(s["blind_id"]) is not None,
+            }
+            for s in data["subjects"]
+        ],
+    }
+
+
+@app.get("/api/benchmark/audit")
+def benchmark_audit() -> dict:
+    """Run the pyswisseph math audit against the committed baseline/reference."""
+    return bench_audit.audit_all()
+
+
+@app.post("/api/benchmark/run")
+def benchmark_run(req: BenchmarkRunRequest) -> dict:
+    """Run the BLIND prediction protocol (anonymise -> LLM -> locked JSON).
+
+    Requires an LLM key in the service env (ANTHROPIC_API_KEY / OPENAI_API_KEY).
+    Only the anonymised, date-stripped, age-range chart JSON reaches the model.
+    """
+    if not bench_llm.has_llm():
+        raise HTTPException(
+            status_code=503,
+            detail="No LLM key configured in the engine env (ANTHROPIC_API_KEY / OPENAI_API_KEY).",
+        )
+    try:
+        runs = bench_blind.run_all(blind_ids=req.blind_ids)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"blind run failed: {exc}") from exc
+    return {
+        "provider": bench_llm.provider(),
+        "locked": [
+            {
+                "blind_id": r["blind_id"],
+                "payload_sha256": r["payload_sha256"],
+                "archetype": r["prediction"].get("core_career_domain", {}).get("archetype"),
+                "events": len(r["prediction"].get("predicted_events", [])),
+            }
+            for r in runs
+        ],
+    }
+
+
+@app.post("/api/benchmark/evaluate")
+def benchmark_evaluate() -> dict:
+    """Unmask locked predictions and score them (domain / timing / grounding)."""
+    return bench_eval.evaluate_all()
+
+
+@app.get("/api/benchmark/report")
+def benchmark_report_endpoint() -> dict:
+    """Return the full validation report as Markdown + HTML."""
+    audit_res = bench_audit.audit_all()
+    eval_res = bench_eval.evaluate_all()
+    return {
+        "markdown": bench_report.report_markdown(audit_res, eval_res),
+        "html": bench_report.report_html(audit_res, eval_res),
+        "audit": audit_res,
+        "evaluation": eval_res,
+    }
