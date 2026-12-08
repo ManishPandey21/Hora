@@ -1,0 +1,131 @@
+"""
+Orchestrator: assembles the complete Kundali JSON consumed by the frontend
+and (verbatim, never recomputed) by the LLM prediction layer.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+
+from . import constants as C
+from . import core, dignity, vargas, dasha, yogas
+
+
+def build_kundali(
+    *,
+    name: str,
+    birth_dt_utc: datetime,
+    lat: float,
+    lon: float,
+    tz_offset_hours: float,
+    place_label: str,
+    ayanamsa: str = "lahiri",
+    node_type: str = "true",
+    varga_list: list[str] | None = None,
+    asof_utc: datetime | None = None,
+) -> dict:
+    core.set_ayanamsa(ayanamsa)
+
+    ut_hour = (
+        birth_dt_utc.hour
+        + birth_dt_utc.minute / 60.0
+        + birth_dt_utc.second / 3600.0
+    )
+    jd = core.julian_day_ut(
+        birth_dt_utc.year, birth_dt_utc.month, birth_dt_utc.day, ut_hour
+    )
+
+    positions = core.compute_planets(jd, node_type=node_type)
+    ascendant = core.compute_ascendant(jd, lat, lon)
+    core.assign_houses(positions, ascendant.sign_index)
+
+    panchadha = dignity.panchadha_relations(positions)
+
+    planets_json = []
+    all_for_dignity = {"Ascendant": ascendant, **positions}
+    for name_p in ["Ascendant"] + C.PLANETS:
+        p = all_for_dignity[name_p]
+        entry = {
+            "name": name_p,
+            "longitude": round(p.longitude, 6),
+            "sign": p.sign,
+            "sign_index": p.sign_index,
+            "degree": round(p.deg_in_sign, 4),
+            "dms": _to_dms(p.deg_in_sign),
+            "nakshatra": p.nakshatra,
+            "nakshatra_index": p.nak_index,
+            "pada": p.nak_pada,
+            "house": p.house,
+            "retrograde": p.retrograde,
+            "combust": p.combust,
+            "speed": round(p.speed, 5),
+        }
+        if name_p != "Ascendant":
+            dig = dignity.sign_dignity(name_p, p, panchadha)
+            entry["dignity"] = dig
+        planets_json.append(entry)
+
+    varga_charts = vargas.build_all_vargas(positions, ascendant, varga_list)
+
+    vim = dasha.compute_vimshottari(
+        positions["Moon"].longitude, birth_dt_utc, asof_utc
+    )
+
+    detected_yogas = yogas.detect_all_yogas(positions, ascendant.sign_index)
+
+    # House lords (whole-sign): which planet lords each of the 12 bhavas.
+    house_lords = []
+    for h in range(1, 13):
+        sign_i = (ascendant.sign_index + (h - 1)) % 12
+        house_lords.append({
+            "house": h,
+            "sign": C.SIGNS[sign_i],
+            "sign_index": sign_i,
+            "lord": C.SIGN_LORD[sign_i],
+        })
+
+    return {
+        "meta": {
+            "name": name,
+            "place": place_label,
+            "latitude": lat,
+            "longitude": lon,
+            "tz_offset_hours": tz_offset_hours,
+            "birth_utc": birth_dt_utc.isoformat() + "Z",
+            "julian_day_ut": jd,
+            "ayanamsa": ayanamsa,
+            "ayanamsa_value": round(core.ayanamsa_value(jd), 6),
+            "node_type": node_type,
+            "house_system": "whole-sign",
+            "engine": "Swiss Ephemeris (pyswisseph, Moshier)",
+        },
+        "lagna": {
+            "sign": ascendant.sign,
+            "sign_index": ascendant.sign_index,
+            "degree": round(ascendant.deg_in_sign, 4),
+            "dms": _to_dms(ascendant.deg_in_sign),
+            "nakshatra": ascendant.nakshatra,
+            "pada": ascendant.nak_pada,
+            "lord": C.SIGN_LORD[ascendant.sign_index],
+        },
+        "planets": planets_json,
+        "house_lords": house_lords,
+        "vargas": varga_charts,
+        "panchadha": panchadha,
+        "dasha": vim,
+        "yogas": detected_yogas,
+    }
+
+
+def _to_dms(deg: float) -> str:
+    d = int(deg)
+    m_full = (deg - d) * 60.0
+    m = int(m_full)
+    s = int(round((m_full - m) * 60.0))
+    if s == 60:
+        s = 0
+        m += 1
+    if m == 60:
+        m = 0
+        d += 1
+    return f"{d:02d}°{m:02d}'{s:02d}\""

@@ -1,0 +1,17 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Node
+node_modules/
+.next/
+out/
+# Env & secrets
+.env
+.env.local
+*.local
+# Scratch / OS
+.DS_Store
+/tmp/
+testvenv/
