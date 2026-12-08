@@ -11,7 +11,8 @@ export async function llmComplete(
   maxTokens = 2000,
 ): Promise<string> {
   if (process.env.ANTHROPIC_API_KEY) {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
+    const base = process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com";
+    const res = await fetch(`${base}/v1/messages`, {
       method: "POST",
       headers: {
         "x-api-key": process.env.ANTHROPIC_API_KEY,
@@ -31,7 +32,8 @@ export async function llmComplete(
   }
 
   if (process.env.OPENAI_API_KEY) {
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const base = process.env.OPENAI_BASE_URL || "https://api.openai.com";
+    const res = await fetch(`${base}/v1/chat/completions`, {
       method: "POST",
       headers: {
         authorization: `Bearer ${process.env.OPENAI_API_KEY}`,

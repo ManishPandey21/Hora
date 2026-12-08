@@ -14,11 +14,20 @@ function natureChip(nature: string, maraka: boolean) {
   return base + "border-gold-pale bg-ivory-200 text-indigo-ink/70";
 }
 
-export default function RemediesTab({ k }: { k: Kundali }) {
+export default function RemediesTab({
+  k,
+  aiText,
+  setAiText,
+}: {
+  k: Kundali;
+  aiText: string | null;
+  setAiText: (v: string | null) => void;
+}) {
   const r = k.remedies;
   const [aiMode, setAiMode] = useState(false);
-  const [aiText, setAiText] = useState<string | null>(null);
-  const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "unavailable" | "done">("idle");
+  const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "unavailable" | "done">(
+    aiText ? "done" : "idle",
+  );
   const [aiReason, setAiReason] = useState("");
 
   if (!r) return <div className="card p-5 text-sm text-indigo-ink/70">No remedies available.</div>;

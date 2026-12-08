@@ -92,3 +92,15 @@ def test_rectify_produces_scored_candidates():
         md0 = c["kundali"]["dasha"]["mahadashas"][0]
         assert "pratyantardashas" not in md0["antardashas"][0]
         assert 0 <= c["match_pct"] <= 100
+
+
+# --------------------------- report markdown (_md) ------------------------- #
+def test_md_strips_heading_markers():
+    """Regression: '##'/'###' markers must be removed, not rendered literally."""
+    from app import report
+    html = report._md("## Reading at a glance\n\nScorpio **Lagna** with Mars.\n\n### Career\n- point one\n- point two")
+    assert "##" not in html                     # no literal hash markers leak through
+    assert "<h3>Reading at a glance</h3>" in html
+    assert "<h3>Career</h3>" in html
+    assert "<strong>Lagna</strong>" in html     # inline bold works
+    assert "<li>point one</li>" in html and "<li>point two</li>" in html

@@ -59,9 +59,11 @@ def _md(md: str) -> str:
     for raw in md.split("\n"):
         line = raw.rstrip()
         if re.match(r"^###\s+", line):
-            flush(); out.append(f"<h3>{_inline(re.sub(r'^###\\s+','',line))}</h3>")
+            flush(); out.append(f"<h3>{_inline(re.sub(r'^###\s+', '', line))}</h3>")
         elif re.match(r"^##\s+", line):
-            flush(); out.append(f"<h3>{_inline(re.sub(r'^##\\s+','',line))}</h3>")
+            flush(); out.append(f"<h3>{_inline(re.sub(r'^##\s+', '', line))}</h3>")
+        elif re.match(r"^#\s+", line):
+            flush(); out.append(f"<h3>{_inline(re.sub(r'^#\s+', '', line))}</h3>")
         elif re.match(r"^[-*]\s+", line):
             buf.append(re.sub(r"^[-*]\s+", "", line))
         elif line.strip() == "":

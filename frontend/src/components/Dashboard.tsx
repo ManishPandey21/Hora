@@ -45,14 +45,69 @@ export default function Dashboard({
   const [style, setStyle] = useState<"north" | "south">(initialStyle);
   const [showRectify, setShowRectify] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
+  // AI readings are lifted here so the Predictions/Remedies tabs and the PDF
+  // export share a single generation (no duplicate LLM calls).
+  const [aiPrediction, setAiPrediction] = useState<string | null>(null);
+  const [aiRemedies, setAiRemedies] = useState<string | null>(null);
+
+  // Pull the detailed AI reading/remedies if a key is configured; reuse any
+  // already generated in the tabs. Silent no-op when no LLM is available.
+  async function gatherAi(): Promise<{ pred?: string; rem?: string }> {
+    let pred = aiPrediction;
+    let rem = aiRemedies;
+    const jobs: Promise<void>[] = [];
+    if (!pred) {
+      jobs.push(
+        fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kundali: k }),
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.available && d.markdown) {
+              pred = d.markdown;
+              setAiPrediction(d.markdown);
+            }
+          })
+          .catch(() => {}),
+      );
+    }
+    if (!rem) {
+      jobs.push(
+        fetch("/api/remedies", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kundali: k }),
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d.available && d.markdown) {
+              rem = d.markdown;
+              setAiRemedies(d.markdown);
+            }
+          })
+          .catch(() => {}),
+      );
+    }
+    await Promise.all(jobs);
+    return { pred: pred ?? undefined, rem: rem ?? undefined };
+  }
 
   async function downloadPdf() {
     setPdfLoading(true);
     try {
+      const ai = await gatherAi();
       const res = await fetch("/api/export-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kundali: k, chart_style: style, rectified: !!k.rectified }),
+        body: JSON.stringify({
+          kundali: k,
+          chart_style: style,
+          rectified: !!k.rectified,
+          predictions_markdown: ai.pred,
+          remedies_markdown: ai.rem,
+        }),
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
@@ -189,7 +244,7 @@ export default function Dashboard({
         </section>
         <section className={tab === "predictions" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Parashara Predictions</PrintHeading>
-          <PredictionsTab k={k} />
+          <PredictionsTab k={k} aiText={aiPrediction} setAiText={setAiPrediction} />
         </section>
         <section className={tab === "yogas" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Yogas &amp; Doshas</PrintHeading>
@@ -197,7 +252,7 @@ export default function Dashboard({
         </section>
         <section className={tab === "remedies" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Remedies (Upayas)</PrintHeading>
-          <RemediesTab k={k} />
+          <RemediesTab k={k} aiText={aiRemedies} setAiText={setAiRemedies} />
         </section>
       </div>
 

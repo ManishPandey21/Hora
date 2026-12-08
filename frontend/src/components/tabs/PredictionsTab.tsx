@@ -5,10 +5,19 @@ import { Sparkles, BookOpen, Loader2, Info } from "lucide-react";
 import type { Kundali } from "@/lib/types";
 import { renderMarkdown } from "@/lib/markdown";
 
-export default function PredictionsTab({ k }: { k: Kundali }) {
+export default function PredictionsTab({
+  k,
+  aiText,
+  setAiText,
+}: {
+  k: Kundali;
+  aiText: string | null;
+  setAiText: (v: string | null) => void;
+}) {
   const [aiMode, setAiMode] = useState(false);
-  const [aiText, setAiText] = useState<string | null>(null);
-  const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "unavailable" | "done">("idle");
+  const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "unavailable" | "done">(
+    aiText ? "done" : "idle",
+  );
   const [aiReason, setAiReason] = useState("");
 
   const runAI = async () => {
