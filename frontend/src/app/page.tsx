@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Sun, Moon, Stars, Pencil, AlertCircle } from "lucide-react";
+import Link from "next/link";
+import { Sun, Moon, Stars, Pencil, AlertCircle, Beaker } from "lucide-react";
 import BirthForm from "@/components/BirthForm";
 import Dashboard from "@/components/Dashboard";
 import type { BirthInput, Kundali } from "@/lib/types";
@@ -120,6 +121,14 @@ export default function Home() {
         Calculations via Swiss Ephemeris (sidereal). Predictions reflect classical Jyotisha
         tradition and are offered for reflection and cultural interest, not as deterministic
         forecasts or professional advice.
+        <span className="mt-2 block">
+          <Link
+            href="/admin/benchmark"
+            className="inline-flex items-center gap-1 text-indigo-ink/45 transition-colors hover:text-gold"
+          >
+            <Beaker size={11} /> Validation &amp; benchmarking
+          </Link>
+        </span>
       </footer>
     </main>
   );
