@@ -32,7 +32,9 @@ class KundaliRequest(BaseModel):
 
     ayanamsa: str = Field(default="lahiri")
     node_type: str = Field(default="true")  # "true" | "mean"
-    vargas: list[str] = Field(default_factory=lambda: ["D1", "D2", "D7", "D9", "D10"])
+    vargas: list[str] = Field(
+        default_factory=lambda: ["D1", "D2", "D4", "D7", "D9", "D10", "D24"]
+    )
     chart_style: str = Field(default="north")  # UI hint only
 
     # Optional reference instant for dasha "active" marking (defaults: now UTC).
@@ -55,7 +57,7 @@ class KundaliRequest(BaseModel):
     @field_validator("vargas")
     @classmethod
     def _valid_vargas(cls, v: list[str]) -> list[str]:
-        supported = ("D1", "D2", "D7", "D9", "D10")
+        supported = ("D1", "D2", "D4", "D7", "D9", "D10", "D24")
         bad = [x for x in v if x not in supported]
         if bad:
             raise ValueError(f"unsupported vargas: {bad}")

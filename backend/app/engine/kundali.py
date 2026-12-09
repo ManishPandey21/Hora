@@ -5,10 +5,10 @@ and (verbatim, never recomputed) by the LLM prediction layer.
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from . import constants as C
-from . import core, dignity, vargas, dasha, yogas, functional
+from . import core, dignity, vargas, dasha, yogas, functional, aspects
 
 
 def build_kundali(
@@ -64,6 +64,10 @@ def build_kundali(
         if name_p != "Ascendant":
             dig = dignity.sign_dignity(name_p, p, panchadha)
             entry["dignity"] = dig
+            d9 = vargas.d9_navamsa_sign(p.longitude)
+            entry["d9_sign"] = C.SIGNS[d9]
+            entry["d9_dignity"] = dignity.varga_sign_dignity(name_p, d9)
+            entry["vargottama"] = d9 == p.sign_index
         planets_json.append(entry)
 
     varga_charts = vargas.build_all_vargas(positions, ascendant, varga_list)
@@ -75,6 +79,8 @@ def build_kundali(
 
     detected_yogas = yogas.detect_all_yogas(positions, ascendant.sign_index)
     functional_nature = functional.classify(ascendant.sign_index)
+    graha_drishti = aspects.compute_aspects(positions, ascendant.sign_index)
+    as_of = asof_utc or datetime.now(timezone.utc).replace(tzinfo=None)
 
     # House lords (whole-sign): which planet lords each of the 12 bhavas.
     house_lords = []
@@ -101,6 +107,7 @@ def build_kundali(
             "node_type": node_type,
             "house_system": "whole-sign",
             "engine": "Swiss Ephemeris (pyswisseph, Moshier)",
+            "as_of": as_of.date().isoformat(),
         },
         "lagna": {
             "sign": ascendant.sign,
@@ -118,6 +125,7 @@ def build_kundali(
         "dasha": vim,
         "yogas": detected_yogas,
         "functional": functional_nature,
+        "aspects": graha_drishti,
     }
 
 

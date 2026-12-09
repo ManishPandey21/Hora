@@ -12,7 +12,7 @@ export default function OverviewTab({
 }) {
   const d1 = d1Model(k);
   const d9 = k.vargas?.D9 ? vargaModel(k.vargas.D9) : null;
-  const extraVargas = (["D2", "D7", "D10"] as const)
+  const extraVargas = (["D2", "D4", "D7", "D10", "D24"] as const)
     .filter((v) => k.vargas?.[v])
     .map((v) => ({ v, chart: k.vargas[v], model: vargaModel(k.vargas[v]) }));
 
@@ -69,8 +69,9 @@ export default function OverviewTab({
             ))}
           </div>
           <p className="mt-3 text-xs text-indigo-ink/50">
-            D2 (Hora) refines wealth; D9 (Navamsha) marriage &amp; dharma/inner strength;
-            D10 (Dashamsha) career &amp; profession.
+            D2 (Hora) refines wealth; D4 (Chaturthamsha) property &amp; fixed assets; D7
+            (Saptamsha) progeny; D9 (Navamsha) marriage &amp; dharma/inner strength; D10
+            (Dashamsha) career &amp; profession; D24 (Chaturvimshamsha) education &amp; learning.
           </p>
         </div>
       )}

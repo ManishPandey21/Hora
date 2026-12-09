@@ -23,6 +23,15 @@ export interface PlanetEntry {
   combust: boolean;
   speed: number;
   dignity?: Dignity;
+  d9_sign?: string;
+  d9_dignity?: string;
+  vargottama?: boolean;
+}
+
+export interface GrahaAspects {
+  by_planet: Record<string, { aspects_houses: number[]; aspects_planets: string[] }>;
+  by_house: Record<string, string[]>;
+  conjunctions: { sign: string; house: number; planets: string[] }[];
 }
 
 export interface VargaPlanet {
@@ -74,6 +83,7 @@ export interface Yoga {
   planets: string[];
   house?: number;
   basis: string;
+  cancelled?: boolean;
 }
 
 export interface HouseLord {
@@ -199,6 +209,7 @@ export interface Kundali {
     node_type: string;
     house_system: string;
     engine: string;
+    as_of?: string;
   };
   lagna: {
     sign: string;
@@ -216,6 +227,7 @@ export interface Kundali {
   dasha: DashaTree;
   yogas: Yoga[];
   functional?: Record<string, FunctionalNature>;
+  aspects?: GrahaAspects;
   predictions: RuleBasedPredictions;
   remedies?: Remedies;
   rectified?: boolean;

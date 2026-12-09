@@ -55,24 +55,25 @@ export default function Dashboard({
   async function gatherAi(): Promise<{ pred?: string; rem?: string }> {
     let pred = aiPrediction;
     let rem = aiRemedies;
-    const jobs: Promise<void>[] = [];
     if (!pred) {
-      jobs.push(
-        fetch("/api/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kundali: k }),
+      await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kundali: k }),
+      })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.available && d.markdown) {
+            pred = d.markdown;
+            setAiPrediction(d.markdown);
+          }
         })
-          .then((r) => r.json())
-          .then((d) => {
-            if (d.available && d.markdown) {
-              pred = d.markdown;
-              setAiPrediction(d.markdown);
-            }
-          })
-          .catch(() => {}),
-      );
+        .catch(() => {});
     }
+    // The full horoscope report includes its own Remedies section (6), so a
+    // separate AI-remedies call is only needed when the report is unavailable.
+    if (pred) return { pred, rem: undefined };
+    const jobs: Promise<void>[] = [];
     if (!rem) {
       jobs.push(
         fetch("/api/remedies", {

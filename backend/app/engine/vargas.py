@@ -41,6 +41,17 @@ def d2_hora_sign(longitude: float) -> int:
         return 3 if first_half else 4  # Cancer / Leo
 
 
+def d4_chaturthamsa_sign(longitude: float) -> int:
+    """Chaturthamsha (D4). 4 parts of 7deg30'.
+
+    The parts fall in the sign itself, then the 4th, 7th and 10th from it
+    (the kendras from the Rashi). Governs fixed assets, property and home.
+    """
+    si, deg = _deg_in_sign(longitude)
+    part = int(deg // 7.5)  # 0..3
+    return (si + 3 * part) % 12
+
+
 def d9_navamsa_sign(longitude: float) -> int:
     """Navamsha (D9). 9 parts of 3deg20'.
 
@@ -80,20 +91,39 @@ def d10_dashamsa_sign(longitude: float) -> int:
     return (start + part) % 12
 
 
+def d24_chaturvimsamsa_sign(longitude: float) -> int:
+    """Chaturvimshamsha / Siddhamsha (D24). 24 parts of 1deg15'.
+
+    Odd signs count from Leo, even signs from Cancer. Governs learning,
+    education and intellectual attainment.
+    """
+    si, deg = _deg_in_sign(longitude)
+    part = int(deg // 1.25)  # 0..23
+    is_odd = (si % 2) == 0
+    start = 4 if is_odd else 3  # Leo / Cancer
+    return (start + part) % 12
+
+
 VARGA_FUNCS = {
     "D1": d1_sign,
     "D2": d2_hora_sign,
+    "D4": d4_chaturthamsa_sign,
     "D7": d7_saptamsa_sign,
     "D9": d9_navamsa_sign,
     "D10": d10_dashamsa_sign,
+    "D24": d24_chaturvimsamsa_sign,
 }
 VARGA_NAMES = {
     "D1": "Rashi",
     "D2": "Hora",
+    "D4": "Chaturthamsha",
     "D7": "Saptamsha",
     "D9": "Navamsha",
     "D10": "Dashamsha",
+    "D24": "Chaturvimshamsha",
 }
+
+ALL_VARGAS = list(VARGA_FUNCS)
 
 
 def build_varga_chart(
@@ -130,5 +160,5 @@ def build_all_vargas(
     ascendant: PlanetPosition,
     vargas: list[str] | None = None,
 ) -> dict[str, dict]:
-    vargas = vargas or ["D1", "D2", "D7", "D9", "D10"]
+    vargas = vargas or ALL_VARGAS
     return {v: build_varga_chart(v, positions, ascendant) for v in vargas}

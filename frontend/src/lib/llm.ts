@@ -1,8 +1,37 @@
 // Shared server-side LLM helper. Never called from the client.
 // Receives only pre-computed JSON / text — never raw birth data for math.
+//
+// Responses are streamed (SSE) and accumulated: long reports can take minutes
+// to generate, and a non-streaming request would only send its headers when
+// generation finishes, tripping Node's default 300 s headers timeout.
 
 export function hasLLM(): boolean {
   return !!process.env.ANTHROPIC_API_KEY || !!process.env.OPENAI_API_KEY;
+}
+
+/** Read an SSE body, calling onData with each event's parsed JSON payload. */
+async function readSSE(res: Response, onData: (d: Record<string, unknown>) => void) {
+  const reader = res.body!.getReader();
+  const dec = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let nl: number;
+    while ((nl = buf.indexOf("\n")) >= 0) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line.startsWith("data:")) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      try {
+        onData(JSON.parse(payload));
+      } catch {
+        /* ignore keep-alives / partial noise */
+      }
+    }
+  }
 }
 
 export async function llmComplete(
@@ -24,11 +53,27 @@ export async function llmComplete(
         max_tokens: maxTokens,
         system,
         messages: [{ role: "user", content: user }],
+        stream: true,
       }),
     });
     if (!res.ok) throw new Error(`Anthropic ${res.status}: ${await res.text()}`);
-    const data = await res.json();
-    return (data.content ?? []).map((c: { text?: string }) => c.text ?? "").join("");
+    // Tolerate a gateway/mock that ignores `stream` and returns plain JSON.
+    if (!(res.headers.get("content-type") || "").includes("event-stream")) {
+      const data = await res.json();
+      return (data.content ?? []).map((c: { text?: string }) => c.text ?? "").join("");
+    }
+    let text = "";
+    let err = "";
+    await readSSE(res, (d) => {
+      if (d.type === "content_block_delta") {
+        const delta = d.delta as { type?: string; text?: string };
+        if (delta?.type === "text_delta") text += delta.text ?? "";
+      } else if (d.type === "error") {
+        err = JSON.stringify(d.error);
+      }
+    });
+    if (err && !text) throw new Error(`Anthropic stream error: ${err}`);
+    return text;
   }
 
   if (process.env.OPENAI_API_KEY) {
@@ -47,11 +92,20 @@ export async function llmComplete(
           { role: "system", content: system },
           { role: "user", content: user },
         ],
+        stream: true,
       }),
     });
     if (!res.ok) throw new Error(`OpenAI ${res.status}: ${await res.text()}`);
-    const data = await res.json();
-    return data.choices?.[0]?.message?.content ?? "";
+    if (!(res.headers.get("content-type") || "").includes("event-stream")) {
+      const data = await res.json();
+      return data.choices?.[0]?.message?.content ?? "";
+    }
+    let text = "";
+    await readSSE(res, (d) => {
+      const choices = d.choices as { delta?: { content?: string } }[] | undefined;
+      text += choices?.[0]?.delta?.content ?? "";
+    });
+    return text;
   }
 
   throw new Error("no LLM configured");

@@ -219,6 +219,118 @@ def detect_mangal_dosha(positions, lagna_sign) -> dict:
     }
 
 
+_DUSTHANA = {6, 8, 12}
+_VIPAREETA = {6: "Harsha", 8: "Sarala", 12: "Vimala"}
+
+
+def detect_vipareeta(positions, lagna_sign) -> list[dict]:
+    """Lord of a dusthana (6/8/12) placed in a dusthana: Vipareeta Raja Yoga."""
+    out = []
+    for h, sub in _VIPAREETA.items():
+        lord = C.SIGN_LORD[(lagna_sign + h - 1) % 12]
+        p = positions.get(lord)
+        if not p:
+            continue
+        placed = ((p.sign_index - lagna_sign) % 12) + 1
+        if placed in _DUSTHANA:
+            out.append({
+                "name": f"{sub} Vipareeta Raja Yoga",
+                "present": True,
+                "strength": 0.6,
+                "planets": [lord],
+                "house": placed,
+                "basis": f"{_ord(h)} lord {lord} sits in the {_ord(placed)} house "
+                         "(a dusthana) — Vipareeta Raja Yoga: adversity turning to "
+                         "gain, rise after setbacks (BPHS).",
+            })
+    return out
+
+
+def detect_neecha_bhanga(positions, lagna_sign) -> list[dict]:
+    """Cancellation of debilitation (Neecha Bhanga).
+
+    Classical conditions checked (any one suffices): the lord of the
+    debilitation sign, or the lord of the planet's exaltation sign, occupies
+    a kendra from the Lagna or from the Moon.
+    """
+    out = []
+    moon_sign = positions["Moon"].sign_index
+    for name in ("Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"):
+        p = positions[name]
+        ex = C.EXALTATION.get(name)
+        if ex is None or p.sign_index != (ex[0] + 6) % 12:
+            continue  # not debilitated
+        reasons = []
+        for role, lord in (("debilitation-sign lord", C.SIGN_LORD[p.sign_index]),
+                           ("exaltation-sign lord", C.SIGN_LORD[ex[0]])):
+            lp = positions.get(lord)
+            if not lp:
+                continue
+            from_l = _house_from(lagna_sign, lp.sign_index)
+            from_m = _house_from(moon_sign, lp.sign_index)
+            if from_l in _KENDRA:
+                reasons.append(f"{role} {lord} in the {_ord(from_l)} from Lagna")
+            elif from_m in _KENDRA:
+                reasons.append(f"{role} {lord} in the {_ord(from_m)} from the Moon")
+        out.append({
+            "name": f"Neecha Bhanga ({name})" if reasons else f"Debilitation ({name})",
+            "present": True,
+            "cancelled": bool(reasons),
+            "strength": 0.65 if reasons else 0.3,
+            "planets": [name],
+            "basis": (f"{name} is debilitated in {C.SIGNS[p.sign_index]}, but the "
+                      "debilitation is cancelled: " + "; ".join(reasons) +
+                      ". Neecha Bhanga can produce a rise after early struggle.")
+                     if reasons else
+                     (f"{name} is debilitated in {C.SIGNS[p.sign_index]} with no "
+                      "classical Neecha Bhanga condition met from Lagna or Moon."),
+        })
+    return out
+
+
+def detect_grahan_dosha(positions, lagna_sign) -> list[dict]:
+    """Sun or Moon sharing a sign with Rahu or Ketu (eclipse combination)."""
+    out = []
+    for lum in ("Sun", "Moon"):
+        for node in ("Rahu", "Ketu"):
+            if positions[lum].sign_index == positions[node].sign_index:
+                house = ((positions[lum].sign_index - lagna_sign) % 12) + 1
+                out.append({
+                    "name": f"Grahan Dosha ({lum}-{node})",
+                    "present": True,
+                    "strength": 0.5,
+                    "planets": [lum, node],
+                    "house": house,
+                    "basis": f"{lum} conjoins {node} in the {_ord(house)} house — "
+                             "an eclipse (Grahan) combination afflicting the "
+                             + ("soul, father and vitality." if lum == "Sun"
+                                else "mind, mother and emotional steadiness."),
+                })
+    return out
+
+
+def detect_pitru_dosha(positions, lagna_sign) -> dict | None:
+    """Popular (post-Parashari) rule: Sun with a node, or a node in the 9th."""
+    reasons = []
+    sun = positions["Sun"]
+    for node in ("Rahu", "Ketu"):
+        if positions[node].sign_index == sun.sign_index:
+            reasons.append(f"Sun conjoins {node}")
+        if ((positions[node].sign_index - lagna_sign) % 12) + 1 == 9:
+            reasons.append(f"{node} occupies the 9th house (pitru bhava)")
+    if not reasons:
+        return None
+    return {
+        "name": "Pitru Dosha",
+        "present": True,
+        "strength": 0.45,
+        "planets": ["Sun", "Rahu", "Ketu"],
+        "basis": "; ".join(reasons) + " — Pitru Dosha per popular later tradition "
+                 "(not stated in BPHS itself): ancestral karma affecting the "
+                 "father, lineage and fortune.",
+    }
+
+
 def detect_all_yogas(positions, lagna_sign) -> list[dict]:
     results: list[dict] = []
 
@@ -230,6 +342,12 @@ def detect_all_yogas(positions, lagna_sign) -> list[dict]:
     results.extend(detect_mahapurusha(positions, lagna_sign))
     results.extend(detect_raj_yoga(positions, lagna_sign))
     results.extend(detect_dhana_yoga(positions, lagna_sign))
+    results.extend(detect_vipareeta(positions, lagna_sign))
+    results.extend(detect_neecha_bhanga(positions, lagna_sign))
+    results.extend(detect_grahan_dosha(positions, lagna_sign))
+    pitru = detect_pitru_dosha(positions, lagna_sign)
+    if pitru:
+        results.append(pitru)
 
     # Mangal dosha always reported (present True/False) so the UI can state it.
     results.append(detect_mangal_dosha(positions, lagna_sign))

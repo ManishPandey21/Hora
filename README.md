@@ -35,18 +35,25 @@ birth data — so the LLM cannot hallucinate the math.
 - **Planetary dignity**: Exalted / Debilitated (exact deep-exaltation degree),
   Moolatrikona, Own sign, plus the five-fold **Panchadha** (natural + temporal)
   relationship for friend/enemy judgement.
-- **Divisional charts (Vargas)**: D1 Rashi, D2 Hora, D7 Saptamsha, D9 Navamsha,
-  D10 Dashamsha by classical BPHS formulas.
+- **Divisional charts (Vargas)**: D1 Rashi, D2 Hora, D4 Chaturthamsha, D7 Saptamsha,
+  D9 Navamsha, D10 Dashamsha, D24 Chaturvimshamsha by classical BPHS formulas, with
+  per-planet D9 sign/dignity and **Vargottama** flags.
+- **Parashari aspects (Graha Drishti)**: whole-sign full aspects (7th for all; Mars
+  4/8, Jupiter 5/9, Saturn 3/10) and conjunctions, pre-computed per planet and house.
 - **Vimshottari Dasha** to Mahadasha → Antardasha → Pratyantardasha, dated from
   the Moon's exact nakshatra longitude, with the currently-active period flagged.
 - **Yoga/Dosha detection**: Gajakesari, Budha-Aditya, the five Pancha Mahapurusha,
-  Raja Yoga, Dhana Yoga, Kemadruma, Mangal (Kuja) Dosha.
+  Raja Yoga, Dhana Yoga, Vipareeta Raja Yoga (Harsha/Sarala/Vimala), Neecha Bhanga,
+  Kemadruma, Mangal (Kuja) Dosha, Grahan Dosha, Pitru Dosha (popular rule).
 - **Interactive SVG charts** in both **North Indian (diamond)** and
   **South Indian (square)** styles with one-click toggle and hover tooltips.
 - **Tabbed dashboard**: Overview & Charts · Vimshottari Dasha · Parashara
   Predictions · Yogas & Doshas · **Remedies**.
 - **Hybrid predictions**: a deterministic rule-based BPHS layer (always on) plus
-  an optional, toggleable AI synthesis layer.
+  an optional AI **Detailed Parashara Hora Horoscope Report** (six sections: chart
+  architecture & vargas, all nine grahas, yogas/doshas, seven life areas with dated
+  Dasha timing, current/upcoming MD–AD analysis, functionally-filtered remedies),
+  rendered with tables in both the web UI and the PDF.
 - **Birth Time Rectification (BTR)** — correct an uncertain birth time from dated
   life events. The engine sweeps the uncertainty window (±15 / ±30 / custom) in
   1–5 min steps, isolates the slots where the D1/D9/D10/D7 Lagna or the
@@ -85,7 +92,8 @@ vedic-kundali/
 │   │       ├── constants.py    # BPHS reference tables (lords, exaltation, …)
 │   │       ├── core.py         # sidereal positions, ascendant, nakshatra
 │   │       ├── dignity.py      # exaltation/own/MT + panchadha relations
-│   │       ├── vargas.py       # D1/D2/D7/D9/D10 divisional charts
+│   │       ├── vargas.py       # D1/D2/D4/D7/D9/D10/D24 divisional charts
+│   │       ├── aspects.py      # Parashari graha drishti + conjunctions
 │   │       ├── dasha.py        # Vimshottari MD→AD→PD tree (+ active-at-date)
 │   │       ├── yogas.py        # yoga/dosha detection
 │   │       ├── functional.py   # functional benefic/malefic/yogakaraka/maraka

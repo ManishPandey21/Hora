@@ -55,8 +55,9 @@ def options() -> dict:
     return {
         "ayanamsas": list(C.AYANAMSA_MODES.keys()),
         "vargas": [{"id": k, "name": v} for k, v in
-                   {"D1": "Rashi", "D2": "Hora", "D7": "Saptamsha",
-                    "D9": "Navamsha", "D10": "Dashamsha"}.items()],
+                   {"D1": "Rashi", "D2": "Hora", "D4": "Chaturthamsha",
+                    "D7": "Saptamsha", "D9": "Navamsha", "D10": "Dashamsha",
+                    "D24": "Chaturvimshamsha"}.items()],
         "event_types": list(EVENT_TYPES),
         "node_types": ["true", "mean"],
         "chart_styles": ["north", "south"],

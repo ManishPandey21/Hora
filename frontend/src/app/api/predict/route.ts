@@ -35,12 +35,14 @@ export async function POST(req: NextRequest) {
 
   const payload = curateChart(body.kundali);
   const user =
-    "Here is the pre-computed Parashara chart JSON. Produce the detailed reading per your rules. Do not recompute anything.\n\n```json\n" +
+    "Here is the pre-computed Kundali JSON (current_date is today's date). Produce the complete Detailed Parashara Hora Horoscope Report — all six sections, in order — per your rules. Do not recompute anything.\n\n```json\n" +
     JSON.stringify(payload, null, 2) +
     "\n```";
 
   try {
-    const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 3600);
+    // A full six-section report runs long; 16k output tokens fits comfortably
+    // (and is within the output cap of both supported providers).
+    const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 16000);
     return NextResponse.json({ available: true, markdown: text });
   } catch (e) {
     return NextResponse.json(

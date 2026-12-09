@@ -128,7 +128,7 @@ export default function BirthForm({
       place_label: place.label,
       ayanamsa,
       node_type: nodeType,
-      vargas: ["D1", "D2", "D9", "D10"],
+      vargas: ["D1", "D2", "D4", "D7", "D9", "D10", "D24"],
       chart_style: chartStyle,
     });
   }

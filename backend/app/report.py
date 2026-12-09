@@ -34,6 +34,15 @@ h3 { font-size: 12.5px; color: #2a2560; margin: 10px 0 4px; }
 table.data { width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9.5px; }
 table.data th { text-align: left; color: #6b6690; text-transform: uppercase; font-size: 8.5px; letter-spacing: .4px; border-bottom: 1px solid #c9a86a; padding: 4px 5px; }
 table.data td { padding: 4px 5px; border-bottom: 1px solid #f0e8d2; }
+table.data.md { margin: 6px 0 10px; page-break-inside: auto; }
+table.data.md td { vertical-align: top; }
+table.data.md tr { page-break-inside: avoid; }
+h2.md { font-size: 14.5px; color: #2a2560; margin: 16px 0 5px; padding-bottom: 3px; border-bottom: 1px solid #e3d3a8; page-break-after: avoid; }
+h3.md { page-break-after: avoid; }
+h4.md { font-size: 11.5px; color: #2a2560; margin: 8px 0 3px; font-family: sans-serif; page-break-after: avoid; }
+blockquote { margin: 6px 0; padding-left: 9px; border-left: 2px solid #c9a86a; color: #4a4570; font-style: italic; }
+hr { border: 0; border-top: 1px solid #e3d3a8; margin: 10px 0; }
+code { font-family: monospace; font-size: .9em; background: #f7f0de; padding: 0 2px; }
 .charts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .chart { width: 46%; text-align: center; margin-bottom: 8px; }
 .chart svg { width: 230px; height: 230px; }
@@ -50,33 +59,71 @@ li { margin-bottom: 3px; }
 
 
 # --------------------------- tiny markdown -> html -------------------------- #
+_TBL_ROW = re.compile(r"^\s*\|.*\|\s*$")
+_TBL_SEP = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$")
+_UL = re.compile(r"^\s*[-*+]\s+")
+_OL = re.compile(r"^\s*\d+[.)]\s+")
+
+
+def _cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
 def _md(md: str) -> str:
-    out, buf = [], []
-    def flush():
-        if buf:
-            out.append("<ul>" + "".join(f"<li>{_inline(x)}</li>" for x in buf) + "</ul>")
-            buf.clear()
-    for raw in md.split("\n"):
-        line = raw.rstrip()
-        if re.match(r"^###\s+", line):
-            flush(); out.append(f"<h3>{_inline(re.sub(r'^###\s+', '', line))}</h3>")
-        elif re.match(r"^##\s+", line):
-            flush(); out.append(f"<h3>{_inline(re.sub(r'^##\s+', '', line))}</h3>")
-        elif re.match(r"^#\s+", line):
-            flush(); out.append(f"<h3>{_inline(re.sub(r'^#\s+', '', line))}</h3>")
-        elif re.match(r"^[-*]\s+", line):
-            buf.append(re.sub(r"^[-*]\s+", "", line))
-        elif line.strip() == "":
-            flush()
-        else:
-            flush(); out.append(f"<p>{_inline(line)}</p>")
-    flush()
+    """Markdown subset -> HTML for the PDF: headings, paragraphs, bullet and
+    numbered lists, pipe tables, quotes, rules, bold/italic/code."""
+    lines = md.replace("\r\n", "\n").split("\n")
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+        if _TBL_ROW.match(line) and i + 1 < len(lines) and _TBL_SEP.match(lines[i + 1]):
+            head = _cells(line)
+            i += 2
+            rows = []
+            while i < len(lines) and _TBL_ROW.match(lines[i]):
+                rows.append(_cells(lines[i]))
+                i += 1
+            th = "".join(f"<th>{_inline(h)}</th>" for h in head)
+            body = "".join(
+                "<tr>" + "".join(f"<td>{_inline(r[j] if j < len(r) else '')}</td>"
+                                 for j in range(len(head))) + "</tr>"
+                for r in rows)
+            out.append(f'<table class="data md"><thead><tr>{th}</tr></thead>'
+                       f"<tbody>{body}</tbody></table>")
+            continue
+        if _UL.match(line) or _OL.match(line):
+            ordered = bool(_OL.match(line)) and not _UL.match(line)
+            rx = _OL if ordered else _UL
+            items = []
+            while i < len(lines) and rx.match(lines[i]):
+                items.append(f"<li>{_inline(rx.sub('', lines[i]))}</li>")
+                i += 1
+            tag = "ol" if ordered else "ul"
+            out.append(f"<{tag}>{''.join(items)}</{tag}>")
+            continue
+        m = re.match(r"^(#{1,4})\s+(.*)$", line)
+        if m:
+            level = len(m.group(1))
+            tag = "h2" if level <= 2 else ("h3" if level == 3 else "h4")
+            out.append(f'<{tag} class="md">{_inline(m.group(2))}</{tag}>')
+        elif re.match(r"^\s*(-{3,}|\*{3,}|_{3,})\s*$", line):
+            out.append("<hr/>")
+        elif line.startswith(">"):
+            out.append(f"<blockquote>{_inline(line.lstrip('> '))}</blockquote>")
+        elif line.strip():
+            out.append(f"<p>{_inline(line)}</p>")
+        i += 1
     return "".join(out)
 
 
 def _inline(t: str) -> str:
     t = html.escape(t)
-    return re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    t = re.sub(r"(?<![*\w])\*([^*\s][^*]*)\*(?![*\w])", r"<em>\1</em>", t)
+    t = re.sub(r"(?<![\w])_([^_]+)_(?![\w])", r"<em>\1</em>", t)
+    return t
 
 
 def _fmt_date(iso: str) -> str:
@@ -187,7 +234,8 @@ def _yogas(k: dict) -> str:
 
 def _predictions(k: dict, md: str | None) -> str:
     if md:
-        return f'<div class="section page-break"><h2>Parashara Predictions</h2>{_md(md)}</div>'
+        return (f'<div class="section page-break"><h2>Detailed Parashara Hora Horoscope Report</h2>'
+                f'{_md(md)}</div>')
     preds = k.get("predictions", {})
     areas = preds.get("areas", {})
     blocks = []
@@ -262,7 +310,9 @@ def build_report_html(
         _dasha_table(kundali),
         _yogas(kundali),
         _predictions(kundali, predictions_markdown),
-        _remedies(kundali, remedies_markdown),
+        # The AI horoscope report carries its own functionally-filtered
+        # Remedies section (6), so a separate remedies section would duplicate it.
+        "" if predictions_markdown else _remedies(kundali, remedies_markdown),
     ]
     disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'
                   'Predictions and remedies reflect classical Jyotisha tradition, offered for reflection '

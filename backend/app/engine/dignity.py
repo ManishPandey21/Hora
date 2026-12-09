@@ -142,3 +142,23 @@ def sign_dignity(
         "is_exalted": status == "Exalted",
         "is_debilitated": status == "Debilitated",
     }
+
+
+def varga_sign_dignity(planet: str, sign_index: int) -> str:
+    """Dignity of a planet in a divisional-chart sign (sign-only, no degree).
+
+    Used for the D9 strength check (dignity shift D1 -> D9). Relationship to
+    the sign lord uses the natural (Naisargika) table, since temporal
+    friendship is a D1 concept.
+    """
+    if _is_exalted(planet, sign_index):
+        return "Exalted"
+    if _is_debilitated(planet, sign_index):
+        return "Debilitated"
+    if planet in C.OWN_SIGNS and sign_index in C.OWN_SIGNS[planet]:
+        return "Own Sign"
+    if planet in ("Rahu", "Ketu"):
+        return "Neutral's Sign"
+    lord = C.SIGN_LORD[sign_index]
+    rel = natural_relation(planet, lord)
+    return {"friend": "Friend's Sign", "enemy": "Enemy's Sign"}.get(rel, "Neutral's Sign")
