@@ -29,6 +29,55 @@ export interface PlanetEntry {
   pushkara_navamsha?: boolean;
 }
 
+export interface ShadbalaPlanet {
+  sthana: number;
+  sthana_detail: { uchcha: number; saptavargaja: number; ojayugma: number; kendradi: number; drekkana: number };
+  dig: number;
+  kala: number;
+  kala_detail: {
+    nathonnata: number; paksha: number; tribhaga: number; abda: number; masa: number;
+    vara: number; hora: number; ayana: number; yuddha: number;
+  };
+  chesta: number;
+  naisargika: number;
+  drik: number;
+  total_virupas: number;
+  rupas: number;
+  required_rupas: number;
+  strength_pct: number;
+  ishta_phala: number;
+  kashta_phala: number;
+  rank: number;
+}
+
+export interface Shadbala {
+  planets: Record<string, ShadbalaPlanet>;
+  context: {
+    birth_by_day: boolean;
+    vara_lord: string;
+    hora_lord: string;
+    abda_lord: string;
+    masa_lord: string;
+    tribhaga_lord: string;
+    natural_benefics: string[];
+    planetary_wars: { planets: string[]; winner: string; yuddha_bala: number }[];
+  };
+}
+
+export interface BhavaBalaRow {
+  house: number;
+  madhya: number;
+  madhya_sign: string;
+  sign_class: string;
+  lord: string;
+  lord_bala: number;
+  dig_bala: number;
+  drishti_bala: number;
+  total_virupas: number;
+  rupas: number;
+  rank: number;
+}
+
 export interface GrahaAspects {
   by_planet: Record<string, { aspects_houses: number[]; aspects_planets: string[] }>;
   by_house: Record<string, string[]>;
@@ -231,6 +280,8 @@ export interface Kundali {
   yogas: Yoga[];
   functional?: Record<string, FunctionalNature>;
   aspects?: GrahaAspects;
+  shadbala?: Shadbala;
+  bhava_bala?: { houses: BhavaBalaRow[]; bhava_madhya_method: string };
   predictions: RuleBasedPredictions;
   remedies?: Remedies;
   rectified?: boolean;

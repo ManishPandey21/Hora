@@ -234,6 +234,54 @@ def _yogas(k: dict) -> str:
     return f'<div class="section page-break"><h2>Yogas &amp; Doshas</h2>{body}{absent_html}</div>'
 
 
+_ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"]
+_SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
+
+
+def _strength(k: dict) -> str:
+    sb, bb = k.get("shadbala"), k.get("bhava_bala")
+    if not sb or not bb:
+        return ""
+    rows = []
+    for p in _SEVEN:
+        v = sb["planets"][p]
+        ok = v["strength_pct"] >= 100
+        rows.append(
+            f"<tr><td>{p}</td><td>{v['total_virupas']:.2f}</td><td><strong>{v['rupas']:.2f}</strong></td>"
+            f"<td>{v['required_rupas']:.2f}</td>"
+            f"<td style=\"color:{'#2f7d4f' if ok else '#b4532a'};font-weight:600\">{v['strength_pct']:.1f}%</td>"
+            f"<td>{v['ishta_phala']:.2f}</td><td>{v['kashta_phala']:.2f}</td><td>{v['rank']}</td></tr>")
+    main = ('<table class="data"><thead><tr><th>Planet</th><th>Shadbala</th><th>In rupas</th>'
+            '<th>Required</th><th>% Strength</th><th>Ishta Phala</th><th>Kashta Phala</th><th>Rank</th>'
+            f'</tr></thead><tbody>{"".join(rows)}</tbody></table>')
+    crow = []
+    for p in _SEVEN:
+        v = sb["planets"][p]
+        cells = "".join(f"<td>{v[c]:.2f}</td>" for c in
+                        ("sthana", "dig", "kala", "chesta", "naisargika", "drik", "total_virupas"))
+        crow.append(f"<tr><td>{p}</td>{cells}</tr>")
+    comp = ('<h3>Shadbala components (virupas)</h3><table class="data"><thead><tr><th>Planet</th>'
+            '<th>Sthana</th><th>Dig</th><th>Kala</th><th>Chesta</th><th>Naisargika</th><th>Drik</th>'
+            f'<th>Total</th></tr></thead><tbody>{"".join(crow)}</tbody></table>')
+    ctx = sb["context"]
+    note = (f'<p class="small">Birth by {"day" if ctx["birth_by_day"] else "night"} &middot; Vara lord '
+            f'{ctx["vara_lord"]} &middot; Hora lord {ctx["hora_lord"]} &middot; Tribhaga lord '
+            f'{ctx["tribhaga_lord"]} &middot; Abda lord {ctx["abda_lord"]} &middot; Masa lord '
+            f'{ctx["masa_lord"]}. 60 virupas = 1 rupa; % Strength is relative to the BPHS minimum.</p>')
+    brow = "".join(
+        f"<tr><td>{_ORD[r['house'] - 1]} ({html.escape(r['madhya_sign'])}, lord {r['lord']})</td>"
+        f"<td>{r['total_virupas']:.2f}</td><td><strong>{r['rupas']:.2f}</strong></td>"
+        f"<td>{r['lord_bala']:.2f}</td><td>{r['dig_bala']:.2f}</td><td>{r['drishti_bala']:.2f}</td>"
+        f"<td>{r['rank']}</td></tr>" for r in bb["houses"])
+    bhava = ('<h3>Bhava Bala (house strength)</h3><table class="data"><thead><tr><th>House</th>'
+             '<th>Bhava Bala</th><th>In rupas</th><th>Lord\'s bala</th><th>Dig Bala</th><th>Drig Bala</th>'
+             f'<th>Rank</th></tr></thead><tbody>{brow}</tbody></table>'
+             f'<p class="small">Lord\'s Shadbala + Bhava Dig Bala + Bhava Drishti Bala, at '
+             f'{html.escape(bb["bhava_madhya_method"])} bhava madhyas.</p>')
+    return (f'<div class="section page-break"><h2>Shadbala &amp; Bhava Bala</h2>'
+            f'<h3>Shadbala (six-fold planetary strength)</h3>{main}{note}{comp}{bhava}</div>')
+
+
 def _predictions(k: dict, md: str | None) -> str:
     if md:
         return (f'<div class="section page-break"><h2>Detailed Parashara Hora Horoscope Report</h2>'
@@ -311,6 +359,7 @@ def build_report_html(
         _planet_table(kundali),
         _dasha_table(kundali),
         _yogas(kundali),
+        _strength(kundali),
         _predictions(kundali, predictions_markdown),
         # The AI horoscope report carries its own functionally-filtered
         # Remedies section (6), so a separate remedies section would duplicate it.

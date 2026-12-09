@@ -156,3 +156,9 @@ def _mark_combustion(positions: dict[str, PlanetPosition]) -> None:
             orb = C.COMBUSTION_ORB_RETRO[name]
         if _ang_sep(p.longitude, sun.longitude) <= orb:
             p.combust = True
+
+
+def compute_mc(jd_ut: float, lat: float, lon: float) -> float:
+    """Sidereal Midheaven (MC) longitude, 0..360."""
+    _, ascmc = swe.houses_ex(jd_ut, lat, lon, b"W", swe.FLG_SIDEREAL)
+    return ascmc[1] % 360.0

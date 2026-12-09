@@ -45,13 +45,19 @@ birth data — so the LLM cannot hallucinate the math.
   Parashari practice) and conjunctions, pre-computed per planet and house.
 - **Vimshottari Dasha** to Mahadasha → Antardasha → Pratyantardasha, dated from
   the Moon's exact nakshatra longitude, with the currently-active period flagged.
+- **Shadbala & Bhava Bala** (BPHS ch. 27–28, per B.V. Raman's *Graha and Bhava Balas*):
+  all six strengths (Sthana with Uchcha/Saptavargaja/Ojayugma/Kendradi/Drekkana;
+  Dig; Kala with Nathonnata/Paksha/Tribhaga/Abda/Masa/Vara/Hora/Ayana/Yuddha;
+  Chesta; Naisargika; Drik) in virupas and rupas, % of the BPHS minimum, rank, and
+  Ishta/Kashta Phala; Bhava Bala per house (lord's Shadbala + Dig + Drishti) at
+  Sripati bhava madhyas. Shown in a **Strength (Bala)** tab and in the PDF.
 - **Yoga/Dosha detection**: Gajakesari, Budha-Aditya, the five Pancha Mahapurusha,
   Raja Yoga, Dhana Yoga, Vipareeta Raja Yoga (Harsha/Sarala/Vimala), Neecha Bhanga,
   Kemadruma, Mangal (Kuja) Dosha, Grahan Dosha, Pitru Dosha (popular rule).
 - **Interactive SVG charts** in both **North Indian (diamond)** and
   **South Indian (square)** styles with one-click toggle and hover tooltips.
 - **Tabbed dashboard**: Overview & Charts · Vimshottari Dasha · Parashara
-  Predictions · Yogas & Doshas · **Remedies**.
+  Predictions · Yogas & Doshas · Strength (Bala) · **Remedies**.
 - **Hybrid predictions**: a deterministic rule-based BPHS layer (always on) plus
   an optional AI **Detailed Parashara Hora Horoscope Report** (six sections: chart
   architecture & vargas, all nine grahas, yogas/doshas, seven life areas with dated
@@ -97,6 +103,7 @@ vedic-kundali/
 │   │       ├── dignity.py      # exaltation/own/MT + panchadha relations
 │   │       ├── vargas.py       # D1/D2/D4/D7/D9/D10/D24 divisional charts
 │   │       ├── aspects.py      # Parashari graha drishti + conjunctions
+│   │       ├── shadbala.py     # Shadbala, Ishta/Kashta Phala, Bhava Bala
 │   │       ├── dasha.py        # Vimshottari MD→AD→PD tree (+ active-at-date)
 │   │       ├── yogas.py        # yoga/dosha detection
 │   │       ├── functional.py   # functional benefic/malefic/yogakaraka/maraka
