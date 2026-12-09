@@ -26,6 +26,7 @@ export interface PlanetEntry {
   d9_sign?: string;
   d9_dignity?: string;
   vargottama?: boolean;
+  pushkara_navamsha?: boolean;
 }
 
 export interface GrahaAspects {
@@ -219,6 +220,8 @@ export interface Kundali {
     nakshatra: string;
     pada: number;
     lord: string;
+    d9_sign?: string;
+    pushkara_navamsha?: boolean;
   };
   planets: PlanetEntry[];
   house_lords: HouseLord[];

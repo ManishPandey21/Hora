@@ -37,9 +37,12 @@ birth data — so the LLM cannot hallucinate the math.
   relationship for friend/enemy judgement.
 - **Divisional charts (Vargas)**: D1 Rashi, D2 Hora, D4 Chaturthamsha, D7 Saptamsha,
   D9 Navamsha, D10 Dashamsha, D24 Chaturvimshamsha by classical BPHS formulas, with
-  per-planet D9 sign/dignity and **Vargottama** flags.
+  per-planet D9 sign/dignity, **Vargottama** and **Pushkara Navamsha** flags (standard
+  element table: Fire 20°–23°20′ & 26°40′–30°, Earth 6°40′–10° & 13°20′–16°40′,
+  Air 16°40′–20° & 23°20′–26°40′, Water 0°–3°20′ & 6°40′–10°).
 - **Parashari aspects (Graha Drishti)**: whole-sign full aspects (7th for all; Mars
-  4/8, Jupiter 5/9, Saturn 3/10) and conjunctions, pre-computed per planet and house.
+  4/8, Jupiter 5/9, Saturn 3/10, Rahu/Ketu 5/7/9 as in Jagannatha Hora / modern
+  Parashari practice) and conjunctions, pre-computed per planet and house.
 - **Vimshottari Dasha** to Mahadasha → Antardasha → Pratyantardasha, dated from
   the Moon's exact nakshatra longitude, with the currently-active period flagged.
 - **Yoga/Dosha detection**: Gajakesari, Budha-Aditya, the five Pancha Mahapurusha,

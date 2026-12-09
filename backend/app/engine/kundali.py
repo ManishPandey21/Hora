@@ -68,6 +68,7 @@ def build_kundali(
             entry["d9_sign"] = C.SIGNS[d9]
             entry["d9_dignity"] = dignity.varga_sign_dignity(name_p, d9)
             entry["vargottama"] = d9 == p.sign_index
+            entry["pushkara_navamsha"] = vargas.is_pushkara_navamsha(p.longitude)
         planets_json.append(entry)
 
     varga_charts = vargas.build_all_vargas(positions, ascendant, varga_list)
@@ -117,6 +118,8 @@ def build_kundali(
             "nakshatra": ascendant.nakshatra,
             "pada": ascendant.nak_pada,
             "lord": C.SIGN_LORD[ascendant.sign_index],
+            "d9_sign": C.SIGNS[vargas.d9_navamsa_sign(ascendant.longitude)],
+            "pushkara_navamsha": vargas.is_pushkara_navamsha(ascendant.longitude),
         },
         "planets": planets_json,
         "house_lords": house_lords,

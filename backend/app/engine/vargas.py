@@ -60,10 +60,32 @@ def d9_navamsa_sign(longitude: float) -> int:
       Air   -> Libra(6),  Water -> Cancer(3).
     """
     si, deg = _deg_in_sign(longitude)
-    part = int(deg // (30.0 / 9.0))  # 0..8
+    part = min(int(deg * 9.0 // 30.0), 8)  # 0..8 (exact at boundaries)
     element = C.SIGN_ELEMENT[si]
     start = {"Fire": 0, "Earth": 9, "Air": 6, "Water": 3}[element]
     return (start + part) % 12
+
+
+# Pushkara Navamsha: the two auspicious navamshas in each sign, by element,
+# as navamsha indices 0..8 (each 3deg20'). They fall in benefic signs
+# (Libra/Sagittarius, Pisces/Taurus, Taurus/Pisces, Cancer/Virgo).
+#   Fire  20deg00'-23deg20', 26deg40'-30deg00'  -> parts 6, 8
+#   Earth 06deg40'-10deg00', 13deg20'-16deg40'  -> parts 2, 4
+#   Air   16deg40'-20deg00', 23deg20'-26deg40'  -> parts 5, 7
+#   Water 00deg00'-03deg20', 06deg40'-10deg00'  -> parts 0, 2
+PUSHKARA_NAVAMSHA_PARTS = {
+    "Fire": (6, 8),
+    "Earth": (2, 4),
+    "Air": (5, 7),
+    "Water": (0, 2),
+}
+
+
+def is_pushkara_navamsha(longitude: float) -> bool:
+    """True if the longitude falls in one of its sign's two Pushkara Navamshas."""
+    si, deg = _deg_in_sign(longitude)
+    part = min(int(deg * 9.0 // 30.0), 8)
+    return part in PUSHKARA_NAVAMSHA_PARTS[C.SIGN_ELEMENT[si]]
 
 
 def d7_saptamsa_sign(longitude: float) -> int:
@@ -73,7 +95,7 @@ def d7_saptamsa_sign(longitude: float) -> int:
     from it. Governs progeny/children.
     """
     si, deg = _deg_in_sign(longitude)
-    part = int(deg // (30.0 / 7.0))  # 0..6
+    part = min(int(deg * 7.0 // 30.0), 6)  # 0..6 (exact at boundaries)
     is_odd = (si % 2) == 0
     start = si if is_odd else (si + 6) % 12  # 7th sign = +6 (0-based)
     return (start + part) % 12

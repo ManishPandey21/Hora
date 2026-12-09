@@ -6,8 +6,9 @@ planets additional full aspects:
   Mars    -> 4th and 8th
   Jupiter -> 5th and 9th
   Saturn  -> 3rd and 10th
-Rahu and Ketu are given only the 7th aspect here: their special aspects are
-school-dependent, and the engine asserts only well-defined classical rules.
+Rahu and Ketu are given the 5th, 7th and 9th (Jupiter-like) aspects, matching
+Jagannatha Hora and modern Parashari practice. (Their special aspects are
+school-dependent; some authorities give the nodes the 7th only.)
 
 Pre-computed so the interpretation layer never derives aspects itself.
 """
@@ -21,6 +22,8 @@ SPECIAL_ASPECTS: dict[str, tuple[int, ...]] = {
     "Mars": (4, 7, 8),
     "Jupiter": (5, 7, 9),
     "Saturn": (3, 7, 10),
+    "Rahu": (5, 7, 9),
+    "Ketu": (5, 7, 9),
 }
 
 

@@ -41,7 +41,9 @@ def test_parashari_special_aspects():
     assert sat["aspects_houses"] == [1, 5, 8]    # 3rd, 7th, 10th from itself
     mars = k["aspects"]["by_planet"]["Mars"]     # Mars in Leo, 10th
     assert mars["aspects_houses"] == [1, 4, 5]   # 4th, 7th, 8th from itself
-    assert k["aspects"]["by_planet"]["Rahu"]["aspects_houses"] == [4]
+    # Nodes: 5th/7th/9th (Jagannatha Hora / modern Parashari practice).
+    assert k["aspects"]["by_planet"]["Rahu"]["aspects_houses"] == [2, 4, 6]   # Leo, 10th
+    assert k["aspects"]["by_planet"]["Ketu"]["aspects_houses"] == [8, 10, 12]  # Aquarius, 4th
     assert "Saturn" in k["aspects"]["by_house"]["1"]
     conj = {c["house"]: set(c["planets"]) for c in k["aspects"]["conjunctions"]}
     assert conj[10] == {"Mars", "Jupiter", "Rahu"}
@@ -90,3 +92,24 @@ def test_pdf_skips_separate_remedies_when_report_present():
                                            remedies_markdown="## Remedies\nzzz-unique")
     assert "Detailed Parashara Hora Horoscope Report" in with_report
     assert "zzz-unique" not in with_report
+
+
+def test_pushkara_navamsha_element_table():
+    P = vargas.is_pushkara_navamsha
+    # Fire (Aries): 20deg00'-23deg20', 26deg40'-30deg00'
+    assert P(20.0) and P(23.3) and not P(19.99) and not P(23.34) and P(27.0) and P(29.99)
+    assert not P(25.0)
+    # Earth (Taurus = 30..60): 6deg40'-10deg, 13deg20'-16deg40'
+    assert P(30 + 7) and P(30 + 14) and not P(30 + 11) and not P(30 + 17)
+    # Air (Gemini = 60..90): 16deg40'-20deg, 23deg20'-26deg40'
+    assert P(60 + 17) and P(60 + 24) and not P(60 + 21) and not P(60 + 27)
+    # Water (Cancer = 90..120): 0deg-3deg20', 6deg40'-10deg
+    assert P(90 + 1) and P(90 + 8) and not P(90 + 4) and not P(90 + 12)
+    # Same element, different sign (Sagittarius = Fire, 240..270)
+    assert P(240 + 21) and not P(240 + 1)
+
+
+def test_pushkara_flag_in_kundali():
+    k = _k()
+    assert all("pushkara_navamsha" in p for p in k["planets"] if p["name"] != "Ascendant")
+    assert "pushkara_navamsha" in k["lagna"] and "d9_sign" in k["lagna"]
