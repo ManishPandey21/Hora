@@ -41,6 +41,7 @@ h2.md { font-size: 14.5px; color: #2a2560; margin: 16px 0 5px; padding-bottom: 3
 h3.md { page-break-after: avoid; }
 h4.md { font-size: 11.5px; color: #2a2560; margin: 8px 0 3px; font-family: sans-serif; page-break-after: avoid; }
 blockquote { margin: 6px 0; padding-left: 9px; border-left: 2px solid #c9a86a; color: #4a4570; font-style: italic; }
+li.nested { margin-left: 16px; list-style-type: circle; }
 hr { border: 0; border-top: 1px solid #e3d3a8; margin: 10px 0; }
 code { font-family: monospace; font-size: .9em; background: #f7f0de; padding: 0 2px; }
 .charts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
@@ -97,7 +98,8 @@ def _md(md: str) -> str:
             rx = _OL if ordered else _UL
             items = []
             while i < len(lines) and rx.match(lines[i]):
-                items.append(f"<li>{_inline(rx.sub('', lines[i]))}</li>")
+                nested = ' class="nested"' if re.match(r"^\s{2,}", lines[i]) else ""
+                items.append(f"<li{nested}>{_inline(rx.sub('', lines[i]))}</li>")
                 i += 1
             tag = "ol" if ordered else "ul"
             out.append(f"<{tag}>{''.join(items)}</{tag}>")

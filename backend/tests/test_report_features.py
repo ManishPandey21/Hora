@@ -113,3 +113,9 @@ def test_pushkara_flag_in_kundali():
     k = _k()
     assert all("pushkara_navamsha" in p for p in k["planets"] if p["name"] != "Ascendant")
     assert "pushkara_navamsha" in k["lagna"] and "d9_sign" in k["lagna"]
+
+
+def test_md_nested_bullets_indented():
+    html = report._md("- **Parent:**\n  - child one\n  - child two\n- next")
+    assert '<li class="nested">child one</li>' in html
+    assert "<li><strong>Parent:</strong></li>" in html and "<li>next</li>" in html
