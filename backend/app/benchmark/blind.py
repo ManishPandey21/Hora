@@ -57,7 +57,7 @@ def _sha(obj: dict) -> str:
     return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()[:16]
 
 
-def run_blind(subject: dict, engine_cfg: dict, save: bool = True, max_tokens: int = 2600) -> dict:
+def run_blind(subject: dict, engine_cfg: dict, save: bool = True, max_tokens: int = 16000) -> dict:
     k, butc = ds.build_subject_chart(subject, engine_cfg)
     payload = anon.build_blind_payload(k, butc, subject["blind_id"])
     # HARD GATE — refuse to send anything that leaks identity or dates.
