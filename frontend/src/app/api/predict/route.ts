@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   try {
     // A full six-section report runs long; 16k output tokens fits comfortably
     // (and is within the output cap of both supported providers).
-    const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 16000);
+    const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 64000);
     return NextResponse.json({ available: true, markdown: text });
   } catch (e) {
     return NextResponse.json(

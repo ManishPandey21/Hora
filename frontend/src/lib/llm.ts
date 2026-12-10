@@ -68,6 +68,11 @@ export async function llmComplete(
       body: JSON.stringify({
         model: process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
         max_tokens: maxTokens,
+        // Current models think by default (Sonnet 5.5 at effort "high"), and
+        // thinking tokens count against max_tokens: on a large chart prompt the
+        // whole budget can go to thinking with no report text left. An explicit
+        // effort keeps thinking proportionate; override with ANTHROPIC_EFFORT.
+        output_config: { effort: process.env.ANTHROPIC_EFFORT || "medium" },
         system,
         messages: [{ role: "user", content: user }],
         stream: true,
@@ -81,8 +86,11 @@ export async function llmComplete(
     }
     let text = "";
     let err = "";
+    let stopReason = "";
     await readSSE(res, (d) => {
-      if (d.type === "content_block_delta") {
+      if (d.type === "message_delta") {
+        stopReason = ((d.delta as { stop_reason?: string })?.stop_reason) ?? stopReason;
+      } else if (d.type === "content_block_delta") {
         const delta = d.delta as { type?: string; text?: string };
         if (delta?.type === "text_delta") text += delta.text ?? "";
       } else if (d.type === "error") {
@@ -90,6 +98,8 @@ export async function llmComplete(
       }
     });
     if (err && !text) throw new Error(`Anthropic stream error: ${err}`);
+    // Never hand back an empty "success": callers treat "" as a finished report.
+    if (!text.trim()) throw new Error(`Anthropic returned no text (stop_reason: ${stopReason || "unknown"})`);
     return text;
   }
 
