@@ -191,6 +191,7 @@ docker compose up --build
 | `BACKEND_URL`       | URL of the FastAPI engine (default `http://localhost:8000`).   |
 | `ANTHROPIC_API_KEY` | Enables the AI synthesis layer (Claude Messages API).          |
 | `ANTHROPIC_MODEL`   | Model id (default `claude-sonnet-5-5`).                        |
+| `HORA_ANTHROPIC_API_KEY` | Alternative to `ANTHROPIC_API_KEY` for hosts that reserve that name; ignores a host-set `ANTHROPIC_BASE_URL` (use `HORA_ANTHROPIC_BASE_URL` to override). |
 | `OPENAI_API_KEY`    | Alternative LLM provider (OpenAI-compatible).                  |
 | `NOMINATIM_APP`     | Generic client name sent to Nominatim per OSM usage policy.    |
 
@@ -267,7 +268,7 @@ python -m scripts.benchmark evaluate              # score locked predictions
 python -m scripts.benchmark all -o report.md      # audit → blind → evaluate → report
 ```
 
-The blind step needs `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`) in the engine env;
+The blind step needs `ANTHROPIC_API_KEY` or `HORA_ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`) in the engine env;
 every other step is fully offline and deterministic.
 
 ## Disclaimer

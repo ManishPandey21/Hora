@@ -1,7 +1,9 @@
 """Minimal Python LLM client for the benchmark (Anthropic or OpenAI).
 
-Mirrors the frontend lib/llm.ts: reads ANTHROPIC_API_KEY / OPENAI_API_KEY, honours
-ANTHROPIC_BASE_URL / OPENAI_BASE_URL (so it can point at a gateway or a local mock),
+Mirrors the frontend lib/llm.ts: reads ANTHROPIC_API_KEY (or HORA_ANTHROPIC_API_KEY,
+for hosts that reserve the standard name) / OPENAI_API_KEY, honours ANTHROPIC_BASE_URL
+(HORA_ANTHROPIC_BASE_URL with the alternative key) / OPENAI_BASE_URL (so it can point
+at a gateway or a local mock),
 and only ever receives the pre-computed, anonymised chart JSON — never raw birth data.
 """
 
@@ -12,12 +14,23 @@ import os
 import urllib.request
 
 
+def anthropic_config() -> tuple[str, str] | None:
+    """(key, base URL). A host-set ANTHROPIC_BASE_URL is never used with the
+    alternative HORA_ANTHROPIC_API_KEY."""
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return os.environ["ANTHROPIC_API_KEY"], os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
+    if os.environ.get("HORA_ANTHROPIC_API_KEY"):
+        return (os.environ["HORA_ANTHROPIC_API_KEY"],
+                os.environ.get("HORA_ANTHROPIC_BASE_URL", "https://api.anthropic.com"))
+    return None
+
+
 def has_llm() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+    return bool(anthropic_config() or os.environ.get("OPENAI_API_KEY"))
 
 
 def provider() -> str | None:
-    if os.environ.get("ANTHROPIC_API_KEY"):
+    if anthropic_config():
         return "anthropic"
     if os.environ.get("OPENAI_API_KEY"):
         return "openai"
@@ -34,12 +47,13 @@ def _post(url: str, headers: dict, payload: dict, timeout: float) -> dict:
 
 def complete(system: str, user: str, max_tokens: int = 2600, timeout: float = 120.0) -> str:
     """Return the model's text completion. Raises on failure or if no key is set."""
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        base = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
+    anthropic = anthropic_config()
+    if anthropic:
+        key, base = anthropic
         data = _post(
             f"{base}/v1/messages",
             {
-                "x-api-key": os.environ["ANTHROPIC_API_KEY"],
+                "x-api-key": key,
                 "anthropic-version": "2023-06-01",
                 "content-type": "application/json",
             },

@@ -84,7 +84,7 @@ export default function BenchmarkAdmin() {
     try { await fn(); }
     catch (e) {
       const err = e as Error & { status?: number };
-      if (err.status === 503) setMsg({ kind: "warn", text: "Blind run needs an LLM key in the engine env (ANTHROPIC_API_KEY / OPENAI_API_KEY). Every other step works offline." });
+      if (err.status === 503) setMsg({ kind: "warn", text: "Blind run needs an LLM key in the engine env (ANTHROPIC_API_KEY or HORA_ANTHROPIC_API_KEY / OPENAI_API_KEY). Every other step works offline." });
       else setMsg({ kind: "err", text: err.message });
     } finally { setLoading(""); }
   };

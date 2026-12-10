@@ -5,8 +5,25 @@
 // to generate, and a non-streaming request would only send its headers when
 // generation finishes, tripping Node's default 300 s headers timeout.
 
+/**
+ * Anthropic credentials. ANTHROPIC_API_KEY is the standard name; some hosts
+ * (e.g. cloud agent sandboxes) reserve it and set ANTHROPIC_BASE_URL for their
+ * own use, so HORA_ANTHROPIC_API_KEY is accepted as an alternative. With the
+ * alternative name, only HORA_ANTHROPIC_BASE_URL can change the endpoint: a
+ * host-set ANTHROPIC_BASE_URL is never used with it.
+ */
+export function anthropicConfig(): { key: string; base: string } | null {
+  if (process.env.ANTHROPIC_API_KEY) {
+    return { key: process.env.ANTHROPIC_API_KEY, base: process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com" };
+  }
+  if (process.env.HORA_ANTHROPIC_API_KEY) {
+    return { key: process.env.HORA_ANTHROPIC_API_KEY, base: process.env.HORA_ANTHROPIC_BASE_URL || "https://api.anthropic.com" };
+  }
+  return null;
+}
+
 export function hasLLM(): boolean {
-  return !!process.env.ANTHROPIC_API_KEY || !!process.env.OPENAI_API_KEY;
+  return !!anthropicConfig() || !!process.env.OPENAI_API_KEY;
 }
 
 /** Read an SSE body, calling onData with each event's parsed JSON payload. */
@@ -39,12 +56,12 @@ export async function llmComplete(
   user: string,
   maxTokens = 2000,
 ): Promise<string> {
-  if (process.env.ANTHROPIC_API_KEY) {
-    const base = process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com";
-    const res = await fetch(`${base}/v1/messages`, {
+  const anthropic = anthropicConfig();
+  if (anthropic) {
+    const res = await fetch(`${anthropic.base}/v1/messages`, {
       method: "POST",
       headers: {
-        "x-api-key": process.env.ANTHROPIC_API_KEY,
+        "x-api-key": anthropic.key,
         "anthropic-version": "2023-06-01",
         "content-type": "application/json",
       },

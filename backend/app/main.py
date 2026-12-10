@@ -172,7 +172,7 @@ def benchmark_run(req: BenchmarkRunRequest) -> dict:
     if not bench_llm.has_llm():
         raise HTTPException(
             status_code=503,
-            detail="No LLM key configured in the engine env (ANTHROPIC_API_KEY / OPENAI_API_KEY).",
+            detail="No LLM key configured in the engine env (ANTHROPIC_API_KEY or HORA_ANTHROPIC_API_KEY / OPENAI_API_KEY).",
         )
     try:
         runs = bench_blind.run_all(blind_ids=req.blind_ids)
