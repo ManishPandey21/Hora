@@ -20,3 +20,6 @@ testvenv/
 backend/benchmark_runs/*.json
 !backend/benchmark_runs/.gitkeep
 backend/benchmark_report.*
+
+# Local end-to-end test outputs (screenshots, downloaded reports with personal data)
+output/

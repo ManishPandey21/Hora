@@ -45,7 +45,7 @@ def _post(url: str, headers: dict, payload: dict, timeout: float) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def complete(system: str, user: str, max_tokens: int = 2600, timeout: float = 120.0) -> str:
+def complete(system: str, user: str, max_tokens: int = 16000, timeout: float = 600.0) -> str:
     """Return the model's text completion. Raises on failure or if no key is set."""
     anthropic = anthropic_config()
     if anthropic:
@@ -60,12 +60,23 @@ def complete(system: str, user: str, max_tokens: int = 2600, timeout: float = 12
             {
                 "model": os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5"),
                 "max_tokens": max_tokens,
+                # Current models think by default (Sonnet 5.5 at effort "high"), and
+                # thinking tokens count against max_tokens, so a small budget can be
+                # spent before the JSON is finished. Mirrors lib/llm.ts; override
+                # with ANTHROPIC_EFFORT.
+                "output_config": {"effort": os.environ.get("ANTHROPIC_EFFORT", "medium")},
                 "system": system,
                 "messages": [{"role": "user", "content": user}],
             },
             timeout,
         )
-        return "".join(c.get("text", "") for c in data.get("content", []))
+        text = "".join(c.get("text", "") for c in data.get("content", []))
+        stop = data.get("stop_reason")
+        # A cut-off answer is unusable here (callers parse JSON), so fail clearly
+        # instead of handing back empty or truncated text.
+        if stop == "max_tokens" or not text.strip():
+            raise RuntimeError(f"Anthropic returned incomplete output (stop_reason: {stop}, max_tokens: {max_tokens})")
+        return text
 
     if os.environ.get("OPENAI_API_KEY"):
         base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com")
