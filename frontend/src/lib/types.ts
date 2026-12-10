@@ -118,6 +118,36 @@ export interface Varshaphal {
   conventions: string;
 }
 
+export interface GocharPlanet {
+  planet: string; sign: string; sign_index: number; degree: number; nakshatra: string; pada: number;
+  retrograde: boolean; house_from_moon: number; house_from_lagna: number; favourable_house: boolean;
+  vedha_by: string[]; classical: string; sav: number;
+  bav_bindus: number | null; bav_grade: string | null;
+  kakshya?: number; kakshya_lord?: string; kakshya_bindu?: boolean;
+  verdict: string;
+}
+
+export interface GocharSpan { from: string | null; to: string | null; current: boolean }
+
+export interface Gochar {
+  as_of: string;
+  reference: { moon_sign: string; lagna_sign: string };
+  planets: GocharPlanet[];
+  saturn: {
+    status: string;
+    house_from_moon: number;
+    sade_sati: (GocharSpan & { phases: { phase: string; from: string; to: string; current: boolean }[] })[];
+    kantaka_shani: GocharSpan[];
+    ashtama_shani: GocharSpan[];
+  };
+  double_transit_houses: number[];
+  upcoming_ingresses: {
+    planet: string; date: string; sign: string; house_from_moon: number; house_from_lagna: number;
+    favourable_house: boolean; sav: number; bav_bindus?: number;
+  }[];
+  conventions: string;
+}
+
 export interface Ashtakavarga {
   signs: string[];
   lagna_sign: number;
@@ -346,6 +376,7 @@ export interface Kundali {
   bhava_bala?: { houses: BhavaBalaRow[]; bhava_madhya_method: string };
   ashtakavarga?: Ashtakavarga;
   varshaphal?: Varshaphal;
+  gochar?: Gochar | null;
   predictions: RuleBasedPredictions;
   remedies?: Remedies;
   rectified?: boolean;

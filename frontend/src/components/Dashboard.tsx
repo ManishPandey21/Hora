@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   LayoutGrid, Clock, ScrollText, Sparkles, Download, Grid2x2, Diamond,
-  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange,
+  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange, Orbit,
 } from "lucide-react";
 import type { Kundali, BirthInput } from "@/lib/types";
 import OverviewTab from "./tabs/OverviewTab";
@@ -14,10 +14,11 @@ import RemediesTab from "./tabs/RemediesTab";
 import StrengthTab from "./tabs/StrengthTab";
 import AshtakavargaTab from "./tabs/AshtakavargaTab";
 import VarshaphalTab from "./tabs/VarshaphalTab";
+import GocharTab from "./tabs/GocharTab";
 import RectifyModal from "./RectifyModal";
 import { fmtDate } from "@/lib/astro";
 
-type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "remedies";
+type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "remedies";
 
 function PrintHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -33,6 +34,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
   { id: "strength", label: "Strength (Bala)", icon: Gauge },
   { id: "ashtakavarga", label: "Ashtakavarga", icon: Grid3x3 },
   { id: "varshaphal", label: "Varshaphal", icon: CalendarRange },
+  { id: "gochar", label: "Transits (Gochar)", icon: Orbit },
   { id: "remedies", label: "Remedies", icon: Gem },
 ];
 
@@ -268,6 +270,10 @@ export default function Dashboard({
         <section className={tab === "varshaphal" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Varshaphal (Annual Chart)</PrintHeading>
           <VarshaphalTab k={k} />
+        </section>
+        <section className={tab === "gochar" ? "block" : "hidden print:block print-break"}>
+          <PrintHeading>Transits (Gochar) with Ashtakavarga</PrintHeading>
+          <GocharTab k={k} />
         </section>
         <section className={tab === "remedies" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Remedies (Upayas)</PrintHeading>

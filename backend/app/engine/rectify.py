@@ -128,6 +128,7 @@ def rectify(
             ayanamsa=ayanamsa, node_type=node_type,
             varga_list=["D1", "D2", "D7", "D9", "D10"],
             include_pratyantar=False,
+            include_transits=False,
         )
         score, fits = _score_candidate(k, events, rep_utc)
         d1, d9, d10, d7 = slot["varga_sig"]

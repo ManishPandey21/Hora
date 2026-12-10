@@ -62,13 +62,20 @@ birth data — so the LLM cannot hallucinate the math.
   planets, Muntha, the five Panchadhikaris, Pancha-Vargiya Bala, Varsheshwara
   (strongest office-bearer aspecting the Varsha Lagna) and Mudda Dasha. Labelled
   as the later Tajika tradition, not BPHS.
+- **Gochar (transits) with Ashtakavarga** on the as-of date: all nine grahas
+  counted from the natal Moon (and Lagna), classical favourable houses with
+  Vedha / Vipareeta Vedha (Phaladeepika ch. 26), each planet's own natal BAV
+  bindus and the SAV of the transit sign, Kakshya lord and bindu, and a combined
+  verdict. Saturn's Sade Sati (with phases), Kantaka and Ashtama windows across
+  the lifetime, Jupiter–Saturn double-transit houses, and dated sign changes of
+  Jupiter, Saturn, Rahu and Ketu for the next three years.
 - **Yoga/Dosha detection**: Gajakesari, Budha-Aditya, the five Pancha Mahapurusha,
   Raja Yoga, Dhana Yoga, Vipareeta Raja Yoga (Harsha/Sarala/Vimala), Neecha Bhanga,
   Kemadruma, Mangal (Kuja) Dosha, Grahan Dosha, Pitru Dosha (popular rule).
 - **Interactive SVG charts** in both **North Indian (diamond)** and
   **South Indian (square)** styles with one-click toggle and hover tooltips.
 - **Tabbed dashboard**: Overview & Charts · Vimshottari Dasha · Parashara
-  Predictions · Yogas & Doshas · Strength (Bala) · Ashtakavarga · Varshaphal · **Remedies**.
+  Predictions · Yogas & Doshas · Strength (Bala) · Ashtakavarga · Varshaphal · Transits (Gochar) · **Remedies**.
 - **Hybrid predictions**: a deterministic rule-based BPHS layer (always on) plus
   an optional AI **Detailed Parashara Hora Horoscope Report** (seven sections: chart
   architecture & vargas, all nine grahas, yogas/doshas, seven life areas with dated
@@ -118,6 +125,7 @@ vedic-kundali/
 │   │       ├── shadbala.py     # Shadbala, Ishta/Kashta Phala, Bhava Bala
 │   │       ├── ashtakavarga.py # BAV/SAV, Prastara, Shodhana, Shodhya Pinda
 │   │       ├── varshaphal.py   # Tajika annual chart, Muntha, Year lord, Mudda Dasha
+│   │       ├── gochar.py       # transits, Vedha, Ashtakavarga verdicts, Sade Sati
 │   │       ├── dasha.py        # Vimshottari MD→AD→PD tree (+ active-at-date)
 │   │       ├── yogas.py        # yoga/dosha detection
 │   │       ├── functional.py   # functional benefic/malefic/yogakaraka/maraka

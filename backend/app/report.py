@@ -370,6 +370,61 @@ def _varshaphal(k: dict) -> str:
             f'<table class="data">{facts_html}</table>{planets}{offices}{bala}{mudda}</div>')
 
 
+_VERDICT_COLOR = {"good": "#2f7d4f", "mildly good": "#2f7d4f", "mitigated": "#8a6d1f",
+                  "mixed": "#8a6d1f", "difficult": "#b4532a"}
+
+
+def _gochar(k: dict) -> str:
+    g = k.get("gochar")
+    if not g:
+        return ""
+    rows = []
+    for p in g["planets"]:
+        bav = "&ndash;" if p["bav_bindus"] is None else f"{p['bav_bindus']} ({p['bav_grade']})"
+        kak = ("&ndash;" if p.get("kakshya_lord") is None else
+               f"{p['kakshya_lord']} {'&#10003;' if p['kakshya_bindu'] else '&#10007;'}")
+        vedha = f" by {', '.join(p['vedha_by'])}" if p["vedha_by"] else ""
+        col = _VERDICT_COLOR.get(p["verdict"], "")
+        rows.append(
+            f"<tr><td>{p['planet']}</td><td>{p['sign']} {p['degree']:.2f}&deg;{' R' if p['retrograde'] else ''}</td>"
+            f"<td>{p['house_from_moon']}</td><td>{p['house_from_lagna']}</td>"
+            f"<td>{html.escape(p['classical'])}{html.escape(vedha)}</td><td>{bav}</td><td>{p['sav']}</td>"
+            f"<td>{kak}</td><td style=\"color:{col};font-weight:600\">{p['verdict']}</td></tr>")
+    ref = g["reference"]
+    table = ('<table class="data"><thead><tr><th>Planet</th><th>Transit</th><th>From Moon</th><th>From Lagna</th>'
+             '<th>Classical (Vedha)</th><th>Own BAV</th><th>SAV</th><th>Kakshya</th><th>Verdict</th></tr></thead>'
+             f'<tbody>{"".join(rows)}</tbody></table>'
+             f'<p class="small">Positions on {g["as_of"]}, counted from the natal Moon ({ref["moon_sign"]}) and '
+             f'Lagna ({ref["lagna_sign"]}). Own BAV: the transiting planet\'s natal bindus in that sign (4+ helpful). '
+             'Kakshya: &#10003; when the lord of the 3&deg;45&prime; sub-division gave a bindu.</p>')
+    sat = g["saturn"]
+
+    def spans(ws: list[dict]) -> str:
+        return ", ".join(f"{w['from'] or 'before birth'} to {w['to'] or 'later'}"
+                         + (" <strong>(now)</strong>" if w["current"] else "") for w in ws) or "none"
+    sade_rows = "".join(
+        f"<tr><td>{w['from'] or '&ndash;'}</td><td>{w['to'] or '&ndash;'}</td><td>"
+        + "; ".join(f"{ph['phase']}: {ph['from']} to {ph['to']}" for ph in w["phases"])
+        + f"</td><td>{'now' if w['current'] else ''}</td></tr>" for w in sat["sade_sati"])
+    saturn = (f'<h3>Saturn cycles</h3><p>Current status: <strong>{sat["status"]}</strong> '
+              f'(Saturn in house {sat["house_from_moon"]} from the Moon).</p>'
+              '<table class="data"><thead><tr><th>Sade Sati from</th><th>To</th><th>Phases</th><th></th></tr></thead>'
+              f'<tbody>{sade_rows}</tbody></table>'
+              f'<p class="small">Kantaka (Ardhashtama) Shani: {spans(sat["kantaka_shani"])}. '
+              f'Ashtama Shani: {spans(sat["ashtama_shani"])}.</p>')
+    up = "".join(
+        f"<tr><td>{u['date']}</td><td>{u['planet']}</td><td>{u['sign']}</td><td>{u['house_from_moon']}</td>"
+        f"<td>{'favourable' if u['favourable_house'] else 'unfavourable'}</td>"
+        f"<td>{u.get('bav_bindus', '&ndash;')}</td><td>{u['sav']}</td></tr>" for u in g["upcoming_ingresses"])
+    upcoming = ('<h3>Upcoming sign changes (Jupiter, Saturn, Rahu, Ketu)</h3><table class="data"><thead><tr>'
+                '<th>Date</th><th>Planet</th><th>Enters</th><th>From Moon</th><th>Gochar</th><th>Own BAV</th>'
+                f'<th>SAV</th></tr></thead><tbody>{up}</tbody></table>')
+    dbl = ", ".join(str(h) for h in g["double_transit_houses"]) or "none"
+    return (f'<div class="section page-break"><h2>Gochar (Transits) with Ashtakavarga</h2>{table}'
+            f'<p>Double transit (Jupiter and Saturn both influencing, from the Lagna): houses <strong>{dbl}</strong>.</p>'
+            f'{saturn}{upcoming}<p class="small">{html.escape(g["conventions"])}</p></div>')
+
+
 def _predictions(k: dict, md: str | None) -> str:
     if md:
         return (f'<div class="section page-break"><h2>Detailed Parashara Hora Horoscope Report</h2>'
@@ -450,6 +505,7 @@ def build_report_html(
         _strength(kundali),
         _ashtakavarga(kundali),
         _varshaphal(kundali),
+        _gochar(kundali),
         _predictions(kundali, predictions_markdown),
         # The AI horoscope report carries its own functionally-filtered
         # Remedies section (7), so a separate remedies section would duplicate it.
