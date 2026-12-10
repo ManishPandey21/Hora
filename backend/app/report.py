@@ -282,6 +282,46 @@ def _strength(k: dict) -> str:
             f'<h3>Shadbala (six-fold planetary strength)</h3>{main}{note}{comp}{bhava}</div>')
 
 
+_SIGN_ABBR = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
+
+
+def _ashtakavarga(k: dict) -> str:
+    av = k.get("ashtakavarga")
+    if not av:
+        return ""
+    lag = av["lagna_sign"]
+    head = "".join(f"<th>{h + 1}<br><span class=\"small\">{_SIGN_ABBR[(lag + h) % 12]}</span></th>"
+                   for h in range(12))
+
+    def cell(n: int, sav: bool = False) -> str:
+        hi, lo = (28, 25) if sav else (5, 3)
+        style = ("color:#2f7d4f;font-weight:600" if n >= hi else
+                 "color:#b4532a;font-weight:600" if n < lo else "")
+        return f'<td style="{style}">{n}</td>'
+
+    rows = "".join(
+        f"<tr><td>{p}</td>{''.join(cell(n) for n in av['bav'][p]['by_house'])}"
+        f"<td><strong>{av['bav'][p]['total']}</strong></td></tr>" for p in _SEVEN)
+    sav = (f"<tr><td><strong>SAV</strong></td>{''.join(cell(n, True) for n in av['sav']['by_house'])}"
+           f"<td><strong>{av['sav']['total']}</strong></td></tr>")
+    grid = (f'<table class="data"><thead><tr><th>Planet</th>{head}<th>Total</th></tr></thead>'
+            f'<tbody>{rows}{sav}</tbody></table>'
+            '<p class="small">Bindus by house from the Lagna. Green: BAV 5+ / SAV 28+; orange: BAV 0&ndash;2 / '
+            'SAV below 25. SAV totals 337 (average 28 per house).</p>')
+    prow = "".join(
+        f"<tr><td>{p}</td><td>{v['total']}</td><td>{v['bindus_in_own_sign']}</td><td>{v['rasi_pinda']}</td>"
+        f"<td>{v['graha_pinda']}</td><td><strong>{v['shodhya_pinda']}</strong></td></tr>"
+        for p, v in ((p, av["bav"][p]) for p in _SEVEN))
+    pinda = ('<h3>Shodhya Pinda</h3><table class="data"><thead><tr><th>Planet</th><th>BAV total</th>'
+             '<th>Bindus in own sign</th><th>Rasi Pinda</th><th>Graha Pinda</th><th>Shodhya Pinda</th>'
+             f'</tr></thead><tbody>{prow}</tbody></table>'
+             '<p class="small">After Trikona and Ekadhipatya Shodhana. Rasi multipliers 7, 10, 8, 4, 10, 5, 7, 8, 9, 5, '
+             '11, 12 (Aries&ndash;Pisces); planet multipliers Sun 5, Moon 5, Mars 8, Mercury 5, Jupiter 10, '
+             'Venus 7, Saturn 5.</p>')
+    return (f'<div class="section page-break"><h2>Ashtakavarga</h2>'
+            f'<h3>Bhinnashtakavarga &amp; Sarvashtakavarga</h3>{grid}{pinda}</div>')
+
+
 def _predictions(k: dict, md: str | None) -> str:
     if md:
         return (f'<div class="section page-break"><h2>Detailed Parashara Hora Horoscope Report</h2>'
@@ -360,6 +400,7 @@ def build_report_html(
         _dasha_table(kundali),
         _yogas(kundali),
         _strength(kundali),
+        _ashtakavarga(kundali),
         _predictions(kundali, predictions_markdown),
         # The AI horoscope report carries its own functionally-filtered
         # Remedies section (6), so a separate remedies section would duplicate it.

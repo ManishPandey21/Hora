@@ -64,6 +64,27 @@ export interface Shadbala {
   };
 }
 
+export interface BavEntry {
+  by_sign: number[];
+  by_house: number[];
+  total: number;
+  bindus_in_own_sign: number;
+  prastara: Record<string, number[]>;
+  trikona_shodhita: number[];
+  ekadhipatya_shodhita: number[];
+  ekadhipatya_by_house: number[];
+  rasi_pinda: number;
+  graha_pinda: number;
+  shodhya_pinda: number;
+}
+
+export interface Ashtakavarga {
+  signs: string[];
+  lagna_sign: number;
+  bav: Record<string, BavEntry>;
+  sav: { by_sign: number[]; by_house: number[]; total: number };
+}
+
 export interface BhavaBalaRow {
   house: number;
   madhya: number;
@@ -282,6 +303,7 @@ export interface Kundali {
   aspects?: GrahaAspects;
   shadbala?: Shadbala;
   bhava_bala?: { houses: BhavaBalaRow[]; bhava_madhya_method: string };
+  ashtakavarga?: Ashtakavarga;
   predictions: RuleBasedPredictions;
   remedies?: Remedies;
   rectified?: boolean;

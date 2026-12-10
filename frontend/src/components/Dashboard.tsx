@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   LayoutGrid, Clock, ScrollText, Sparkles, Download, Grid2x2, Diamond,
-  Gem, Target, Loader2, Printer, Star, Gauge,
+  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3,
 } from "lucide-react";
 import type { Kundali, BirthInput } from "@/lib/types";
 import OverviewTab from "./tabs/OverviewTab";
@@ -12,10 +12,11 @@ import PredictionsTab from "./tabs/PredictionsTab";
 import YogasTab from "./tabs/YogasTab";
 import RemediesTab from "./tabs/RemediesTab";
 import StrengthTab from "./tabs/StrengthTab";
+import AshtakavargaTab from "./tabs/AshtakavargaTab";
 import RectifyModal from "./RectifyModal";
 import { fmtDate } from "@/lib/astro";
 
-type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "remedies";
+type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "remedies";
 
 function PrintHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -29,6 +30,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
   { id: "predictions", label: "Parashara Predictions", icon: ScrollText },
   { id: "yogas", label: "Yogas & Doshas", icon: Sparkles },
   { id: "strength", label: "Strength (Bala)", icon: Gauge },
+  { id: "ashtakavarga", label: "Ashtakavarga", icon: Grid3x3 },
   { id: "remedies", label: "Remedies", icon: Gem },
 ];
 
@@ -256,6 +258,10 @@ export default function Dashboard({
         <section className={tab === "strength" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Shadbala &amp; Bhava Bala</PrintHeading>
           <StrengthTab k={k} />
+        </section>
+        <section className={tab === "ashtakavarga" ? "block" : "hidden print:block print-break"}>
+          <PrintHeading>Ashtakavarga</PrintHeading>
+          <AshtakavargaTab k={k} />
         </section>
         <section className={tab === "remedies" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Remedies (Upayas)</PrintHeading>

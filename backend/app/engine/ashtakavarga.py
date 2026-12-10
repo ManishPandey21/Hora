@@ -1,0 +1,166 @@
+"""
+Ashtakavarga per BPHS (Ashtakavarga chapters), whole-sign.
+
+For each of the seven grahas (Sun..Saturn) a Bhinnashtakavarga (BAV) is
+built: each of eight contributors (the seven grahas and the Lagna) donates a
+bindu to the signs at fixed counts from itself. The BAV totals are fixed for
+every chart (Sun 48, Moon 49, Mars 39, Mercury 54, Jupiter 56, Venus 52,
+Saturn 39), and the Sarvashtakavarga (SAV) totals 337.
+
+Also computed, on each BAV:
+- Trikona Shodhana: in each trine group (fire, earth, air, water signs),
+  the smallest of the three values is subtracted from all three.
+- Ekadhipatya Shodhana, on the trikona-reduced values, for the five pairs of
+  signs ruled by one planet. Only the seven grahas count as occupants.
+  * Either sign at 0, or both signs occupied: no change.
+  * One occupied: if it has more bindus, or the same, the unoccupied sign
+    becomes 0. If it has fewer, the unoccupied sign is reduced to the
+    occupied sign's value.
+  * Neither occupied: equal values both become 0; otherwise both take the
+    smaller value.
+- Shodhya Pinda = Rasi Pinda (reduced bindus x sign multipliers)
+  + Graha Pinda (reduced bindus in each graha's sign x graha multipliers).
+"""
+
+from __future__ import annotations
+
+from . import constants as C
+from .core import PlanetPosition
+
+SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
+CONTRIBUTORS = SEVEN + ["Lagna"]
+
+# Houses (counted from the contributor, 1 = its own sign) receiving a bindu.
+BAV_TABLE: dict[str, dict[str, tuple[int, ...]]] = {
+    "Sun": {
+        "Sun": (1, 2, 4, 7, 8, 9, 10, 11), "Moon": (3, 6, 10, 11),
+        "Mars": (1, 2, 4, 7, 8, 9, 10, 11), "Mercury": (3, 5, 6, 9, 10, 11, 12),
+        "Jupiter": (5, 6, 9, 11), "Venus": (6, 7, 12),
+        "Saturn": (1, 2, 4, 7, 8, 9, 10, 11), "Lagna": (3, 4, 6, 10, 11, 12),
+    },
+    "Moon": {
+        "Sun": (3, 6, 7, 8, 10, 11), "Moon": (1, 3, 6, 7, 10, 11),
+        "Mars": (2, 3, 5, 6, 9, 10, 11), "Mercury": (1, 3, 4, 5, 7, 8, 10, 11),
+        "Jupiter": (1, 4, 7, 8, 10, 11, 12), "Venus": (3, 4, 5, 7, 9, 10, 11),
+        "Saturn": (3, 5, 6, 11), "Lagna": (3, 6, 10, 11),
+    },
+    "Mars": {
+        "Sun": (3, 5, 6, 10, 11), "Moon": (3, 6, 11),
+        "Mars": (1, 2, 4, 7, 8, 10, 11), "Mercury": (3, 5, 6, 11),
+        "Jupiter": (6, 10, 11, 12), "Venus": (6, 8, 11, 12),
+        "Saturn": (1, 4, 7, 8, 9, 10, 11), "Lagna": (1, 3, 6, 10, 11),
+    },
+    "Mercury": {
+        "Sun": (5, 6, 9, 11, 12), "Moon": (2, 4, 6, 8, 10, 11),
+        "Mars": (1, 2, 4, 7, 8, 9, 10, 11), "Mercury": (1, 3, 5, 6, 9, 10, 11, 12),
+        "Jupiter": (6, 8, 11, 12), "Venus": (1, 2, 3, 4, 5, 8, 9, 11),
+        "Saturn": (1, 2, 4, 7, 8, 9, 10, 11), "Lagna": (1, 2, 4, 6, 8, 10, 11),
+    },
+    "Jupiter": {
+        "Sun": (1, 2, 3, 4, 7, 8, 9, 10, 11), "Moon": (2, 5, 7, 9, 11),
+        "Mars": (1, 2, 4, 7, 8, 10, 11), "Mercury": (1, 2, 4, 5, 6, 9, 10, 11),
+        "Jupiter": (1, 2, 3, 4, 7, 8, 10, 11), "Venus": (2, 5, 6, 9, 10, 11),
+        "Saturn": (3, 5, 6, 12), "Lagna": (1, 2, 4, 5, 6, 7, 9, 10, 11),
+    },
+    "Venus": {
+        "Sun": (8, 11, 12), "Moon": (1, 2, 3, 4, 5, 8, 9, 11, 12),
+        "Mars": (3, 5, 6, 9, 11, 12), "Mercury": (3, 5, 6, 9, 11),
+        "Jupiter": (5, 8, 9, 10, 11), "Venus": (1, 2, 3, 4, 5, 8, 9, 10, 11),
+        "Saturn": (3, 4, 5, 8, 9, 10, 11), "Lagna": (1, 2, 3, 4, 5, 8, 9, 11),
+    },
+    "Saturn": {
+        "Sun": (1, 2, 4, 7, 8, 10, 11), "Moon": (3, 6, 11),
+        "Mars": (3, 5, 6, 10, 11, 12), "Mercury": (6, 8, 9, 10, 11, 12),
+        "Jupiter": (5, 6, 11, 12), "Venus": (6, 11, 12),
+        "Saturn": (3, 5, 6, 11), "Lagna": (1, 3, 4, 6, 10, 11),
+    },
+}
+
+BAV_TOTALS = {"Sun": 48, "Moon": 49, "Mars": 39, "Mercury": 54,
+              "Jupiter": 56, "Venus": 52, "Saturn": 39}
+SAV_TOTAL = 337
+
+# Shodhya Pinda multipliers.
+RASI_GUNAKARA = [7, 10, 8, 4, 10, 5, 7, 8, 9, 5, 11, 12]   # Aries..Pisces
+GRAHA_GUNAKARA = {"Sun": 5, "Moon": 5, "Mars": 8, "Mercury": 5,
+                  "Jupiter": 10, "Venus": 7, "Saturn": 5}
+
+_TRINES = [(0, 4, 8), (1, 5, 9), (2, 6, 10), (3, 7, 11)]
+_SAME_LORD = [(0, 7), (1, 6), (2, 5), (8, 11), (9, 10)]  # Mars, Venus, Mercury, Jupiter, Saturn
+
+
+def trikona_shodhana(vals: list[int]) -> list[int]:
+    out = list(vals)
+    for group in _TRINES:
+        m = min(out[s] for s in group)
+        for s in group:
+            out[s] -= m
+    return out
+
+
+def ekadhipatya_shodhana(vals: list[int], occupied: set[int]) -> list[int]:
+    out = list(vals)
+    for a, b in _SAME_LORD:
+        va, vb = out[a], out[b]
+        if va == 0 or vb == 0:
+            continue
+        oa, ob = a in occupied, b in occupied
+        if oa and ob:
+            continue
+        if oa != ob:
+            occ, emp = (a, b) if oa else (b, a)
+            if out[occ] >= out[emp]:
+                out[emp] = 0
+            else:
+                out[emp] = out[occ]
+        else:
+            if va == vb:
+                out[a] = out[b] = 0
+            else:
+                out[a] = out[b] = min(va, vb)
+    return out
+
+
+def compute_ashtakavarga(positions: dict[str, PlanetPosition], lagna_sign: int) -> dict:
+    signs = {p: positions[p].sign_index for p in SEVEN}
+    signs["Lagna"] = lagna_sign
+    occupied = {signs[p] for p in SEVEN}
+    to_house = lambda arr: [arr[(lagna_sign + h) % 12] for h in range(12)]
+
+    bav: dict[str, dict] = {}
+    sav = [0] * 12
+    for p in SEVEN:
+        by_sign = [0] * 12
+        prastara = {c: [0] * 12 for c in CONTRIBUTORS}
+        for c in CONTRIBUTORS:
+            for h in BAV_TABLE[p][c]:
+                s = (signs[c] + h - 1) % 12
+                by_sign[s] += 1
+                prastara[c][s] = 1
+        sav = [x + y for x, y in zip(sav, by_sign)]
+
+        tri = trikona_shodhana(by_sign)
+        eka = ekadhipatya_shodhana(tri, occupied)
+        rasi_pinda = sum(v * g for v, g in zip(eka, RASI_GUNAKARA))
+        graha_pinda = sum(eka[signs[q]] * GRAHA_GUNAKARA[q] for q in SEVEN)
+
+        bav[p] = {
+            "by_sign": by_sign,
+            "by_house": to_house(by_sign),
+            "total": sum(by_sign),
+            "bindus_in_own_sign": by_sign[signs[p]],
+            "prastara": prastara,
+            "trikona_shodhita": tri,
+            "ekadhipatya_shodhita": eka,
+            "ekadhipatya_by_house": to_house(eka),
+            "rasi_pinda": rasi_pinda,
+            "graha_pinda": graha_pinda,
+            "shodhya_pinda": rasi_pinda + graha_pinda,
+        }
+
+    return {
+        "signs": list(C.SIGNS),
+        "lagna_sign": lagna_sign,
+        "bav": bav,
+        "sav": {"by_sign": sav, "by_house": to_house(sav), "total": sum(sav)},
+    }
