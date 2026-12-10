@@ -90,3 +90,12 @@ def test_pdf_section(k):
     html = _ashtakavarga(k)
     assert "<h2>Ashtakavarga</h2>" in html and "Shodhya Pinda" in html
     assert ">337<" in html and html.count("<tr>") == 1 + 8 + 1 + 7
+
+
+def test_analysis(k):
+    a = k["ashtakavarga"]["analysis"]
+    assert a["strongest_houses"][0] == 11 and a["weakest_houses"][0] == 12
+    assert sum(a["purushartha"].values()) == 337
+    assert a["checks"]["11th_exceeds_10th"] and a["checks"]["1st_exceeds_12th"]
+    assert a["planets"]["Jupiter"]["bindus_in_own_sign"] == 7
+    assert a["planets"]["Jupiter"]["grade"] == "strong"

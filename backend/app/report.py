@@ -313,13 +313,61 @@ def _ashtakavarga(k: dict) -> str:
         f"<td>{v['graha_pinda']}</td><td><strong>{v['shodhya_pinda']}</strong></td></tr>"
         for p, v in ((p, av["bav"][p]) for p in _SEVEN))
     pinda = ('<h3>Shodhya Pinda</h3><table class="data"><thead><tr><th>Planet</th><th>BAV total</th>'
-             '<th>Bindus in own sign</th><th>Rasi Pinda</th><th>Graha Pinda</th><th>Shodhya Pinda</th>'
+             '<th>Bindus where placed</th><th>Rasi Pinda</th><th>Graha Pinda</th><th>Shodhya Pinda</th>'
              f'</tr></thead><tbody>{prow}</tbody></table>'
              '<p class="small">After Trikona and Ekadhipatya Shodhana. Rasi multipliers 7, 10, 8, 4, 10, 5, 7, 8, 9, 5, '
              '11, 12 (Aries&ndash;Pisces); planet multipliers Sun 5, Moon 5, Mars 8, Mercury 5, Jupiter 10, '
              'Venus 7, Saturn 5.</p>')
     return (f'<div class="section page-break"><h2>Ashtakavarga</h2>'
             f'<h3>Bhinnashtakavarga &amp; Sarvashtakavarga</h3>{grid}{pinda}</div>')
+
+
+def _varshaphal(k: dict) -> str:
+    v = k.get("varshaphal")
+    if not v:
+        return ""
+    vl, mu = v["varsha_lagna"], v["muntha"]
+    facts = [
+        ("Year", f"{v['year_number']} (after {v['completed_years']} completed years)"),
+        ("Varsha Pravesh", f"{v['pravesh_local']} local ({v['weekday']}, "
+                           f"{'day' if v['day_birth'] else 'night'}) &middot; next {v['next_pravesh_local']}"),
+        ("Varsha Lagna", f"{vl['sign']} {vl['degree']:.2f}&deg; ({vl['nakshatra']}), lord {vl['lord']}"),
+        ("Muntha", f"{mu['sign']} in house {mu['house']} "
+                   f"({'favourable' if mu['favourable_house'] else 'unfavourable'}), lord {mu['lord']} in house {mu['lord_house']}"),
+        ("Varsheshwara (Year lord)", f"<strong>{v['varsheshwara']}</strong> &mdash; {html.escape(v['varsheshwara_basis'])}"),
+    ]
+    facts_html = "".join(f"<tr><th style=\"text-align:left;width:30%\">{a}</th><td>{b}</td></tr>" for a, b in facts)
+    prow = "".join(
+        f"<tr><td>{p['name']}</td><td>{p['sign']}</td><td>{p['degree']:.2f}&deg;</td><td>{p['house']}</td>"
+        f"<td>{p['nakshatra']}-{p['pada']}</td><td>{html.escape(p['dignity']['status'])}</td>"
+        f"<td>{'R' if p['retrograde'] else ''}{' C' if p['combust'] else ''}</td></tr>" for p in v["planets"])
+    planets = ('<h3>Annual chart (Varsha Kundali)</h3><table class="data"><thead><tr><th>Planet</th><th>Sign</th>'
+               '<th>Degree</th><th>House</th><th>Nakshatra</th><th>Dignity</th><th>Flags</th></tr></thead>'
+               f'<tbody>{prow}</tbody></table>')
+    off = "".join(f"<tr><td>{o}</td><td>{p}</td></tr>" for o, p in v["panchadhikaris"].items())
+    crow = "".join(
+        f"<tr><td>{c['planet']}</td><td>{', '.join(c['offices'])}</td><td>{c['house_in_varsha']}</td>"
+        f"<td>{c['aspect_to_lagna'] or 'none'}</td><td>{c['pancha_vargiya_bala']:.2f}</td></tr>" for c in v["candidates"])
+    offices = ('<h3>Panchadhikaris &amp; Year lord</h3><table class="data"><thead><tr><th>Office</th><th>Planet</th>'
+               f'</tr></thead><tbody>{off}</tbody></table>'
+               '<table class="data"><thead><tr><th>Candidate</th><th>Offices</th><th>House</th>'
+               f'<th>Tajika aspect to Lagna</th><th>Pancha-Vargiya Bala</th></tr></thead><tbody>{crow}</tbody></table>')
+    brow = "".join(
+        f"<tr><td>{n}</td>" + "".join(f"<td>{b[c]:.2f}</td>" for c in ("kshetra", "uchcha", "hadda", "drekkana", "navamsha"))
+        + f"<td>{b['total']:.2f}</td><td><strong>{b['bala']:.2f}</strong></td><td>{b['class']}</td></tr>"
+        for n, b in v["pancha_vargiya_bala"].items())
+    bala = ('<h3>Pancha-Vargiya Bala</h3><table class="data"><thead><tr><th>Planet</th><th>Kshetra</th><th>Uchcha</th>'
+            '<th>Hadda</th><th>Drekkana</th><th>Navamsha</th><th>Total</th><th>Bala (/4)</th><th>Class</th></tr></thead>'
+            f'<tbody>{brow}</tbody></table>')
+    mrow = "".join(
+        f"<tr{' style=\"background:#fbf3dc\"' if m['current'] else ''}><td>{m['lord']}</td><td>{m['start']}</td>"
+        f"<td>{m['end']}</td><td>{m['days']:.1f}</td></tr>" for m in v["mudda_dasha"])
+    mudda = ('<h3>Mudda Dasha</h3><table class="data"><thead><tr><th>Lord</th><th>From</th><th>To</th><th>Days</th>'
+             f'</tr></thead><tbody>{mrow}</tbody></table>'
+             f'<p class="small">{html.escape(v["conventions"])} Varshaphal is the Tajika system, a later tradition '
+             'used alongside Parashari astrology, not part of BPHS.</p>')
+    return (f'<div class="section page-break"><h2>Varshaphal (Annual Chart)</h2>'
+            f'<table class="data">{facts_html}</table>{planets}{offices}{bala}{mudda}</div>')
 
 
 def _predictions(k: dict, md: str | None) -> str:
@@ -401,9 +449,10 @@ def build_report_html(
         _yogas(kundali),
         _strength(kundali),
         _ashtakavarga(kundali),
+        _varshaphal(kundali),
         _predictions(kundali, predictions_markdown),
         # The AI horoscope report carries its own functionally-filtered
-        # Remedies section (6), so a separate remedies section would duplicate it.
+        # Remedies section (7), so a separate remedies section would duplicate it.
         "" if predictions_markdown else _remedies(kundali, remedies_markdown),
     ]
     disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'

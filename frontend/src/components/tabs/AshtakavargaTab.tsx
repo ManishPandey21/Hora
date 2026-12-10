@@ -144,7 +144,7 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
               <tr>
                 <th className={`${th} text-left`}>Planet</th>
                 <th className={th}>BAV total</th>
-                <th className={th}>Bindus in own sign</th>
+                <th className={th}>Bindus where placed</th>
                 <th className={th}>Rasi Pinda</th>
                 <th className={th}>Graha Pinda</th>
                 <th className={th}>Shodhya Pinda</th>

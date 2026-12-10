@@ -158,9 +158,57 @@ def compute_ashtakavarga(positions: dict[str, PlanetPosition], lagna_sign: int) 
             "shodhya_pinda": rasi_pinda + graha_pinda,
         }
 
+    sav_house = to_house(sav)
     return {
         "signs": list(C.SIGNS),
         "lagna_sign": lagna_sign,
         "bav": bav,
-        "sav": {"by_sign": sav, "by_house": to_house(sav), "total": sum(sav)},
+        "sav": {"by_sign": sav, "by_house": sav_house, "total": sum(sav)},
+        "analysis": analyse(bav, sav_house, signs, lagna_sign),
+    }
+
+
+def sav_grade(n: int) -> str:
+    return "favourable" if n >= 28 else "average" if n >= 25 else "weak"
+
+
+def bav_grade(n: int) -> str:
+    return "strong" if n >= 5 else "average" if n == 4 else "weak"
+
+
+_PURUSHARTHA = {"Dharma (1, 5, 9)": (1, 5, 9), "Artha (2, 6, 10)": (2, 6, 10),
+                "Kama (3, 7, 11)": (3, 7, 11), "Moksha (4, 8, 12)": (4, 8, 12)}
+
+
+def analyse(bav: dict, sav_house: list[int], signs: dict, lagna_sign: int) -> dict:
+    """Pre-judged reading aids (classical thresholds: SAV 28 is average-good,
+    below 25 weak; a planet with 5+ BAV bindus in its own sign gives good
+    results, 3 or fewer weak)."""
+    houses = [{"house": h + 1, "sign": C.SIGNS[(lagna_sign + h) % 12], "sav": n,
+               "grade": sav_grade(n)} for h, n in enumerate(sav_house)]
+    ranked = sorted(houses, key=lambda r: (-r["sav"], r["house"]))
+    sv = lambda h: sav_house[h - 1]
+    planets = {}
+    for p in SEVEN:
+        house = (signs[p] - lagna_sign) % 12 + 1
+        own = bav[p]["by_sign"][signs[p]]
+        planets[p] = {"house": house, "bindus_in_own_sign": own, "grade": bav_grade(own),
+                      "sav_of_house": sv(house)}
+    return {
+        "houses": houses,
+        # Top / bottom three by SAV, ties at the cut-off included.
+        "strongest_houses": [r["house"] for r in ranked if r["sav"] >= ranked[2]["sav"]],
+        "weakest_houses": [r["house"] for r in ranked[::-1] if r["sav"] <= ranked[-3]["sav"]],
+        "favourable_houses": [r["house"] for r in houses if r["grade"] == "favourable"],
+        "weak_houses": [r["house"] for r in houses if r["grade"] == "weak"],
+        "purushartha": {k: sum(sv(h) for h in v) for k, v in _PURUSHARTHA.items()},
+        "checks": {
+            "11th_exceeds_10th": sv(11) > sv(10),
+            "10th_exceeds_12th": sv(10) > sv(12),
+            "1st_exceeds_12th": sv(1) > sv(12),
+            "kendra_total": sum(sv(h) for h in (1, 4, 7, 10)),
+            "trikona_total": sum(sv(h) for h in (1, 5, 9)),
+            "dusthana_total": sum(sv(h) for h in (6, 8, 12)),
+        },
+        "planets": planets,
     }

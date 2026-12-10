@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from . import constants as C
-from . import core, dignity, vargas, dasha, yogas, functional, aspects, shadbala, ashtakavarga
+from . import core, dignity, vargas, dasha, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal
 
 
 def build_kundali(
@@ -88,6 +88,11 @@ def build_kundali(
     bhava = shadbala.compute_bhava_bala(positions, ascendant.longitude, mc, shad)
     av = ashtakavarga.compute_ashtakavarga(positions, ascendant.sign_index)
     as_of = asof_utc or datetime.now(timezone.utc).replace(tzinfo=None)
+    varsha = varshaphal.compute_varshaphal(
+        jd_birth=jd, birth_dt_utc=birth_dt_utc, natal_positions=positions,
+        natal_lagna_sign=ascendant.sign_index, lat=lat, lon=lon, tz=tz_offset_hours,
+        asof_utc=as_of, node_type=node_type,
+    )
 
     # House lords (whole-sign): which planet lords each of the 12 bhavas.
     house_lords = []
@@ -138,6 +143,7 @@ def build_kundali(
         "shadbala": shad,
         "bhava_bala": bhava,
         "ashtakavarga": av,
+        "varshaphal": varsha,
     }
 
 

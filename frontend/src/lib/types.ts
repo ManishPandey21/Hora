@@ -78,11 +78,52 @@ export interface BavEntry {
   shodhya_pinda: number;
 }
 
+export interface AshtakavargaAnalysis {
+  houses: { house: number; sign: string; sav: number; grade: string }[];
+  strongest_houses: number[];
+  weakest_houses: number[];
+  favourable_houses: number[];
+  weak_houses: number[];
+  purushartha: Record<string, number>;
+  checks: Record<string, boolean | number>;
+  planets: Record<string, { house: number; bindus_in_own_sign: number; grade: string; sav_of_house: number }>;
+}
+
+export interface PanchaVargiya {
+  kshetra: number; uchcha: number; hadda: number; drekkana: number; navamsha: number;
+  total: number; bala: number; class: string; hadda_lord: string;
+}
+
+export interface Varshaphal {
+  year_number: number;
+  completed_years: number;
+  pravesh_utc: string;
+  pravesh_local: string;
+  next_pravesh_local: string;
+  weekday: string;
+  day_birth: boolean;
+  varsha_lagna: { sign: string; sign_index: number; degree: number; nakshatra: string; lord: string };
+  planets: {
+    name: string; sign: string; sign_index: number; degree: number; house: number;
+    nakshatra: string; pada: number; retrograde: boolean; combust: boolean;
+    dignity: { status: string };
+  }[];
+  muntha: { sign: string; sign_index: number; house: number; lord: string; lord_house: number; favourable_house: boolean };
+  panchadhikaris: Record<string, string>;
+  candidates: { planet: string; offices: string[]; house_in_varsha: number; aspect_to_lagna: string | null; pancha_vargiya_bala: number }[];
+  varsheshwara: string;
+  varsheshwara_basis: string;
+  pancha_vargiya_bala: Record<string, PanchaVargiya>;
+  mudda_dasha: { lord: string; start: string; end: string; days: number; current: boolean }[];
+  conventions: string;
+}
+
 export interface Ashtakavarga {
   signs: string[];
   lagna_sign: number;
   bav: Record<string, BavEntry>;
   sav: { by_sign: number[]; by_house: number[]; total: number };
+  analysis?: AshtakavargaAnalysis;
 }
 
 export interface BhavaBalaRow {
@@ -304,6 +345,7 @@ export interface Kundali {
   shadbala?: Shadbala;
   bhava_bala?: { houses: BhavaBalaRow[]; bhava_madhya_method: string };
   ashtakavarga?: Ashtakavarga;
+  varshaphal?: Varshaphal;
   predictions: RuleBasedPredictions;
   remedies?: Remedies;
   rectified?: boolean;
