@@ -226,6 +226,7 @@ export interface Yoga {
   house?: number;
   basis: string;
   cancelled?: boolean;
+  dosha_cancelled?: boolean;
 }
 
 export interface HouseLord {
@@ -378,6 +379,7 @@ export interface Kundali {
   varshaphal?: Varshaphal;
   gochar?: Gochar | null;
   jaimini?: Jaimini;
+  yoga_assessment?: YogaAssessment;
   predictions: RuleBasedPredictions;
   remedies?: Remedies;
   rectified?: boolean;
@@ -478,4 +480,41 @@ export interface Jaimini {
     periods: NarayanaDasa[];
     current: { dasa: string; antardasha: string | null; dasa_start: string; dasa_end: string } | null;
   };
+}
+
+// ------------------------------------------------------- Yoga assessment
+export interface YogaSeason {
+  md: string;
+  ad: string;
+  from: string;
+  to: string;
+  pair: boolean;
+  label: string;
+}
+
+export type Band = "Full" | "Half" | "Quarter";
+
+export interface AssessedYoga {
+  name: string;
+  kind: "yoga" | "dosha";
+  planets: string[];
+  house?: number;
+  basis: string;
+  score: number;
+  band: Band | null;
+  reasons?: string[];
+  badges: Record<string, string[]>;
+  active: boolean;
+  active_levels: string[];
+  season: YogaSeason | null;
+  cancel_reasons?: string[];
+  cancel_rule_note?: string;
+}
+
+export interface YogaAssessment {
+  rules: string;
+  current_dasha: Record<string, string | null>;
+  baadhaka: string;
+  yogas: { active_now: AssessedYoga[]; strong_awaiting: AssessedYoga[]; softened_awaiting: AssessedYoga[] };
+  doshas: { to_note: AssessedYoga[]; cancelled: AssessedYoga[] };
 }

@@ -217,21 +217,70 @@ def _dasha_table(k: dict) -> str:
     <table class="data"><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def _yoga_card(y: dict, dosha: bool = False) -> str:
+    def chip(p: str) -> str:
+        roles = y.get("badges", {}).get(p, [])
+        cls = "yk" if "Yogakaraka" in roles else "ben" if "Functional Benefic" in roles else \
+            "mal" if "Functional Malefic" in roles else ""
+        tip = f' ({", ".join(roles)})' if roles else ""
+        return f'<span class="chip {cls}">{html.escape(p + tip)}</span>'
+    chips = "".join(chip(p) for p in y["planets"])
+    meta = []
+    if y.get("band"):
+        meta.append(f'{"Intensity" if dosha else "Strength"}: <strong>{y["band"]}</strong> ({y["score"]}/100)')
+    if y.get("active"):
+        meta.append("<strong>Active now</strong> — running " + html.escape(", ".join(y.get("active_levels", []))))
+    elif y.get("season"):
+        s = y["season"]
+        verb = "Peaks in" if dosha else "Activates in"
+        note = "" if s.get("pair") else " (one yoga planet's period)"
+        meta.append(f'{verb} {html.escape(s["md"])}–{html.escape(s["ad"])}: {s["from"]} to {s["to"]}{note}')
+    if y.get("reasons"):
+        meta.append("Softened by: " + html.escape("; ".join(y["reasons"])))
+    if y.get("cancel_reasons"):
+        meta.append("Cancelled by: " + html.escape("; ".join(y["cancel_reasons"])))
+    if y.get("cancel_rule_note"):
+        meta.append(html.escape(y["cancel_rule_note"]))
+    lines = "".join(f'<div style="margin-top:2px;">{m}</div>' for m in meta)
+    return (f'<div class="card"><strong>{html.escape(y["name"])}</strong> {chips}{lines}'
+            f'<div style="margin-top:3px;color:#555;">{html.escape(y["basis"])}</div></div>')
+
+
 def _yogas(k: dict) -> str:
-    cards = []
-    for y in k["yogas"]:
-        if not y.get("present"):
-            continue
-        chips = "".join(f'<span class="chip">{html.escape(p)}</span>' for p in y["planets"])
-        cards.append(f'<div class="card"><strong>{html.escape(y["name"])}</strong> {chips}'
-                     f'<div style="margin-top:3px;">{html.escape(y["basis"])}</div></div>')
+    a = k.get("yoga_assessment")
+    if not a:
+        cards = [_yoga_card(y) for y in k["yogas"] if y.get("present")]
+        body = "".join(cards) or "<p>No major classical yogas detected by the current rule set.</p>"
+        return f'<div class="section page-break"><h2>Yogas &amp; Doshas</h2>{body}</div>'
+    groups = [("Active Now", a["yogas"]["active_now"]),
+              ("Strong — Awaiting Season", a["yogas"]["strong_awaiting"]),
+              ("Softened — Awaiting Season", a["yogas"]["softened_awaiting"])]
+    parts = []
+    for title, items in groups:
+        if items:
+            parts.append(f'<h3>{html.escape(title)} ({len(items)})</h3>' + "".join(_yoga_card(y) for y in items))
+    if not parts:
+        parts.append("<p>No major classical yogas detected by the current rule set.</p>")
+    parts.append("<h3>Doshas to Note</h3>")
+    if a["doshas"]["to_note"]:
+        parts.append("".join(_yoga_card(y, dosha=True) for y in a["doshas"]["to_note"]))
+    else:
+        parts.append("<p><strong>No major uncancelled doshas detected.</strong></p>")
+    if a["doshas"]["cancelled"]:
+        parts.append(f'<h3>Cancelled / Neutralized ({len(a["doshas"]["cancelled"])})</h3>'
+                     + "".join(_yoga_card(y, dosha=True) for y in a["doshas"]["cancelled"]))
     absent = [y for y in k["yogas"] if not y.get("present")]
-    absent_html = ""
     if absent:
         items = "".join(f'<li><strong>{html.escape(y["name"])}:</strong> {html.escape(y["basis"])}</li>' for y in absent)
-        absent_html = f'<h3>Checked and not present</h3><ul>{items}</ul>'
-    body = "".join(cards) or "<p>No major classical yogas detected by the current rule set.</p>"
-    return f'<div class="section page-break"><h2>Yogas &amp; Doshas</h2>{body}{absent_html}</div>'
+        parts.append(f'<h3>Checked and not present</h3><ul>{items}</ul>')
+    bl = a.get("baadhaka")
+    rules = ("Strength blends Shadbala, D1 and D9 dignity, own Ashtakavarga bindus and combustion "
+             "(Full ≥67, Half 34–66, Quarter ≤33). A yoga is active when one of its planets runs the "
+             "current Mahadasha, Antardasha or Pratyantardasha.")
+    if bl:
+        rules += f" Baadhaka planet for this Lagna: {html.escape(str(bl))}."
+    parts.append(f'<p style="font-size:8.5px;color:#666;">{rules}</p>')
+    return f'<div class="section page-break"><h2>Yogas &amp; Doshas</h2>{"".join(parts)}</div>'
 
 
 _ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"]

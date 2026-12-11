@@ -259,7 +259,7 @@ export default function Dashboard({
         </section>
         <section className={tab === "yogas" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Yogas &amp; Doshas</PrintHeading>
-          <YogasTab yogas={k.yogas} />
+          <YogasTab k={k} />
         </section>
         <section className={tab === "strength" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Shadbala &amp; Bhava Bala</PrintHeading>

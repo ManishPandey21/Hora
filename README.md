@@ -79,6 +79,15 @@ birth data — so the LLM cannot hallucinate the math.
 - **Yoga/Dosha detection**: Gajakesari, Budha-Aditya, the five Pancha Mahapurusha,
   Raja Yoga, Dhana Yoga, Vipareeta Raja Yoga (Harsha/Sarala/Vimala), Neecha Bhanga,
   Kemadruma, Mangal (Kuja) Dosha, Grahan Dosha, Pitru Dosha (popular rule).
+- **Yoga assessment** (`yoga_assess.py`): every yoga is a live object with a
+  status, a 0–100 strength score (Shadbala, D1/D9 dignity, own Ashtakavarga bindus,
+  combustion, conjunction closeness → Full/Half/Quarter band) and a Dasha season.
+  Yogas fall into Active Now (a yoga planet runs the current MD/AD/PD) → Strong —
+  Awaiting Season → Softened — Awaiting Season, each with reason pills and a dated
+  "Activates in …" badge; doshas sit in a separate "Doshas to Note" panel with a
+  Cancelled / Neutralized subsection (Kemadruma Bhanga, Mangal cancellation).
+  Planets carry functional badges, including Maraka and Baadhaka. The AI report
+  uses the engine's status, band and season as given.
 - **Interactive SVG charts** in both **North Indian (diamond)** and
   **South Indian (square)** styles with one-click toggle and hover tooltips.
 - **Tabbed dashboard**: Overview & Charts · Vimshottari Dasha · Parashara
@@ -137,6 +146,7 @@ vedic-kundali/
 │   │       ├── narayana.py     # Narayana Dasa (rasi dasa)
 │   │       ├── dasha.py        # Vimshottari MD→AD→PD tree (+ active-at-date)
 │   │       ├── yogas.py        # yoga/dosha detection
+│   │       ├── yoga_assess.py  # status, strength band, dasha season
 │   │       ├── functional.py   # functional benefic/malefic/yogakaraka/maraka
 │   │       ├── remedies.py     # mantras · daana · gemstones (rule-based)
 │   │       ├── rectify.py      # birth-time sweep + event scoring

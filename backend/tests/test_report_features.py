@@ -131,3 +131,28 @@ def test_pdf_jaimini_section():
     assert j.count("<tr") >= 8 + 4 + 3 + 24 + 12          # karakas, arudhas, lagnas, dashas, antardashas
     assert "Atma Karaka" in j and "(now)" in j
     assert report._jaimini({}) == ""
+
+
+def test_pdf_yogas_grouped_by_assessment():
+    k = _k()
+    y = report._yogas(k)
+    a = k["yoga_assessment"]
+    if a["yogas"]["active_now"]:
+        assert "Active Now (" in y and "Active now</strong> — running" in y
+    assert "Doshas to Note" in y
+    if not a["doshas"]["to_note"]:
+        assert "No major uncancelled doshas detected" in y
+    assert "Strength: <strong>" in y and "/100)" in y
+    # fallback for charts without an assessment
+    k2 = dict(k); k2.pop("yoga_assessment")
+    assert "Yogas &amp; Doshas" in report._yogas(k2)
+
+
+def test_pdf_yogas_shows_cancelled_doshas():
+    k = _k()
+    k = dict(k)
+    k["yoga_assessment"] = {**k["yoga_assessment"], "doshas": {"to_note": [], "cancelled": [{
+        "name": "Kemadruma Yoga", "planets": ["Moon"], "badges": {}, "basis": "b", "active": False,
+        "season": None, "score": 0, "band": None, "cancel_reasons": ["Jupiter aspects the Moon"]}]}}
+    y = report._yogas(k)
+    assert "Cancelled / Neutralized (1)" in y and "Cancelled by: Jupiter aspects the Moon" in y
