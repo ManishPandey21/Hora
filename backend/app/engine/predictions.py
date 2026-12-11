@@ -156,7 +156,7 @@ def build_rule_based(k: dict) -> dict:
                    f"{ven['sign']} ({_dignity_phrase(ven)}); the Navamsha (D9) refines "
                    "all marriage judgements and should be read alongside.")
     mangal = next((y for y in k["yogas"] if y["name"].startswith("Mangal")), None)
-    if mangal and mangal["present"]:
+    if mangal and mangal["present"] and not mangal.get("dosha_cancelled"):
         rel.append("Note: " + mangal["basis"])
     areas["Relationships (7th & D9)"] = rel
 
@@ -189,7 +189,7 @@ def build_rule_based(k: dict) -> dict:
 
 
 def _summary(k: dict) -> str:
-    present = [y["name"] for y in k["yogas"] if y.get("present")]
+    present = [y["name"] for y in k["yogas"] if y.get("present") and not y.get("dosha_cancelled")]
     yoga_txt = ("Notable combinations: " + ", ".join(present) + ". ") if present else ""
     act = k["dasha"]["active"]
     dasha_txt = (f"Active period: {act['mahadasha']} Mahadasha"

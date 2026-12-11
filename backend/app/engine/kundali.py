@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from . import constants as C
-from . import core, dignity, vargas, dasha, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini
+from . import core, dignity, vargas, dasha, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
 
 
 def build_kundali(
@@ -115,7 +115,7 @@ def build_kundali(
             "lord": C.SIGN_LORD[sign_i],
         })
 
-    return {
+    out = {
         "meta": {
             "name": name,
             "place": place_label,
@@ -157,6 +157,8 @@ def build_kundali(
         "gochar": transits,
         "jaimini": jm,
     }
+    out["yoga_assessment"] = yoga_assess.assess(out)
+    return out
 
 
 def _to_dms(deg: float) -> str:

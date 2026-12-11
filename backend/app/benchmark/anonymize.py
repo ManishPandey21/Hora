@@ -147,7 +147,7 @@ def build_blind_payload(kundali: dict, birth_dt: datetime, blind_id: str) -> dic
         "yogas": [
             {"name": y["name"], "planets": y.get("planets", []), "basis": y.get("basis", "")}
             for y in kundali.get("yogas", [])
-            if y.get("present", True)
+            if y.get("present", True) and not y.get("dosha_cancelled")
         ],
         "vargas": vargas,
         "dasha_age_ranges": dashas_to_age_ranges(kundali["dasha"]["mahadashas"], birth_dt),

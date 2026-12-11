@@ -170,7 +170,12 @@ def detect_dhana_yoga(positions, lagna_sign) -> list[dict]:
 
 
 def detect_kemadruma(positions, lagna_sign) -> dict | None:
-    """No planet (excl. Sun, nodes) in 2nd/12th from Moon and none conjunct Moon."""
+    """No planet (excl. Sun, nodes) in 2nd/12th from Moon and none conjunct Moon.
+
+    When formed, Kemadruma Bhanga is checked: a planet other than the Sun and the
+    nodes in a kendra from the Moon or from the Lagna, or Jupiter aspecting the
+    Moon, cancels it.
+    """
     moon = positions["Moon"]
     excl = {"Moon", "Sun", "Rahu", "Ketu"}
     second = (moon.sign_index + 1) % 12
@@ -181,14 +186,30 @@ def detect_kemadruma(positions, lagna_sign) -> dict | None:
             continue
         if p.sign_index in conj_or_adj:
             return None  # yoga broken
+    reasons = []
+    for n, p in positions.items():
+        if n in excl:
+            continue
+        from_moon = _house_from(moon.sign_index, p.sign_index)
+        from_lagna = _house_from(lagna_sign, p.sign_index)
+        if from_moon in _KENDRA:
+            reasons.append(f"{n} in the {_ord(from_moon)} from the Moon")
+        elif from_lagna in _KENDRA:
+            reasons.append(f"{n} in the {_ord(from_lagna)} from the Lagna")
+    jup = positions["Jupiter"].sign_index
+    if any((jup + off - 1) % 12 == moon.sign_index for off in (5, 7, 9)):
+        reasons.append("Jupiter aspects the Moon")
     return {
         "name": "Kemadruma Yoga",
         "present": True,
-        "strength": 0.5,
+        "dosha_cancelled": bool(reasons),
+        "cancel_reasons": reasons,
+        "strength": 0.2 if reasons else 0.5,
         "planets": ["Moon"],
         "basis": "No planet flanks or joins the Moon (2nd/12th/conjunct empty) — "
-                 "Kemadruma, which classically indicates struggle and isolation "
-                 "unless cancelled by kendra placements or lunar aspects.",
+                 "Kemadruma, which classically indicates struggle and isolation"
+                 + (", but it is cancelled (Kemadruma Bhanga): " + "; ".join(reasons) + "."
+                    if reasons else "; no cancelling kendra placement or Jupiter aspect is present."),
     }
 
 
@@ -206,9 +227,24 @@ def detect_mangal_dosha(positions, lagna_sign) -> dict:
         refs.append(f"{_ord(from_lagna)} from Lagna")
     if moon_hit:
         refs.append(f"{_ord(from_moon)} from Moon")
+    cancel = []
+    if present:
+        if mars.sign_index in C.OWN_SIGNS["Mars"]:
+            cancel.append("Mars is in its own sign")
+        elif mars.sign_index == C.EXALTATION["Mars"][0]:
+            cancel.append("Mars is exalted")
+        jup = positions["Jupiter"].sign_index
+        if jup == mars.sign_index:
+            cancel.append("Jupiter joins Mars")
+        elif any((jup + off - 1) % 12 == mars.sign_index for off in (5, 7, 9)):
+            cancel.append("Jupiter aspects Mars")
     return {
         "name": "Mangal Dosha (Kuja Dosha)",
         "present": present,
+        "dosha_cancelled": bool(cancel),
+        "cancel_reasons": cancel,
+        "cancel_rule_note": "Cancellation rules are later popular rules, not listed in BPHS.",
+        "lagna_and_moon": lagna_hit and moon_hit,
         "strength": 0.6 if (lagna_hit and moon_hit) else (0.4 if present else 0.0),
         "planets": ["Mars"],
         "basis": (("Mars occupies " + " and ".join(refs) +
