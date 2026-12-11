@@ -40,8 +40,8 @@ export async function POST(req: NextRequest) {
     "\n```";
 
   try {
-    // A full six-section report runs long; 16k output tokens fits comfortably
-    // (and is within the output cap of both supported providers).
+    // A full seven-section report runs long, and models that think by default
+    // spend part of the output budget on thinking; 64k leaves room for both.
     const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 64000);
     return NextResponse.json({ available: true, markdown: text });
   } catch (e) {
