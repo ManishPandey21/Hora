@@ -236,7 +236,8 @@ def _yoga_card(y: dict, dosha: bool = False) -> str:
         note = "" if s.get("pair") else " (one yoga planet's period)"
         meta.append(f'{verb} {html.escape(s["md"])}–{html.escape(s["ad"])}: {s["from"]} to {s["to"]}{note}')
     if y.get("reasons"):
-        meta.append("Softened by: " + html.escape("; ".join(y["reasons"])))
+        label = "Caveats" if y.get("band") == "Full" else "Softened by"
+        meta.append(f"{label}: " + html.escape("; ".join(y["reasons"])))
     if y.get("cancel_reasons"):
         meta.append("Cancelled by: " + html.escape("; ".join(y["cancel_reasons"])))
     if y.get("cancel_rule_note"):
