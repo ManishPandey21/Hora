@@ -8,7 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from . import constants as C
-from . import core, dignity, vargas, dasha, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar
+from . import core, dignity, vargas, dasha, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini
 
 
 def build_kundali(
@@ -99,6 +99,11 @@ def build_kundali(
         birth_dt_utc=birth_dt_utc, asof_utc=as_of, node_type=node_type,
     ) if include_transits else None
 
+    jm = jaimini.compute_jaimini(
+        jd=jd, lat=lat, lon_geo=lon, tz=tz_offset_hours, positions=positions,
+        ascendant=ascendant, birth_dt_utc=birth_dt_utc, asof_utc=as_of,
+    )
+
     # House lords (whole-sign): which planet lords each of the 12 bhavas.
     house_lords = []
     for h in range(1, 13):
@@ -150,6 +155,7 @@ def build_kundali(
         "ashtakavarga": av,
         "varshaphal": varsha,
         "gochar": transits,
+        "jaimini": jm,
     }
 
 

@@ -84,3 +84,52 @@ def test_stronger_rasi_rules():               # 15.5.2
     lon2 = {p: s * 30 + 5 for p, s in occ2.items()}
     # Ar holds Jupiter (1); Li is rasi-aspected by Mercury and lord Venus from Ta (2)
     assert J.stronger_rasi(0, 6, occ2, lon2) == 6
+
+
+# ------------------------------------------------------------ full chart block
+import pytest
+from datetime import datetime
+from app.engine.kundali import build_kundali
+
+
+@pytest.fixture(scope="module")
+def jm():
+    k = build_kundali(name="t", birth_dt_utc=datetime(1979, 11, 21, 1, 21), lat=18.671384,
+                      lon=81.193991, tz_offset_hours=5.5, place_label="p",
+                      asof_utc=datetime(2026, 12, 10))
+    return k["jaimini"]
+
+
+def test_block_keys(jm):
+    assert set(jm) >= {"note", "chara_karakas", "karakamsa", "arudha_padas",
+                       "special_lagnas", "yogada", "narayana_dasa"}
+
+
+def test_user_chart_karakas(jm):
+    ks = [k["planet"] for k in jm["chara_karakas"]]
+    assert ks[0] == "Venus" and ks[-1] == "Saturn"      # Venus 27Sc02 AK, Saturn 1Vi31 DK
+    assert jm["karakamsa"]["sign"] == "Pisces"          # Venus's navamsha
+
+
+def test_user_chart_arudhas(jm):
+    for chart in ("D1", "D4", "D9", "D10"):
+        assert set(jm["arudha_padas"][chart]) == {"AL", "A4", "A10", "UL"}
+        for a in jm["arudha_padas"][chart].values():
+            assert 1 <= a["house"] <= 12
+    # D1: Scorpio lagna; Mars (stronger lord: Ketu sits elsewhere, Mars in Leo) -> count 10
+    # -> Taurus is 7th from Scorpio -> 10th from Taurus = Aquarius
+    assert jm["arudha_padas"]["D1"]["AL"]["sign"] == "Aquarius"
+
+
+def test_user_chart_special_lagnas(jm):
+    sl = jm["special_lagnas"]
+    assert sl["sunrise_local"].startswith("1979-11-21T06:")    # before the 06:51 birth
+    for key in ("HL", "GL", "SL"):
+        assert 1 <= sl[key]["house"] <= 12 and 0 <= sl[key]["degree"] < 30
+
+
+def test_user_chart_narayana(jm):
+    nd = jm["narayana_dasa"]
+    assert nd["current"] is not None
+    cur = [p for p in nd["periods"] if p["is_current"]]
+    assert len(cur) == 1 and cur[0]["start"] <= "2026-12-10" < cur[0]["end"]

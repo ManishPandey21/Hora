@@ -19,7 +19,7 @@ from typing import Callable
 import swisseph as swe
 
 from . import constants as C
-from . import aspects
+from . import aspects, core, vargas
 
 KARAKAS = [
     ("Atma Karaka", "AK", "self"), ("Amatya Karaka", "AmK", "advisors, career"),
@@ -158,4 +158,146 @@ def special_lagnas(sun_at_rise: float, minutes_since_rise: float,
         "hl": (sun_at_rise + minutes_since_rise / 2.0) % 360.0,
         "gl": (sun_at_rise + minutes_since_rise * 5.0 / 4.0) % 360.0,
         "sl": (lagna_lon + 360.0 * frac) % 360.0,
+    }
+
+
+# ------------------------------------------------------------ chart assembly
+_ARUDHA_HOUSES = {"AL": 1, "A4": 4, "A10": 10, "UL": 12}
+_ARUDHA_MEANING = {"AL": "status, how one is seen", "A4": "home, vehicles, comforts",
+                   "A10": "career image, rise in work", "UL": "marriage, spouse"}
+
+
+def _owns(planet: str, sign: int) -> bool:
+    return C.SIGN_LORD[sign] == planet or planet in CO_LORDS.get(sign, ())
+
+
+def _influence(planet: str, sign: int, occ: dict[str, int]) -> list[str]:
+    """How a planet influences a sign: owns, occupies, graha or rasi aspect."""
+    ps = occ[planet]
+    how = []
+    if _owns(planet, sign):
+        how.append("owns")
+    if ps == sign:
+        how.append("occupies")
+    if any((ps + off - 1) % 12 == sign for off in aspects.aspect_offsets(planet) if off != 1):
+        how.append("graha drishti")
+    if sign in rasi_aspects(ps):
+        how.append("rasi drishti")
+    return how
+
+
+def _last_sunrise(jd: float, lat: float, lon: float) -> float:
+    """Sunrise at the upper limb with refraction (5.5 (3)), at or before `jd`."""
+    geo = (lon, lat, 0.0)
+
+    def nxt(start):
+        _, t = swe.rise_trans(start, swe.SUN, swe.CALC_RISE, geo, 0.0, 0.0, swe.FLG_MOSEPH)
+        return t[0]
+
+    rise = nxt(jd - 1.0)
+    while rise > jd:
+        rise = nxt(rise - 1.5)
+    return rise
+
+
+def _point(lon: float, lagna_sign: int) -> dict:
+    s = int(lon // 30) % 12
+    return {"sign": C.SIGNS[s], "sign_index": s, "degree": round(lon % 30.0, 4),
+            "house": (s - lagna_sign) % 12 + 1}
+
+
+def compute_jaimini(*, jd: float, lat: float, lon_geo: float, tz: float, positions: dict,
+                    ascendant, birth_dt_utc, asof_utc) -> dict:
+    from . import narayana          # narayana imports this module's primitives
+
+    lon = {p: positions[p].longitude for p in C.PLANETS}
+    occ = {p: positions[p].sign_index for p in C.PLANETS}
+    lagna = ascendant.sign_index
+
+    karakas = chara_karakas(lon)
+    ak = karakas[0]["planet"]
+    d9 = {p: vargas.d9_navamsa_sign(lon[p]) for p in C.PLANETS}
+    kmsa = d9[ak]
+    karakamsa = {
+        "atmakaraka": ak, "sign": C.SIGNS[kmsa],
+        "house_in_d9": (kmsa - vargas.d9_navamsa_sign(ascendant.longitude)) % 12 + 1,
+        "d9_occupants": [p for p in C.PLANETS if d9[p] == kmsa],
+        "twelfth_from_karakamsa": C.SIGNS[(kmsa + 11) % 12],
+        "twelfth_occupants": [p for p in C.PLANETS if d9[p] == (kmsa + 11) % 12],
+    }
+
+    arudhas: dict[str, dict] = {}
+    for chart in ("D1", "D4", "D9", "D10"):
+        fn = vargas.VARGA_FUNCS[chart]
+        vl = fn(ascendant.longitude)
+        vocc = {p: fn(lon[p]) for p in C.PLANETS}
+        out = {}
+        for key, h in _ARUDHA_HOUSES.items():
+            hs = (vl + h - 1) % 12
+            lord = stronger_lord(hs, vocc, lon)
+            a = arudha(hs, vocc[lord])
+            row = {"sign": C.SIGNS[a], "sign_index": a, "house": (a - vl) % 12 + 1,
+                   "lord_used": lord, "signifies": _ARUDHA_MEANING[key]}
+            if chart == "D1":
+                row["occupants"] = [p for p in C.PLANETS if occ[p] == a]
+            out[key] = row
+        arudhas[chart] = out
+    al = arudhas["D1"]["AL"]["sign_index"]
+    arudhas["D1"]["AL"]["houses_from_al"] = {
+        "11th (gains)": [p for p in C.PLANETS if occ[p] == (al + 10) % 12],
+        "12th (losses, expenses)": [p for p in C.PLANETS if occ[p] == (al + 11) % 12],
+    }
+
+    rise = _last_sunrise(jd, lat, lon_geo)
+    sun_rise, _ = core._calc_body(rise, swe.SUN)
+    minutes = (jd - rise) * 1440.0
+    sp = special_lagnas(sun_rise, minutes, ascendant.longitude, lon["Moon"])
+    rise_dt = birth_dt_utc + timedelta(days=rise - jd)
+    specials = {
+        "sunrise_local": (rise_dt + timedelta(hours=tz)).replace(microsecond=0).isoformat(),
+        "sun_at_sunrise": round(sun_rise, 4),
+        "minutes_from_sunrise": round(minutes, 2),
+        "HL": {**_point(sp["hl"], lagna), "signifies": "wealth"},
+        "GL": {**_point(sp["gl"], lagna), "signifies": "power, authority, fame"},
+        "SL": {**_point(sp["sl"], lagna), "signifies": "prosperity, Lakshmi"},
+    }
+
+    def yogadas(ref: str) -> list[dict]:
+        rs = specials[ref]["sign_index"]
+        rows = []
+        for p in C.PLANETS:
+            a, b = _influence(p, rs, occ), _influence(p, lagna, occ)
+            if a and b:
+                rows.append({"planet": p, "basis": f"{ref}: {', '.join(a)}; Lagna: {', '.join(b)}"})
+        return rows
+
+    yogada = {
+        "rule": "Owns, occupies or aspects (graha or rasi drishti) both the special lagna "
+                "and the Lagna (13.2); brings good luck in that area whatever its "
+                "functional nature.",
+        "wealth_HL": yogadas("HL"),
+        "power_GL": yogadas("GL"),
+    }
+    for ref, key in (("HL", "wealth_HL"), ("GL", "power_GL")):
+        if specials[ref]["sign_index"] == lagna:
+            yogada[f"{key}_note"] = (f"{ref} falls in the Lagna sign, so every planet that "
+                                     "influences the Lagna qualifies; the list is broad by rule.")
+
+    refs = {"AL": al, "A10": arudhas["D1"]["A10"]["sign_index"],
+            "UL": arudhas["D1"]["UL"]["sign_index"],
+            "GL": specials["GL"]["sign_index"], "HL": specials["HL"]["sign_index"]}
+    nd = narayana.compute_narayana(occ, lon, lagna, birth_dt_utc, asof_utc, refs)
+
+    return {
+        "note": "Jaimini tools per P.V.R. Narasimha Rao, Vedic Astrology: An Integrated "
+                "Approach. 8 chara karakas (Rahu counted from the sign end); arudhas with "
+                "the 1st/7th exception; sunrise at the upper limb. Narayana Dasa flags: "
+                "a dasa or antardasha sign holding or rasi-aspecting A10 favours career, "
+                "UL marriage, GL power and promotion, HL wealth, AL status (18.4).",
+        "chara_karakas": karakas,
+        "karakamsa": karakamsa,
+        "arudha_padas": arudhas,
+        "special_lagnas": specials,
+        "yogada": yogada,
+        "narayana_dasa": nd,
     }
