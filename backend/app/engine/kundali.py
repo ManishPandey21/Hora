@@ -158,6 +158,9 @@ def build_kundali(
         "jaimini": jm,
     }
     out["yoga_assessment"] = yoga_assess.assess(out)
+    if varsha:
+        varsha["year_timeline"] = varshaphal.year_timeline(
+            varsha["mudda_dasha"], vim["mahadashas"], (transits or {}).get("upcoming_ingresses", []))
     return out
 
 

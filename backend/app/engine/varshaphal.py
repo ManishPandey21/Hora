@@ -256,3 +256,27 @@ def compute_varshaphal(*, jd_birth: float, birth_dt_utc: datetime, natal_positio
                         "Sun at the birth place; Kesava Tajika friendship; Egyptian Hadda; Mudda Dasha "
                         "with natal balance."),
     }
+
+
+# ------------------------------------------------------------------ year timeline
+_INGRESS_KEYS = ("planet", "date", "sign", "house_from_moon", "house_from_lagna",
+                 "favourable_house", "bav_bindus", "sav")
+
+
+def year_timeline(mudda: list[dict], mahadashas: list[dict], ingresses: list[dict]) -> list[dict]:
+    """One entry per Mudda Dasha period with the natal Vimshottari spans
+    (MD–AD–PD, clipped to the period) and slow-planet sign changes inside it
+    (start <= date < end). All dates are YYYY-MM-DD strings from the engine."""
+    pds = [(md["lord"], ad["lord"], pd["lord"], pd["start"][:10], pd["end"][:10])
+           for md in mahadashas for ad in md.get("antardashas", [])
+           for pd in ad.get("pratyantardashas", [])]
+    out = []
+    for m in mudda:
+        s, e = m["start"], m["end"]
+        natal = [{"mahadasha": a, "antardasha": b, "pratyantardasha": c,
+                  "from": max(f, s), "to": min(t, e)}
+                 for a, b, c, f, t in pds if f < e and t > s and max(f, s) < min(t, e)]
+        ing = [{k: i[k] for k in _INGRESS_KEYS if k in i} for i in ingresses if s <= i["date"] < e]
+        out.append({"lord": m["lord"], "start": s, "end": e, "current": bool(m.get("current", False)),
+                    "natal": natal, "ingresses": ing})
+    return out
