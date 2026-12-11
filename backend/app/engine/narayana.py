@@ -8,8 +8,8 @@ An Integrated Approach", chapter 18.
     seed is odd-footed. Saturn in the seed -> regular and forward; Ketu in the
     seed -> direction reversed (18.2.1, Table 40).
   * Years: count from the dasa sign to its lord (forward for odd-footed signs,
-    backward otherwise) minus one; 12 when the lord is in the sign; +1 if the
-    lord is exalted, -1 if debilitated. Second cycle = 12 - first (18.2.2).
+    backward otherwise) minus one, +1 if the lord is exalted, -1 if
+    debilitated; a flat 12 when the lord is in the sign. Second cycle = 12 - first (18.2.2).
   * Antardashas: 12 equal parts, starting from the sign holding the lord of the
     stronger of the dasa sign and its 7th; forward from an odd sign, backward
     from an even one; Saturn in that seed -> forward, Ketu -> reversed (18.3).
@@ -50,7 +50,9 @@ def progression(seed: int, occ: dict[str, int]) -> list[int]:
 def _years_with(sign: int, lord: str, occ: dict[str, int]) -> int:
     ls = occ[lord]
     count = ((ls - sign) % 12 if odd_footed(sign) else (sign - ls) % 12) + 1
-    years = 12 if count == 1 else count - 1
+    if count == 1:          # lord in the sign: a flat 12 (Ex 68, Virgo with exalted Mercury)
+        return 12
+    years = count - 1
     if _exalted(lord, ls):
         years += 1
     elif _debilitated(lord, ls):

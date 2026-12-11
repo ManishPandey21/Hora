@@ -74,6 +74,13 @@ def test_stronger_lord_jup_merc_dispositor(): # rule 2 example: Saturn+Mercury i
     assert J.stronger_lord(10, occ, lon) == "Saturn"
 
 
+def test_dispositor_counted_separately():     # 15.5.1 rule 2: Mercury twice -> count 2
+    occ = {"Saturn": 2, "Mercury": 2, "Rahu": 0, "Sun": 0, "Mars": 4, "Jupiter": 4,
+           "Moon": 6, "Venus": 6, "Ketu": 6}
+    lon = {p: s * 30 + 5 for p, s in occ.items()}
+    assert J.stronger_lord(10, occ, lon) == "Saturn"     # 2 vs 2, then dual Ge > movable Ar
+
+
 def test_stronger_rasi_rules():               # 15.5.2
     occ = {"Saturn": 0, "Jupiter": 0, "Venus": 6, "Mars": 3, "Sun": 3, "Moon": 9,
            "Mercury": 9, "Rahu": 2, "Ketu": 8}

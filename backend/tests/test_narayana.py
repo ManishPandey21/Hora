@@ -30,7 +30,7 @@ def test_years_example_66():
 
 def test_years_own_sign_and_exalted_edge():
     occ = dict(EX66, Mercury=5)                 # Mercury exalted in his own Virgo
-    assert N.dasa_years(5, occ, LON66) == 13     # 12 for own sign, +1 exalted
+    assert N.dasa_years(5, occ, LON66) == 12     # flat 12 (Ex 68: "Vi (12 years)")
     occ = dict(EX66, Venus=5)                    # Libra lord debilitated 12th forward
     assert N.dasa_years(6, occ, LON66) == 10     # count 12 -> 11, -1 debilitated
 
@@ -75,3 +75,26 @@ def test_reference_flags():
     assert "A10 in sign" in cp["flags"]
     le = next(p for p in out["periods"] if p["sign"] == "Leo")
     assert le["flags"] == ["A10 aspected"]       # Le rasi-aspects Cp, not Ge
+
+
+def test_nodes_exalt_per_book_table_6():
+    # Aq dasa (even-footed, counted backward); Rahu the lord (Saturn sits in Aq)
+    occ = dict(EX66, Saturn=10, Rahu=2, Ketu=8)  # Rahu exalted in Gemini
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    assert N.dasa_years(10, occ, lon) == 8 + 1   # count Aq->Ge backward 9, -1, +1 exalted
+
+
+def test_both_co_lords_in_scorpio_give_12():
+    occ = dict(EX66, Mars=7, Ketu=7, Rahu=1)
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    assert N.dasa_years(7, occ, lon) == 12
+
+
+def test_zero_year_dasa_kept():
+    occ = dict(EX66, Jupiter=9)                  # Sg lord debilitated, count 2 -> 0
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    assert N.dasa_years(8, occ, lon) == 0
+    out = N.compute_narayana(occ, lon, 10, datetime(1912, 8, 1), datetime(1990, 1, 1), {})
+    sg = [p for p in out["periods"] if p["sign"] == "Sagittarius"]
+    assert [p["years"] for p in sg] == [0, 12] and sg[0]["start"] == sg[0]["end"]
+    assert sum(p["is_current"] for p in out["periods"]) == 1

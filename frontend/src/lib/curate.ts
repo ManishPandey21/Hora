@@ -277,12 +277,15 @@ export function curateChart(k: Kundali) {
 }
 
 /** Jaimini tools (P.V.R. Narasimha Rao). Narayana Dasa from the running period
- *  on; earlier periods are dropped (the first one starts on the birth date). */
+ *  on; earlier periods are dropped. The first period starts on the birth date,
+ *  so any boundary equal to it is sent as "at birth", never as a date. */
 function jaiminiBlock(j: Jaimini) {
   const strip = ({ sign_index: _s, ...rest }: { sign_index: number } & Record<string, unknown>) => rest;
   const periods = j.narayana_dasa.periods;
-  const ci = Math.max(0, periods.findIndex((p) => p.is_current));
-  const keep = periods.slice(ci);
+  const ci = periods.findIndex((p) => p.is_current);
+  const keep = ci < 0 ? [] : periods.slice(ci);
+  const birth = periods[0]?.start;
+  const from = (iso: string) => (iso === birth ? "at birth" : day(iso));
   return {
     note: j.note,
     chara_karakas: j.chara_karakas.map(({ symbol, karaka, planet, signifies }) => ({
@@ -309,17 +312,17 @@ function jaiminiBlock(j: Jaimini) {
         ? {
             dasa: j.narayana_dasa.current.dasa,
             antardasha: j.narayana_dasa.current.antardasha,
-            from: day(j.narayana_dasa.current.dasa_start),
+            from: from(j.narayana_dasa.current.dasa_start),
             to: day(j.narayana_dasa.current.dasa_end),
           }
         : null,
       dashas: keep.map((p, i) => ({
         sign: p.sign, house_from_lagna: p.house_from_lagna, years: p.years, cycle: p.cycle,
-        from: day(p.start), to: day(p.end), flags: p.flags,
+        from: from(p.start), to: day(p.end), flags: p.flags,
         ...(i < 2
           ? {
               antardashas: p.antardashas.map((a) => ({
-                sign: a.sign, from: day(a.start), to: day(a.end), flags: a.flags,
+                sign: a.sign, from: from(a.start), to: day(a.end), flags: a.flags,
                 ...(a.is_current ? { current: true } : {}),
               })),
             }

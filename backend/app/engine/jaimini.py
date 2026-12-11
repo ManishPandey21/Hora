@@ -56,14 +56,18 @@ def advancement(planet: str, lon: float) -> float:
     return 30.0 - d if planet in ("Rahu", "Ketu") else d
 
 
+# Exaltation signs per the book's Table 6. The nodes differ from the Parashari
+# constants used elsewhere in the engine: Rahu Gemini, Ketu Sagittarius.
+_EXALT_SIGN = {p: v[0] for p, v in C.EXALTATION.items()} | {"Rahu": 2, "Ketu": 8}
+
+
 def _exalted(planet: str, sign: int) -> bool:
-    ex = C.EXALTATION.get(planet)
-    return ex is not None and ex[0] == sign
+    return _EXALT_SIGN.get(planet) == sign
 
 
 def _debilitated(planet: str, sign: int) -> bool:
-    ex = C.EXALTATION.get(planet)
-    return ex is not None and (ex[0] + 6) % 12 == sign
+    ex = _EXALT_SIGN.get(planet)
+    return ex is not None and (ex + 6) % 12 == sign
 
 
 def _influences(planet: str, sign: int, occ: dict[str, int]) -> bool:
@@ -91,7 +95,9 @@ def stronger_lord(sign: int, occ: dict[str, int], lon: dict[str, float],
 
     def helpers(p):
         disp = C.SIGN_LORD[occ[p]]
-        return sum(1 for h in {"Jupiter", "Mercury", disp}
+        # A list, not a set: the book counts Mercury twice when he is also the
+        # dispositor (15.5.1 rule 2 example).
+        return sum(1 for h in ("Jupiter", "Mercury", disp)
                    if h != p and _influences(h, occ[p], occ))
 
     rules = [
@@ -116,7 +122,7 @@ def stronger_rasi(x: int, y: int, occ: dict[str, int], lon: dict[str, float]) ->
 
     rules = [
         lambda s: sum(1 for p in occ if occ[p] == s),
-        lambda s: sum(1 for h in {"Jupiter", "Mercury", lord(s)} if _influences(h, s, occ)),
+        lambda s: sum(1 for h in ("Jupiter", "Mercury", lord(s)) if _influences(h, s, occ)),
         lambda s: 1 if any(_exalted(p, s) for p in occ if occ[p] == s) else 0,
         lambda s: 1 if occ[lord(s)] % 2 != s % 2 else 0,
         lambda s: _MODALITY_RANK[C.SIGN_MODALITY[s]],
