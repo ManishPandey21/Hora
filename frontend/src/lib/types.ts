@@ -115,7 +115,20 @@ export interface Varshaphal {
   varsheshwara_basis: string;
   pancha_vargiya_bala: Record<string, PanchaVargiya>;
   mudda_dasha: { lord: string; start: string; end: string; days: number; current: boolean }[];
+  year_timeline?: VarshaPeriod[];
   conventions: string;
+}
+
+export interface VarshaPeriod {
+  lord: string;
+  start: string;
+  end: string;
+  current: boolean;
+  natal: { mahadasha: string; antardasha: string; pratyantardasha: string; from: string; to: string }[];
+  ingresses: {
+    planet: string; date: string; sign: string; house_from_moon: number; house_from_lagna: number;
+    favourable_house?: boolean; bav_bindus?: number | null; sav?: number;
+  }[];
 }
 
 export interface GocharPlanet {
