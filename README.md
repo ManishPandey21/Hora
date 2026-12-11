@@ -74,15 +74,15 @@ birth data — so the LLM cannot hallucinate the math.
   D1/D4/D9/D10; Hora, Ghati and Sree Lagna (sunrise at the upper limb) with
   wealth and power Yogadas; and Narayana Dasa (rasi dasa with antardashas) whose
   periods are flagged when they hold or aspect AL, A10, UL, GL or HL, to
-  cross-verify Vimshottari timing. In the JSON and the AI report input; not yet
-  shown as a tab or PDF page.
+  cross-verify Vimshottari timing. Shown in the Jaimini tab and PDF pages, and
+  passed to the AI report.
 - **Yoga/Dosha detection**: Gajakesari, Budha-Aditya, the five Pancha Mahapurusha,
   Raja Yoga, Dhana Yoga, Vipareeta Raja Yoga (Harsha/Sarala/Vimala), Neecha Bhanga,
   Kemadruma, Mangal (Kuja) Dosha, Grahan Dosha, Pitru Dosha (popular rule).
 - **Interactive SVG charts** in both **North Indian (diamond)** and
   **South Indian (square)** styles with one-click toggle and hover tooltips.
 - **Tabbed dashboard**: Overview & Charts · Vimshottari Dasha · Parashara
-  Predictions · Yogas & Doshas · Strength (Bala) · Ashtakavarga · Varshaphal · Transits (Gochar) · **Remedies**.
+  Predictions · Yogas & Doshas · Strength (Bala) · Ashtakavarga · Varshaphal · Transits (Gochar) · Jaimini · **Remedies**.
 - **Hybrid predictions**: a deterministic rule-based BPHS layer (always on) plus
   an optional AI **Detailed Parashara Hora Horoscope Report** (seven sections: chart
   architecture & vargas, all nine grahas, yogas/doshas, seven life areas with dated

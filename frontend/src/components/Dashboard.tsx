@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   LayoutGrid, Clock, ScrollText, Sparkles, Download, Grid2x2, Diamond,
-  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange, Orbit,
+  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange, Orbit, Compass,
 } from "lucide-react";
 import type { Kundali, BirthInput } from "@/lib/types";
 import OverviewTab from "./tabs/OverviewTab";
@@ -15,10 +15,11 @@ import StrengthTab from "./tabs/StrengthTab";
 import AshtakavargaTab from "./tabs/AshtakavargaTab";
 import VarshaphalTab from "./tabs/VarshaphalTab";
 import GocharTab from "./tabs/GocharTab";
+import JaiminiTab from "./tabs/JaiminiTab";
 import RectifyModal from "./RectifyModal";
 import { fmtDate } from "@/lib/astro";
 
-type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "remedies";
+type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "jaimini" | "remedies";
 
 function PrintHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -35,6 +36,7 @@ const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
   { id: "ashtakavarga", label: "Ashtakavarga", icon: Grid3x3 },
   { id: "varshaphal", label: "Varshaphal", icon: CalendarRange },
   { id: "gochar", label: "Transits (Gochar)", icon: Orbit },
+  { id: "jaimini", label: "Jaimini", icon: Compass },
   { id: "remedies", label: "Remedies", icon: Gem },
 ];
 
@@ -274,6 +276,10 @@ export default function Dashboard({
         <section className={tab === "gochar" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Transits (Gochar) with Ashtakavarga</PrintHeading>
           <GocharTab k={k} />
+        </section>
+        <section className={tab === "jaimini" ? "block" : "hidden print:block print-break"}>
+          <PrintHeading>Jaimini (P.V.R. Narasimha Rao)</PrintHeading>
+          <JaiminiTab k={k} />
         </section>
         <section className={tab === "remedies" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Remedies (Upayas)</PrintHeading>

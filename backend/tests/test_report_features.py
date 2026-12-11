@@ -119,3 +119,15 @@ def test_md_nested_bullets_indented():
     html = report._md("- **Parent:**\n  - child one\n  - child two\n- next")
     assert '<li class="nested">child one</li>' in html
     assert "<li><strong>Parent:</strong></li>" in html and "<li>next</li>" in html
+
+
+def test_pdf_jaimini_section():
+    k = _k()
+    html_out = report.build_report_html(k)
+    assert "Jaimini" in html_out
+    for text in ("Chara Karakas", "Arudha Padas", "Special Lagnas", "Narayana Dasa", "Yogada"):
+        assert text in html_out
+    j = report._jaimini(k)
+    assert j.count("<tr") >= 8 + 4 + 3 + 24 + 12          # karakas, arudhas, lagnas, dashas, antardashas
+    assert "Atma Karaka" in j and "(now)" in j
+    assert report._jaimini({}) == ""

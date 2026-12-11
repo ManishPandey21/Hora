@@ -425,6 +425,83 @@ def _gochar(k: dict) -> str:
             f'{saturn}{upcoming}<p class="small">{html.escape(g["conventions"])}</p></div>')
 
 
+_NOW = ' style="background:#fbf3dc;font-weight:600"'
+
+
+def _jaimini(k: dict) -> str:
+    j = k.get("jaimini")
+    if not j:
+        return ""
+    esc = html.escape
+    krow = "".join(
+        f"<tr><td><strong>{c['symbol']}</strong> {c['karaka']}</td><td>{c['planet']}</td>"
+        f"<td>{c['advancement']:.2f}&deg;</td><td>{esc(c['signifies'])}</td></tr>" for c in j["chara_karakas"])
+    km = j["karakamsa"]
+    karakas = ('<h3>Chara Karakas</h3><table class="data"><thead><tr><th>Karaka</th><th>Planet</th>'
+               f'<th>Advancement in sign</th><th>Signifies</th></tr></thead><tbody>{krow}</tbody></table>'
+               f'<p class="small">Karakamsa (Atma Karaka {km["atmakaraka"]}\'s navamsha): <strong>{km["sign"]}</strong>, '
+               f'house {km["house_in_d9"]} of D9; occupants: {", ".join(km["d9_occupants"]) or "none"}. '
+               f'12th from Karakamsa ({km["twelfth_from_karakamsa"]}): '
+               f'{", ".join(km["twelfth_occupants"]) or "empty"}. Rahu\'s advancement is counted from the sign\'s end.</p>')
+
+    ap = j["arudha_padas"]
+    charts = list(ap)
+    arow = "".join(
+        f"<tr><td><strong>{key}</strong> <span class=\"small\">{esc(ap['D1'][key]['signifies'])}</span></td>"
+        + "".join(f"<td>{ap[c][key]['sign']} ({ap[c][key]['house']})</td>" for c in charts) + "</tr>"
+        for key in ap["D1"])
+    al = ap["D1"]["AL"]
+    gains = "; ".join(f"{h}: {', '.join(ps) or 'empty'}" for h, ps in al.get("houses_from_al", {}).items())
+    arudhas = ('<h3>Arudha Padas</h3><table class="data"><thead><tr><th>Pada</th>'
+               + "".join(f"<th>{c}</th>" for c in charts)
+               + f'</tr></thead><tbody>{arow}</tbody></table>'
+               f'<p class="small">Sign (house from that chart\'s Lagna). AL in D1 holds '
+               f'{", ".join(al.get("occupants", [])) or "no planet"}; from AL, {gains}.</p>')
+
+    sl = j["special_lagnas"]
+    lrow = "".join(
+        f"<tr><td><strong>{key}</strong></td><td>{sl[key]['sign']} {sl[key]['degree']:.2f}&deg;</td>"
+        f"<td>{sl[key]['house']}</td><td>{esc(sl[key]['signifies'])}</td></tr>" for key in ("HL", "GL", "SL"))
+    y = j["yogada"]
+
+    def ylist(rows: list[dict]) -> str:
+        return "".join(f"<li><strong>{r['planet']}</strong>: {esc(r['basis'])}</li>" for r in rows) or "<li>None.</li>"
+    notes = "".join(f'<p class="small">{esc(y[n])}</p>' for n in ("wealth_HL_note", "power_GL_note") if y.get(n))
+    lagnas = ('<h3>Special Lagnas &amp; Yogada</h3><table class="data"><thead><tr><th>Lagna</th><th>Position</th>'
+              f'<th>House</th><th>Signifies</th></tr></thead><tbody>{lrow}</tbody></table>'
+              f'<p class="small">Sunrise {sl["sunrise_local"].replace("T", " ")} local (upper limb), Sun at '
+              f'{sl["sun_at_sunrise"]:.2f}&deg;, {sl["minutes_from_sunrise"]:.1f} minutes before birth. '
+              'HL moves 30&deg; an hour and GL 30&deg; per 24 minutes from the Sun at sunrise; SL adds the Moon\'s '
+              'traversed fraction of its nakshatra to the Lagna.</p>'
+              f'<p><strong>Wealth Yogada (HL and Lagna)</strong></p><ul>{ylist(y["wealth_HL"])}</ul>'
+              f'<p><strong>Power Yogada (GL and Lagna)</strong></p><ul>{ylist(y["power_GL"])}</ul>'
+              f'{notes}<p class="small">{esc(y["rule"])}</p>')
+
+    nd = j["narayana_dasa"]
+    drow = "".join(
+        f"<tr{_NOW if p['is_current'] else ''}><td>{p['sign']}{' (now)' if p['is_current'] else ''}</td>"
+        f"<td>{p['house_from_lagna']}</td><td>{p['years']}</td><td>{p['cycle']}</td><td>{p['start'][:10]}</td>"
+        f"<td>{p['end'][:10]}</td><td>{', '.join(p['flags']) or '&ndash;'}</td></tr>" for p in nd["periods"])
+    cur = next((p for p in nd["periods"] if p["is_current"]), None)
+    antar = ""
+    if cur:
+        arow2 = "".join(
+            f"<tr{_NOW if a['is_current'] else ''}><td>{a['sign']}{' (now)' if a['is_current'] else ''}</td>"
+            f"<td>{a['start'][:10]}</td><td>{a['end'][:10]}</td><td>{', '.join(a['flags']) or '&ndash;'}</td></tr>"
+            for a in cur["antardashas"])
+        antar = (f'<h3>Antardashas of the {cur["sign"]} dasa</h3><table class="data"><thead><tr><th>Sign</th>'
+                 f'<th>From</th><th>To</th><th>Flags</th></tr></thead><tbody>{arow2}</tbody></table>')
+    narayana = (f'<h3>Narayana Dasa</h3><p>Starts from <strong>{nd["seed"]}</strong> ({nd["seed_is"]}), '
+                f'running {nd["direction"]}. Two cycles of twelve signs.</p>'
+                '<table class="data"><thead><tr><th>Dasa sign</th><th>House</th><th>Years</th><th>Cycle</th>'
+                f'<th>From</th><th>To</th><th>Flags</th></tr></thead><tbody>{drow}</tbody></table>{antar}'
+                '<p class="small">Flags: the sign holds or rasi-aspects the arudha or lagna named. A10 favours career, '
+                'UL marriage, GL power and promotion, HL wealth, AL status.</p>')
+
+    return (f'<div class="section page-break"><h2>Jaimini (P.V.R. Narasimha Rao)</h2>'
+            f'{karakas}{arudhas}{lagnas}{narayana}<p class="small">{esc(j["note"])}</p></div>')
+
+
 def _predictions(k: dict, md: str | None) -> str:
     if md:
         return (f'<div class="section page-break"><h2>Detailed Parashara Hora Horoscope Report</h2>'
@@ -506,6 +583,7 @@ def build_report_html(
         _ashtakavarga(kundali),
         _varshaphal(kundali),
         _gochar(kundali),
+        _jaimini(kundali),
         _predictions(kundali, predictions_markdown),
         # The AI horoscope report carries its own functionally-filtered
         # Remedies section (7), so a separate remedies section would duplicate it.
