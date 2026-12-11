@@ -69,6 +69,13 @@ birth data — so the LLM cannot hallucinate the math.
   verdict. Saturn's Sade Sati (with phases), Kantaka and Ashtama windows across
   the lifetime, Jupiter–Saturn double-transit houses, and dated sign changes of
   Jupiter, Saturn, Rahu and Ketu for the next three years.
+- **Jaimini tools** (P.V.R. Narasimha Rao, *Vedic Astrology: An Integrated
+  Approach*): 8 Chara Karakas and Karakamsa; Arudha Padas AL, A4, A10 and UL in
+  D1/D4/D9/D10; Hora, Ghati and Sree Lagna (sunrise at the upper limb) with
+  wealth and power Yogadas; and Narayana Dasa (rasi dasa with antardashas) whose
+  periods are flagged when they hold or aspect AL, A10, UL, GL or HL, to
+  cross-verify Vimshottari timing. In the JSON and the AI report input; not yet
+  shown as a tab or PDF page.
 - **Yoga/Dosha detection**: Gajakesari, Budha-Aditya, the five Pancha Mahapurusha,
   Raja Yoga, Dhana Yoga, Vipareeta Raja Yoga (Harsha/Sarala/Vimala), Neecha Bhanga,
   Kemadruma, Mangal (Kuja) Dosha, Grahan Dosha, Pitru Dosha (popular rule).
@@ -126,6 +133,8 @@ vedic-kundali/
 │   │       ├── ashtakavarga.py # BAV/SAV, Prastara, Shodhana, Shodhya Pinda
 │   │       ├── varshaphal.py   # Tajika annual chart, Muntha, Year lord, Mudda Dasha
 │   │       ├── gochar.py       # transits, Vedha, Ashtakavarga verdicts, Sade Sati
+│   │       ├── jaimini.py      # chara karakas, arudhas, HL/GL/SL, yogada
+│   │       ├── narayana.py     # Narayana Dasa (rasi dasa)
 │   │       ├── dasha.py        # Vimshottari MD→AD→PD tree (+ active-at-date)
 │   │       ├── yogas.py        # yoga/dosha detection
 │   │       ├── functional.py   # functional benefic/malefic/yogakaraka/maraka

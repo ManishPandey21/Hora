@@ -377,6 +377,7 @@ export interface Kundali {
   ashtakavarga?: Ashtakavarga;
   varshaphal?: Varshaphal;
   gochar?: Gochar | null;
+  jaimini?: Jaimini;
   predictions: RuleBasedPredictions;
   remedies?: Remedies;
   rectified?: boolean;
@@ -398,4 +399,83 @@ export interface BirthInput {
   node_type: "true" | "mean";
   vargas: string[];
   chart_style: "north" | "south";
+}
+
+// --------------------------------------------------------------- Jaimini
+export interface CharaKaraka {
+  karaka: string;
+  symbol: string;
+  signifies: string;
+  planet: string;
+  advancement: number;
+}
+
+export interface ArudhaPoint {
+  sign: string;
+  sign_index: number;
+  house: number;
+  lord_used: string;
+  signifies: string;
+  occupants?: string[];
+  houses_from_al?: Record<string, string[]>;
+}
+
+export interface SpecialLagna {
+  sign: string;
+  sign_index: number;
+  degree: number;
+  house: number;
+  signifies: string;
+}
+
+export interface NarayanaPeriod {
+  sign: string;
+  start: string;
+  end: string;
+  flags: string[];
+  is_current: boolean;
+}
+
+export interface NarayanaDasa extends NarayanaPeriod {
+  house_from_lagna: number;
+  years: number;
+  cycle: number;
+  antardashas: NarayanaPeriod[];
+}
+
+export interface Jaimini {
+  note: string;
+  chara_karakas: CharaKaraka[];
+  karakamsa: {
+    atmakaraka: string;
+    sign: string;
+    house_in_d9: number;
+    d9_occupants: string[];
+    twelfth_from_karakamsa: string;
+    twelfth_occupants: string[];
+  };
+  arudha_padas: Record<"D1" | "D4" | "D9" | "D10", Record<"AL" | "A4" | "A10" | "UL", ArudhaPoint>>;
+  special_lagnas: {
+    sunrise_local: string;
+    sun_at_sunrise: number;
+    minutes_from_sunrise: number;
+    HL: SpecialLagna;
+    GL: SpecialLagna;
+    SL: SpecialLagna;
+  };
+  yogada: {
+    rule: string;
+    wealth_HL: { planet: string; basis: string }[];
+    power_GL: { planet: string; basis: string }[];
+    wealth_HL_note?: string;
+    power_GL_note?: string;
+  };
+  narayana_dasa: {
+    system: string;
+    seed: string;
+    seed_is: string;
+    direction: string;
+    periods: NarayanaDasa[];
+    current: { dasa: string; antardasha: string | null; dasa_start: string; dasa_end: string } | null;
+  };
 }
