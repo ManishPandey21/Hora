@@ -61,7 +61,10 @@ birth data — so the LLM cannot hallucinate the math.
   exact sidereal solar return at the birth place, Varsha Lagna and annual
   planets, Muntha, the five Panchadhikaris, Pancha-Vargiya Bala, Varsheshwara
   (strongest office-bearer aspecting the Varsha Lagna) and Mudda Dasha. Labelled
-  as the later Tajika tradition, not BPHS.
+  as the later Tajika tradition, not BPHS. A dated `year_timeline` lists each
+  Mudda period with the natal Vimshottari spans and slow-planet sign changes
+  inside it; the tab's **AI synthesis** reads the year period by period from
+  it, and the PDF includes that reading after the annual chart.
 - **Gochar (transits) with Ashtakavarga** on the as-of date: all nine grahas
   counted from the natal Moon (and Lagna), classical favourable houses with
   Vedha / Vipareeta Vedha (Phaladeepika ch. 26), each planet's own natal BAV
@@ -224,6 +227,8 @@ routes pass a curated subset of *that* JSON to the model under a system prompt
 that forbids re-deriving any number. This holds for **every** AI touchpoint:
 
 - `/api/predict` — interpretive reading from the computed chart.
+- `/api/varshaphal` — period-by-period Varshaphal synthesis from the annual
+  chart and its engine-dated year timeline.
 - `/api/remedies` — remedies synthesis from the pre-classified functional
   natures and the rule-based remedy set.
 - `/api/rectify` — the Python engine sweeps the times, builds and scores each
