@@ -1,8 +1,10 @@
 "use client";
 
-import { Info } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, Info, Loader2, Sparkles } from "lucide-react";
 import type { Kundali } from "@/lib/types";
 import { PLANET_COLOR } from "@/lib/astro";
+import { renderMarkdown } from "@/lib/markdown";
 
 const ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"];
 const th = "border-b border-gold-pale/70 px-2.5 py-2 text-left text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/55";
@@ -41,16 +43,95 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
 
 const row = "border-b border-gold-pale/40 last:border-0 even:bg-ivory-50/60";
 
-export default function VarshaphalTab({ k }: { k: Kundali }) {
+export default function VarshaphalTab({
+  k,
+  aiText,
+  setAiText,
+}: {
+  k: Kundali;
+  aiText: string | null;
+  setAiText: (v: string | null) => void;
+}) {
   const v = k.varshaphal;
+  const [aiMode, setAiMode] = useState(false);
+  const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "unavailable" | "done">(aiText ? "done" : "idle");
+  const [aiReason, setAiReason] = useState("");
   if (!v) {
     return <div className="card p-6 text-sm text-indigo-ink/60">Varshaphal data is not available for this chart.</div>;
   }
   const vl = v.varsha_lagna;
   const mu = v.muntha;
 
+  const runAI = async () => {
+    setAiMode(true);
+    if (aiText || aiStatus === "loading") return;
+    setAiStatus("loading");
+    try {
+      const res = await fetch("/api/varshaphal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kundali: k }),
+      });
+      const data = await res.json();
+      if (data.available && data.markdown) {
+        setAiText(data.markdown);
+        setAiStatus("done");
+      } else {
+        setAiStatus("unavailable");
+        setAiReason(data.reason || "AI synthesis unavailable.");
+      }
+    } catch (e) {
+      setAiStatus("unavailable");
+      setAiReason(String(e));
+    }
+  };
+
+  const tab = (on: boolean) =>
+    `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition ${
+      on ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
+    }`;
+
   return (
     <div className="space-y-6">
+      <div className="card flex flex-wrap items-center gap-3 p-4 no-print">
+        <span className="text-xs font-medium uppercase tracking-wide text-indigo-ink/55">Varshaphal layer</span>
+        <div className="inline-flex rounded-lg border border-gold-pale bg-white p-0.5">
+          <button onClick={() => setAiMode(false)} className={tab(!aiMode)}>
+            <BookOpen size={14} /> Annual chart
+          </button>
+          <button onClick={runAI} className={tab(aiMode)}>
+            <Sparkles size={14} /> AI synthesis
+          </button>
+        </div>
+        <span className="text-xs text-indigo-ink/45">
+          Period by period through the {v.mudda_dasha.length} Mudda Dasha periods, dated by the engine.
+        </span>
+      </div>
+
+      {aiMode ? (
+        <div className="card p-6">
+          {aiStatus === "loading" && (
+            <div className="flex items-center gap-2 text-sm text-indigo-ink/70">
+              <Loader2 size={16} className="animate-spin text-gold" /> Reading the year period by period… this can take a minute or two.
+            </div>
+          )}
+          {aiStatus === "unavailable" && (
+            <div className="flex items-start gap-2 rounded-lg border border-gold-pale bg-ivory-100 p-3 text-sm text-indigo-ink/80">
+              <Info size={16} className="mt-0.5 shrink-0 text-gold" />
+              <span>{aiReason} The computed annual chart remains available — switch back above.</span>
+            </div>
+          )}
+          {aiStatus === "done" && aiText && (
+            <div>
+              <div className="mb-3 flex items-center gap-2 text-xs uppercase tracking-wide text-gold">
+                <Sparkles size={14} /> AI synthesis · Year {v.year_number} · grounded in the computed annual chart
+              </div>
+              {renderMarkdown(aiText)}
+            </div>
+          )}
+        </div>
+      ) : (
+      <>
       <div className="card p-5">
         <h3 className="mb-1 font-serif text-lg text-indigo-night">Varshaphal — Year {v.year_number}</h3>
         <p className="mb-4 text-xs text-indigo-ink/55">
@@ -149,6 +230,9 @@ export default function VarshaphalTab({ k }: { k: Kundali }) {
           ))}
         </Table>
       </div>
+
+      </>
+      )}
 
       <div className="flex items-start gap-2 rounded-xl border border-gold-pale/70 bg-ivory-50 p-4 text-[11px] leading-relaxed text-indigo-ink/65">
         <Info size={14} className="mt-0.5 shrink-0 text-gold" />

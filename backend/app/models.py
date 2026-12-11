@@ -122,3 +122,4 @@ class ExportRequest(BaseModel):
     rectified: bool = Field(default=False)
     predictions_markdown: Optional[str] = None
     remedies_markdown: Optional[str] = None
+    varshaphal_markdown: Optional[str] = None

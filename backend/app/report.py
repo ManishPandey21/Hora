@@ -552,6 +552,14 @@ def _jaimini(k: dict) -> str:
             f'{karakas}{arudhas}{lagnas}{narayana}<p class="small">{esc(j["note"])}</p></div>')
 
 
+def _varshaphal_ai(md: str | None) -> str:
+    if not md:
+        return ""
+    return (f'<div class="section page-break"><h2>Varshaphal — AI Synthesis</h2>'
+            f'<p class="small">Period-by-period reading of the Tajika year through its Mudda Dasha '
+            f'periods; every date comes from the computed chart.</p>{_md(md)}</div>')
+
+
 def _predictions(k: dict, md: str | None) -> str:
     if md:
         return (f'<div class="section page-break"><h2>Detailed Parashara Hora Horoscope Report</h2>'
@@ -621,6 +629,7 @@ def _remedies(k: dict, md: str | None) -> str:
 def build_report_html(
     kundali: dict, chart_style: str = "north", rectified: bool = False,
     predictions_markdown: str | None = None, remedies_markdown: str | None = None,
+    varshaphal_markdown: str | None = None,
 ) -> str:
     style = chart_style if chart_style in ("north", "south") else "north"
     sections = [
@@ -632,6 +641,7 @@ def build_report_html(
         _strength(kundali),
         _ashtakavarga(kundali),
         _varshaphal(kundali),
+        _varshaphal_ai(varshaphal_markdown),
         _gochar(kundali),
         _jaimini(kundali),
         _predictions(kundali, predictions_markdown),

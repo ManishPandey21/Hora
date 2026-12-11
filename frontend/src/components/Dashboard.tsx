@@ -59,50 +59,38 @@ export default function Dashboard({
   // export share a single generation (no duplicate LLM calls).
   const [aiPrediction, setAiPrediction] = useState<string | null>(null);
   const [aiRemedies, setAiRemedies] = useState<string | null>(null);
+  const [aiVarsha, setAiVarsha] = useState<string | null>(null);
 
-  // Pull the detailed AI reading/remedies if a key is configured; reuse any
-  // already generated in the tabs. Silent no-op when no LLM is available.
-  async function gatherAi(): Promise<{ pred?: string; rem?: string }> {
-    let pred = aiPrediction;
-    let rem = aiRemedies;
-    if (!pred) {
-      await fetch("/api/predict", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kundali: k }),
-      })
-        .then((r) => r.json())
-        .then((d) => {
-          if (d.available && d.markdown) {
-            pred = d.markdown;
-            setAiPrediction(d.markdown);
-          }
-        })
-        .catch(() => {});
-    }
-    // The full horoscope report includes its own Remedies section (6), so a
-    // separate AI-remedies call is only needed when the report is unavailable.
-    if (pred) return { pred, rem: undefined };
-    const jobs: Promise<void>[] = [];
-    if (!rem) {
-      jobs.push(
-        fetch("/api/remedies", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kundali: k }),
-        })
-          .then((r) => r.json())
-          .then((d) => {
-            if (d.available && d.markdown) {
-              rem = d.markdown;
-              setAiRemedies(d.markdown);
-            }
+  // Pull the detailed AI reading, the Varshaphal synthesis and (only when the
+  // reading is unavailable) the remedies, if a key is configured. Reuses any
+  // already generated in the tabs; the calls run in parallel. Silent no-op
+  // when no LLM is available.
+  async function gatherAi(): Promise<{ pred?: string; rem?: string; varsha?: string }> {
+    const ask = (route: string, cached: string | null, save: (v: string) => void): Promise<string | undefined> =>
+      cached
+        ? Promise.resolve(cached)
+        : fetch(route, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ kundali: k }),
           })
-          .catch(() => {}),
-      );
-    }
-    await Promise.all(jobs);
-    return { pred: pred ?? undefined, rem: rem ?? undefined };
+            .then((r) => r.json())
+            .then((d) => {
+              if (d.available && d.markdown) {
+                save(d.markdown);
+                return d.markdown as string;
+              }
+              return undefined;
+            })
+            .catch(() => undefined);
+    const [pred, varsha] = await Promise.all([
+      ask("/api/predict", aiPrediction, setAiPrediction),
+      k.varshaphal ? ask("/api/varshaphal", aiVarsha, setAiVarsha) : Promise.resolve(undefined),
+    ]);
+    // The full horoscope report includes its own Remedies section (7), so a
+    // separate AI-remedies call is only needed when the report is unavailable.
+    const rem = pred ? undefined : await ask("/api/remedies", aiRemedies, setAiRemedies);
+    return { pred, rem, varsha };
   }
 
   async function downloadPdf() {
@@ -118,6 +106,7 @@ export default function Dashboard({
           rectified: !!k.rectified,
           predictions_markdown: ai.pred,
           remedies_markdown: ai.rem,
+          varshaphal_markdown: ai.varsha,
         }),
       });
       if (!res.ok) {
@@ -271,7 +260,7 @@ export default function Dashboard({
         </section>
         <section className={tab === "varshaphal" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Varshaphal (Annual Chart)</PrintHeading>
-          <VarshaphalTab k={k} />
+          <VarshaphalTab k={k} aiText={aiVarsha} setAiText={setAiVarsha} />
         </section>
         <section className={tab === "gochar" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>Transits (Gochar) with Ashtakavarga</PrintHeading>

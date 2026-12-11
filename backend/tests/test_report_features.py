@@ -156,3 +156,12 @@ def test_pdf_yogas_shows_cancelled_doshas():
         "season": None, "score": 0, "band": None, "cancel_reasons": ["Jupiter aspects the Moon"]}]}}
     y = report._yogas(k)
     assert "Cancelled / Neutralized (1)" in y and "Cancelled by: Jupiter aspects the Moon" in y
+
+
+def test_pdf_varshaphal_synthesis_section():
+    k = _k()
+    html_out = report.build_report_html(k, varshaphal_markdown="## Year at a Glance\n\nA steady year.")
+    assert "Varshaphal — AI Synthesis" in html_out and "A steady year." in html_out
+    # placed right after the Varshaphal data pages, before Gochar
+    assert html_out.index("Varshaphal — AI Synthesis") < html_out.index("<h2>Gochar")
+    assert "Varshaphal — AI Synthesis" not in report.build_report_html(k)
