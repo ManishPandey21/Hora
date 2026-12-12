@@ -19,7 +19,7 @@ from .i18n import (get_lang, month, ordinal, planet as P, sign as S, t, term,
 _CSS = """
 @page { size: A4; margin: 15mm 14mm; @bottom-center { content: __FOOTER__; font-size: 8px; color: #9a8a5a; } }
 * { box-sizing: border-box; }
-body { font-family: Georgia, 'Times New Roman', serif; color: #1e1b4b; font-size: 11px; line-height: 1.5; }
+body { font-family: Georgia, 'Times New Roman', 'Noto Serif Devanagari', 'Noto Serif Telugu', 'Noto Serif Tamil', 'Noto Serif Kannada', serif; color: #1e1b4b; font-size: 11px; line-height: 1.5; }
 h1 { font-size: 26px; margin: 0 0 4px; color: #1e1b4b; }
 h2 { font-size: 16px; color: #2a2560; border-bottom: 1.5px solid #c9a86a; padding-bottom: 4px; margin: 0 0 10px; }
 h3 { font-size: 12.5px; color: #2a2560; margin: 10px 0 4px; }
@@ -29,11 +29,11 @@ h3 { font-size: 12.5px; color: #2a2560; margin: 10px 0 4px; }
 .gold { color: #b08d3f; }
 .cover { text-align: center; padding-top: 40px; }
 .cover .sub { font-size: 13px; color: #6b6690; letter-spacing: 1px; text-transform: uppercase; }
-.rectified-badge { display: inline-block; background: #fff3e0; color: #c25e2a; border: 1px solid #e0b088; border-radius: 10px; padding: 2px 10px; font-size: 10px; font-family: sans-serif; }
+.rectified-badge { display: inline-block; background: #fff3e0; color: #c25e2a; border: 1px solid #e0b088; border-radius: 10px; padding: 2px 10px; font-size: 10px; font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; }
 .profile { margin: 24px auto 0; width: 70%; border-collapse: collapse; }
 .profile td { padding: 7px 10px; border-bottom: 1px solid #ecdfbf; font-size: 12px; }
-.profile td:first-child { color: #6b6690; width: 40%; text-transform: uppercase; font-size: 9.5px; letter-spacing: .5px; font-family: sans-serif; }
-table.data { width: 100%; border-collapse: collapse; font-family: sans-serif; font-size: 9.5px; }
+.profile td:first-child { color: #6b6690; width: 40%; text-transform: uppercase; font-size: 9.5px; letter-spacing: .5px; font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; }
+table.data { width: 100%; border-collapse: collapse; font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; font-size: 9.5px; }
 table.data th { text-align: left; color: #6b6690; text-transform: uppercase; font-size: 8.5px; letter-spacing: .4px; border-bottom: 1px solid #c9a86a; padding: 4px 5px; }
 table.data td { padding: 4px 5px; border-bottom: 1px solid #f0e8d2; }
 table.data.md { margin: 6px 0 10px; page-break-inside: auto; }
@@ -41,16 +41,17 @@ table.data.md td { vertical-align: top; }
 table.data.md tr { page-break-inside: avoid; }
 h2.md { font-size: 14.5px; color: #2a2560; margin: 16px 0 5px; padding-bottom: 3px; border-bottom: 1px solid #e3d3a8; page-break-after: avoid; }
 h3.md { page-break-after: avoid; }
-h4.md { font-size: 11.5px; color: #2a2560; margin: 8px 0 3px; font-family: sans-serif; page-break-after: avoid; }
+h4.md { font-size: 11.5px; color: #2a2560; margin: 8px 0 3px; font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; page-break-after: avoid; }
 blockquote { margin: 6px 0; padding-left: 9px; border-left: 2px solid #c9a86a; color: #4a4570; font-style: italic; }
 li.nested { margin-left: 16px; list-style-type: circle; }
 hr { border: 0; border-top: 1px solid #e3d3a8; margin: 10px 0; }
+svg text { font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; }
 code { font-family: monospace; font-size: .9em; background: #f7f0de; padding: 0 2px; }
 .charts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .chart { width: 46%; text-align: center; margin-bottom: 8px; }
 .chart svg { width: 230px; height: 230px; }
 .card { border: 1px solid #e3d6b3; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; page-break-inside: avoid; }
-.chip { display: inline-block; border-radius: 10px; padding: 1px 7px; font-size: 8.5px; font-family: sans-serif; border: 1px solid #ccc; margin-right: 3px; }
+.chip { display: inline-block; border-radius: 10px; padding: 1px 7px; font-size: 8.5px; font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', sans-serif; border: 1px solid #ccc; margin-right: 3px; }
 .chip.ben { background:#eafaf1; color:#1f7a4d; border-color:#bfe6cf; }
 .chip.mal { background:#fdecec; color:#b23b3b; border-color:#eecaca; }
 .chip.yk  { background:#fff6e0; color:#b08d3f; border-color:#e7d3a0; }
