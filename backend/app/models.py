@@ -8,6 +8,7 @@ from typing import Optional
 from pydantic import BaseModel, Field, field_validator
 
 from .engine import constants as C
+from .i18n import LANGS
 
 
 class KundaliRequest(BaseModel):
@@ -39,6 +40,16 @@ class KundaliRequest(BaseModel):
 
     # Optional reference instant for dasha "active" marking (defaults: now UTC).
     asof: Optional[datetime] = None
+
+    # Display language for engine-built sentences (identifiers stay English).
+    lang: str = Field(default="en")
+
+    @field_validator("lang")
+    @classmethod
+    def _valid_lang(cls, v: str) -> str:
+        if v not in LANGS:
+            raise ValueError(f"lang must be one of {', '.join(LANGS)}")
+        return v
 
     @field_validator("ayanamsa")
     @classmethod

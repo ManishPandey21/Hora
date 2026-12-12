@@ -10,6 +10,7 @@ functional malefics.
 from __future__ import annotations
 
 from . import constants as C
+from ..i18n import t, planet as P
 
 # Natural nature used for the Kendradhipati rule.
 NATURAL_BENEFICS = {"Jupiter", "Venus", "Mercury", "Moon"}
@@ -72,18 +73,18 @@ def classify(lagna_sign: int) -> dict[str, dict]:
 
 
 def _reason(planet, owned, nature, yk, maraka) -> str:
-    hs = ", ".join(f"{h}" for h in owned) or "none"
-    parts = [f"{planet} lords house(s) {hs} from Lagna"]
+    hs = ", ".join(f"{h}" for h in owned) or t("func.none")
+    parts = [t("func.lords", planet=P(planet), houses=hs)]
     if yk:
-        parts.append("owning both a kendra and a trikona, making it a Yogakaraka (a powerful functional benefic)")
+        parts.append(t("func.yk"))
     elif nature == "Benefic":
-        parts.append("rendering it a functional benefic")
+        parts.append(t("func.benefic"))
     elif nature == "Malefic":
-        parts.append("rendering it a functional malefic")
+        parts.append(t("func.malefic"))
     else:
-        parts.append("rendering it functionally neutral")
+        parts.append(t("func.neutral"))
     if maraka:
-        parts.append("it also owns a maraka house (2nd/7th), so it can act as a death-inflicting (Maraka) significator")
+        parts.append(t("func.maraka"))
     return "; ".join(parts) + "."
 
 

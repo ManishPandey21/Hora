@@ -12,82 +12,15 @@ recomputes the classification.
 from __future__ import annotations
 
 from . import functional
+from ..i18n import t, planet as P, sign as S
 
-# Per-planet classical remedy reference.
-REMEDY_DATA: dict[str, dict] = {
-    "Sun": {
-        "deity": "Surya / Lord Rama",
-        "beej_mantra": "Om Hraam Hreem Hraum Sah Suryaya Namah",
-        "when": "Sunday at sunrise, facing east (108 times)",
-        "gemstone": "Ruby (Manikya)", "metal": "Gold or copper",
-        "finger": "Ring finger", "day": "Sunday morning",
-        "daana": "wheat, jaggery, copper, red sandalwood",
-    },
-    "Moon": {
-        "deity": "Chandra / Parvati (Gauri)",
-        "beej_mantra": "Om Shraam Shreem Shraum Sah Chandraya Namah",
-        "when": "Monday evening (108 times)",
-        "gemstone": "Natural Pearl (Moti)", "metal": "Silver",
-        "finger": "Little finger", "day": "Monday evening",
-        "daana": "rice, milk, white cloth, silver",
-    },
-    "Mars": {
-        "deity": "Mangala / Hanuman / Kartikeya",
-        "beej_mantra": "Om Kraam Kreem Kraum Sah Bhaumaya Namah",
-        "when": "Tuesday at sunrise (108 times)",
-        "gemstone": "Red Coral (Moonga)", "metal": "Gold or copper",
-        "finger": "Ring finger", "day": "Tuesday morning",
-        "daana": "red lentils (masoor), jaggery, red cloth, copper",
-    },
-    "Mercury": {
-        "deity": "Budha / Vishnu",
-        "beej_mantra": "Om Braam Breem Braum Sah Budhaya Namah",
-        "when": "Wednesday at sunrise (108 times)",
-        "gemstone": "Emerald (Panna)", "metal": "Gold",
-        "finger": "Little finger", "day": "Wednesday morning",
-        "daana": "green gram (moong), green cloth, bronze",
-    },
-    "Jupiter": {
-        "deity": "Brihaspati / Vishnu (Dakshinamurti)",
-        "beej_mantra": "Om Graam Greem Graum Sah Gurave Namah",
-        "when": "Thursday at sunrise (108 times)",
-        "gemstone": "Yellow Sapphire (Pukhraj)", "metal": "Gold",
-        "finger": "Index finger", "day": "Thursday morning",
-        "daana": "turmeric, chana dal, gold, yellow cloth, books",
-    },
-    "Venus": {
-        "deity": "Shukra / Lakshmi",
-        "beej_mantra": "Om Draam Dreem Draum Sah Shukraya Namah",
-        "when": "Friday at sunrise (108 times)",
-        "gemstone": "Diamond (Heera) or White Sapphire", "metal": "Silver or platinum",
-        "finger": "Middle or ring finger", "day": "Friday morning",
-        "daana": "white cloth, sugar, curd, perfume, silver",
-    },
-    "Saturn": {
-        "deity": "Shani / Hanuman / Bhairava",
-        "beej_mantra": "Om Praam Preem Praum Sah Shanaischaraya Namah",
-        "when": "Saturday at sunset (108 times)",
-        "gemstone": "Blue Sapphire (Neelam)", "metal": "Iron or silver",
-        "finger": "Middle finger", "day": "Saturday evening",
-        "daana": "black sesame (til), iron, mustard oil, black cloth, urad dal",
-    },
-    "Rahu": {
-        "deity": "Rahu / Durga",
-        "beej_mantra": "Om Bhraam Bhreem Bhraum Sah Rahave Namah",
-        "when": "Saturday at night (108 times)",
-        "gemstone": "Hessonite (Gomed)", "metal": "Silver or ashtadhatu",
-        "finger": "Middle finger", "day": "Saturday",
-        "daana": "black/blue items, coconut, mustard, blanket",
-    },
-    "Ketu": {
-        "deity": "Ketu / Ganesha",
-        "beej_mantra": "Om Sraam Sreem Sraum Sah Ketave Namah",
-        "when": "Tuesday at night (108 times)",
-        "gemstone": "Cat's Eye (Lehsunia)", "metal": "Silver or ashtadhatu",
-        "finger": "Middle finger", "day": "Tuesday/Thursday",
-        "daana": "multi-coloured blanket, sesame, coconut, dog feeding",
-    },
-}
+# Per-planet classical remedy reference (text in the message catalogue).
+_REMEDY_FIELDS = ('deity', 'beej_mantra', 'when', 'gemstone', 'metal', 'finger', 'day', 'daana')
+
+
+def remedy_data(planet: str) -> dict:
+    return {f: t(f"remedy.{planet}.{f}") for f in _REMEDY_FIELDS}
+
 
 _AFFLICTED_DIGNITY = {"Debilitated", "Enemy's Sign", "Great Enemy's Sign"}
 _DUSTHANA = {6, 8, 12}
@@ -101,11 +34,11 @@ def _is_afflicted(p: dict) -> list[str]:
     reasons = []
     dig = (p.get("dignity") or {}).get("status", "")
     if dig in _AFFLICTED_DIGNITY:
-        reasons.append(dig.lower())
+        reasons.append(t("rem.afflict." + dig.lower().replace("'s sign", "").replace(" ", "_")))
     if p.get("combust"):
-        reasons.append("combust")
+        reasons.append(t("pred.combust"))
     if p.get("house") in _DUSTHANA:
-        reasons.append(f"placed in the {p['house']}th (dusthana) house")
+        reasons.append(t("rem.afflict.dusthana", house=p['house']))
     return reasons
 
 
@@ -125,7 +58,7 @@ def build_remedies(kundali: dict) -> dict:
         fn = func[planet]
         p = pmap.get(planet, {})
         afflictions = _is_afflicted(p)
-        data = REMEDY_DATA[planet]
+        data = remedy_data(planet)
         benefic = fn["nature"] in ("Benefic", "Yogakaraka")
 
         # --- Mantras ---
@@ -134,26 +67,24 @@ def build_remedies(kundali: dict) -> dict:
                 "planet": planet, "deity": data["deity"],
                 "beej_mantra": data["beej_mantra"], "when": data["when"],
                 "purpose": "strengthen",
-                "reason": f"{planet} is a functional {fn['nature'].lower()} for {kundali['lagna']['sign']} "
-                          f"Lagna but is weak ({', '.join(afflictions)}); chanting strengthens it.",
+                "reason": t("rem.mantra.strengthen", planet=P(planet), nature=t(f"rem.nature.{fn['nature']}"),
+                            sign=S(kundali['lagna']['sign']), afflictions=", ".join(afflictions)),
             })
         elif afflictions and fn["nature"] == "Malefic":
             mantras.append({
                 "planet": planet, "deity": data["deity"],
                 "beej_mantra": data["beej_mantra"], "when": data["when"],
                 "purpose": "pacify",
-                "reason": f"{planet} is a functional malefic and is afflicted ({', '.join(afflictions)}); "
-                          "its mantra is chanted to pacify, not empower.",
+                "reason": t("rem.mantra.pacify", planet=P(planet), afflictions=", ".join(afflictions)),
             })
 
         # --- Daana (charity) --- for malefics and afflicted dusthana placements
         if fn["nature"] == "Malefic" or (p.get("house") in _DUSTHANA):
             daana.append({
                 "planet": planet, "items": data["daana"], "day": data["day"],
-                "reason": f"Donating {planet}'s significations helps reduce the difficulty "
-                          f"it signifies ({fn['nature'].lower()}"
-                          + (f", {p['house']}th-house placement" if p.get("house") in _DUSTHANA else "")
-                          + ").",
+                "reason": t("rem.daana", planet=P(planet), nature=t(f"rem.nature.{fn['nature']}"),
+                            placement=(t("rem.daana.placement", house=p['house'])
+                                       if p.get("house") in _DUSTHANA else "")),
             })
 
         # --- Gemstones ---
@@ -163,31 +94,23 @@ def build_remedies(kundali: dict) -> dict:
                 "planet": planet, "stone": data["gemstone"], "metal": data["metal"],
                 "finger": data["finger"], "day": data["day"],
                 "priority": bool(priority),
-                "reason": ("Yogakaraka — the single most beneficial stone for this Lagna."
-                           if fn["is_yogakaraka"] else
-                           f"{planet} is a functional benefic"
-                           + (" and the Lagna lord" if planet == lagna_lord else "")
-                           + "; its gem supports vitality and the houses it rules."),
+                "reason": (t("rem.gem.yk") if fn["is_yogakaraka"] else
+                           t("rem.gem.benefic", planet=P(planet),
+                             lagna_lord=t("rem.gem.lagna_lord") if planet == lagna_lord else "")),
             })
         else:
             gem_cautions.append({
                 "planet": planet, "stone": data["gemstone"],
-                "reason": f"{planet} is a functional {fn['nature'].lower()}"
-                          + (" and a maraka" if fn["is_maraka"] else "")
-                          + f" for {kundali['lagna']['sign']} Lagna — wearing its gemstone is "
-                          "classically discouraged as it can amplify malefic results.",
+                "reason": t("rem.gem.caution", planet=P(planet), nature=t(f"rem.nature.{fn['nature']}"),
+                            maraka=t("rem.gem.maraka") if fn["is_maraka"] else "",
+                            sign=S(kundali['lagna']['sign'])),
             })
 
     # Sort recommended gems: priority first.
     gem_recommended.sort(key=lambda g: (not g["priority"], g["planet"]))
 
-    notes.append(
-        "Gemstones should be assessed with a qualified astrologer before wearing; "
-        "a stone is energised (abhimantrit) and worn on its planetary day/hora."
-    )
-    notes.append(
-        "Remedies are traditional and optional, intended to harmonise, not to guarantee outcomes."
-    )
+    notes.append(t("rem.note.gems"))
+    notes.append(t("rem.note.optional"))
 
     return {
         "layer": "rule-based",

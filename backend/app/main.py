@@ -12,6 +12,7 @@ import os
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 
+from .i18n import LANGS, set_lang
 from .models import KundaliRequest, RectifyRequest, ExportRequest, EVENT_TYPES
 from .engine import kundali as kundali_engine
 from .engine import predictions as prediction_engine
@@ -69,6 +70,7 @@ def options() -> dict:
 
 @app.post("/api/kundali")
 def compute_kundali(req: KundaliRequest) -> dict:
+    set_lang(req.lang)
     try:
         k = kundali_engine.build_kundali(
             name=req.name,
@@ -85,6 +87,7 @@ def compute_kundali(req: KundaliRequest) -> dict:
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=400, detail=f"calculation error: {exc}") from exc
 
+    k["meta"]["lang"] = req.lang
     k["predictions"] = prediction_engine.build_rule_based(k)
     k["remedies"] = remedies_engine.build_remedies(k)
     return k
@@ -95,6 +98,7 @@ def rectify_birth_time(req: RectifyRequest) -> dict:
     """Pure-math time sweep + BPHS event correlation. No AI here."""
     from datetime import datetime
 
+    set_lang(req.lang)
     base_local = datetime(req.year, req.month, req.day, req.hour, req.minute, req.second)
     try:
         result = rectify_engine.rectify(
@@ -112,6 +116,8 @@ def rectify_birth_time(req: RectifyRequest) -> dict:
 @app.post("/api/export-pdf")
 def export_pdf(req: ExportRequest) -> Response:
     """Render the complete multi-page PDF from a pre-computed Kundali."""
+    lang = (req.kundali.get("meta") or {}).get("lang", "en")
+    set_lang(lang if lang in LANGS else "en")
     try:
         html_str = report_builder.build_report_html(
             req.kundali, chart_style=req.chart_style, rectified=req.rectified,

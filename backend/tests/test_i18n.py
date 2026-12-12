@@ -64,3 +64,29 @@ def test_language_is_context_local():
 def test_unknown_language_is_rejected():
     with pytest.raises(ValueError):
         set_lang("fr")
+
+
+def _req(lang="en"):
+    from app.models import KundaliRequest
+    return KundaliRequest(name="x", year=1979, month=11, day=21, hour=6, minute=51, tz_offset_hours=5.5,
+                          latitude=18.67, longitude=81.19, place_label="p", lang=lang,
+                          asof="2026-12-12T00:00:00Z")
+
+
+def test_api_echoes_lang_and_localizes_sentences():
+    from app.main import compute_kundali
+    en = compute_kundali(_req("en"))
+    hi = compute_kundali(_req("hi"))
+    assert en["meta"]["lang"] == "en" and hi["meta"]["lang"] == "hi"
+    # identifiers stay English, sentences change
+    assert [y["name"] for y in hi["yogas"]] == [y["name"] for y in en["yogas"]]
+    assert hi["planets"][1]["sign"] == en["planets"][1]["sign"]
+    rj = lambda k: [y["basis"] for y in k["yogas"] if y["name"] == "Raja Yoga"]
+    assert all(b.startswith("A kendra lord") for b in rj(en))
+    assert any("गुरु" in b or "चंद्र" in b for b in rj(hi))
+
+
+def test_request_rejects_unknown_lang():
+    from pydantic import ValidationError
+    with pytest.raises(ValidationError):
+        _req("fr")

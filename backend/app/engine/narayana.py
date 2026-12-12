@@ -26,6 +26,7 @@ from datetime import datetime, timedelta
 from . import constants as C
 from .jaimini import (_debilitated, _exalted, odd_footed, rasi_aspects,
                       stronger_lord, stronger_rasi)
+from ..i18n import t
 
 _YEAR_DAYS = C.SIDEREAL_YEAR_DAYS
 
@@ -132,7 +133,7 @@ def compute_narayana(occ: dict[str, int], lon: dict[str, float], lagna_sign: int
     if occ.get("Ketu") == seed:
         d = -d
     return {
-        "system": "Narayana Dasa (rasi chart)",
+        "system": t("narayana.system"),
         "seed": C.SIGNS[seed],
         "seed_is": "lagna" if seed == lagna_sign else "7th house",
         "direction": "forward" if occ.get("Saturn") == seed or d == 1 else "backward",

@@ -92,3 +92,29 @@ def yoga_term(name: str) -> str:
 def yoga_label(name: str) -> str:
     native = yoga_term(name)
     return name if native == name else f"{native} ({name})"
+
+
+def ordinal(n: int) -> str:
+    """House or count ordinal: '9th' in English, the glossary form otherwise."""
+    if get_lang() != "en":
+        native = term("house_ordinal", str(n))
+        if native != str(n):
+            return native
+    if 10 <= n % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def planet(name: str) -> str:
+    return term("planet", name)
+
+
+def sign(name: str) -> str:
+    return term("sign", name)
+
+
+def month(index_1_based: int) -> str:
+    en = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[index_1_based - 1]
+    return term("month", en)

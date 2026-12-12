@@ -32,6 +32,7 @@ import swisseph as swe
 
 from . import constants as C
 from . import core, dignity, vargas
+from ..i18n import t
 
 SIDEREAL_YEAR = 365.256363
 SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
@@ -218,9 +219,8 @@ def compute_varshaphal(*, jd_birth: float, birth_dt_utc: datetime, natal_positio
     best = max(c["pancha_vargiya_bala"] for c in pool)
     tops = [c for c in pool if c["pancha_vargiya_bala"] == best]
     lord = next((c for c in tops if c["planet"] == dina), tops[0])["planet"]
-    basis = ("strongest Panchadhikari (Pancha-Vargiya Bala) aspecting the Varsha Lagna"
-             if any(c["aspect_to_lagna"] for c in cands) else
-             "no Panchadhikari aspects the Varsha Lagna; strongest of them taken")
+    basis = (t("varsha.basis.aspect") if any(c["aspect_to_lagna"] for c in cands)
+             else t("varsha.basis.none"))
 
     moon = natal_positions["Moon"]
     start, end = _jd_to_dt(jd_p), _jd_to_dt(jd_next)
@@ -252,9 +252,7 @@ def compute_varshaphal(*, jd_birth: float, birth_dt_utc: datetime, natal_positio
         "varsheshwara_basis": basis,
         "pancha_vargiya_bala": pvb,
         "mudda_dasha": mudda,
-        "conventions": ("Tajika per Tajika Neelakanthi / B.V. Raman: solar return to the natal sidereal "
-                        "Sun at the birth place; Kesava Tajika friendship; Egyptian Hadda; Mudda Dasha "
-                        "with natal balance."),
+        "conventions": t("varsha.conventions"),
     }
 
 

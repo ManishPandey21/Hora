@@ -20,6 +20,7 @@ import swisseph as swe
 
 from . import constants as C
 from . import aspects, core, vargas
+from ..i18n import t, term
 
 KARAKAS = [
     ("Atma Karaka", "AK", "self"), ("Amatya Karaka", "AmK", "advisors, career"),
@@ -139,7 +140,7 @@ def chara_karakas(lon: dict[str, float]) -> list[dict]:
     """Eight chara karakas, highest advancement first (8.2)."""
     ranked = sorted(KARAKA_PLANETS, key=lambda p: advancement(p, lon[p]), reverse=True)
     return [
-        {"karaka": KARAKAS[i][0], "symbol": KARAKAS[i][1], "signifies": KARAKAS[i][2],
+        {"karaka": KARAKAS[i][0], "symbol": KARAKAS[i][1], "signifies": t(f"jaimini.karaka.{KARAKAS[i][1]}"),
          "planet": p, "advancement": round(advancement(p, lon[p]), 4)}
         for i, p in enumerate(ranked)
     ]
@@ -243,7 +244,7 @@ def compute_jaimini(*, jd: float, lat: float, lon_geo: float, tz: float, positio
             lord = stronger_lord(hs, vocc, lon)
             a = arudha(hs, vocc[lord])
             row = {"sign": C.SIGNS[a], "sign_index": a, "house": (a - vl) % 12 + 1,
-                   "lord_used": lord, "signifies": _ARUDHA_MEANING[key]}
+                   "lord_used": lord, "signifies": t(f"jaimini.arudha.{key}")}
             if chart == "D1":
                 row["occupants"] = [p for p in C.PLANETS if occ[p] == a]
             out[key] = row
@@ -274,20 +275,19 @@ def compute_jaimini(*, jd: float, lat: float, lon_geo: float, tz: float, positio
         for p in C.PLANETS:
             a, b = _influence(p, rs, occ), _influence(p, lagna, occ)
             if a and b:
-                rows.append({"planet": p, "basis": f"{ref}: {', '.join(a)}; Lagna: {', '.join(b)}"})
+                rows.append({"planet": p, "basis": t("jaimini.yogada.basis", ref=ref,
+                                                     a=", ".join(term("label", x) for x in a),
+                                                     b=", ".join(term("label", x) for x in b))})
         return rows
 
     yogada = {
-        "rule": "Owns, occupies or aspects (graha or rasi drishti) both the special lagna "
-                "and the Lagna (13.2); brings good luck in that area whatever its "
-                "functional nature.",
+        "rule": t("jaimini.yogada.rule"),
         "wealth_HL": yogadas("HL"),
         "power_GL": yogadas("GL"),
     }
     for ref, key in (("HL", "wealth_HL"), ("GL", "power_GL")):
         if specials[ref]["sign_index"] == lagna:
-            yogada[f"{key}_note"] = (f"{ref} falls in the Lagna sign, so every planet that "
-                                     "influences the Lagna qualifies; the list is broad by rule.")
+            yogada[f"{key}_note"] = t("jaimini.yogada.lagna_note", ref=ref)
 
     refs = {"AL": al, "A10": arudhas["D1"]["A10"]["sign_index"],
             "UL": arudhas["D1"]["UL"]["sign_index"],
@@ -295,11 +295,7 @@ def compute_jaimini(*, jd: float, lat: float, lon_geo: float, tz: float, positio
     nd = narayana.compute_narayana(occ, lon, lagna, birth_dt_utc, asof_utc, refs)
 
     return {
-        "note": "Jaimini tools per P.V.R. Narasimha Rao, Vedic Astrology: An Integrated "
-                "Approach. 8 chara karakas (Rahu counted from the sign end); arudhas with "
-                "the 1st/7th exception; sunrise at the upper limb. Narayana Dasa flags: "
-                "a dasa or antardasha sign holding or rasi-aspecting A10 favours career, "
-                "UL marriage, GL power and promotion, HL wealth, AL status (18.4).",
+        "note": t("jaimini.note"),
         "chara_karakas": karakas,
         "karakamsa": karakamsa,
         "arudha_padas": arudhas,

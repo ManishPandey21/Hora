@@ -17,6 +17,7 @@ quarter results).
 
 from __future__ import annotations
 
+from ..i18n import t, term, ordinal, month, planet as P
 from . import constants as C
 
 DOSHA_PREFIXES = ("Kemadruma", "Mangal", "Grahan", "Pitru", "Debilitation")
@@ -26,13 +27,9 @@ _D1_POINTS = {
     "Friend's Sign": 12, "Neutral's Sign": 10, "Enemy's Sign": 7,
     "Great Enemy's Sign": 5, "Debilitated": 2,
 }
-_D9_WEAK = {"Enemy's Sign": "an enemy sign", "Great Enemy's Sign": "a great enemy's sign",
-            "Debilitated": "debilitation"}
-_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-
-
-def _ord(n: int) -> str:
-    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+_D9_WEAK = {"Enemy's Sign": "assess.d9.enemy", "Great Enemy's Sign": "assess.d9.great_enemy",
+            "Debilitated": "assess.d9.debilitated"}
+_ord = ordinal
 
 
 # ------------------------------------------------------------------ scoring
@@ -66,7 +63,7 @@ def baadhaka(lagna_sign: int) -> str:
 
 # ------------------------------------------------------------------ seasons
 def _label_date(iso: str) -> str:
-    return f"{_MONTHS[int(iso[5:7]) - 1]} {iso[:4]}"
+    return f"{month(int(iso[5:7]))} {iso[:4]}"
 
 
 def next_season(planets: list[str], mahadashas: list[dict], asof: str) -> dict | None:
@@ -81,10 +78,10 @@ def next_season(planets: list[str], mahadashas: list[dict], asof: str) -> dict |
             row = {"md": md["lord"], "ad": ad["lord"], "from": ad["start"][:10], "to": ad["end"][:10]}
             if len(ps) > 1 and md["lord"] in ps and ad["lord"] in ps and md["lord"] != ad["lord"]:
                 return {**row, "pair": True,
-                        "label": f"{md['lord']}–{ad['lord']}: {_label_date(ad['start'])}"}
+                        "label": f"{P(md['lord'])}–{P(ad['lord'])}: {_label_date(ad['start'])}"}
             if fallback is None and (md["lord"] in ps or ad["lord"] in ps):
                 fallback = {**row, "pair": False,
-                            "label": f"{md['lord']}–{ad['lord']}: {_label_date(ad['start'])}"}
+                            "label": f"{P(md['lord'])}–{P(ad['lord'])}: {_label_date(ad['start'])}"}
     return fallback
 
 
@@ -137,29 +134,31 @@ def assess(k: dict) -> dict:
                 out.append("Baadhaka")
             return out
         disp = C.SIGN_LORD[pj[n]["sign_index"]]
-        return [f"Judged by dispositor {disp} (Functional {func[disp]['nature']})"]
+        return [t("assess.badge.dispositor", planet=P(disp),
+                  role=term("badge", f"Functional {func[disp]['nature']}"))]
 
     def reasons(y: dict) -> list[str]:
         out = []
         for n in y["planets"]:
             p = pj[n]
             if p.get("combust") and n != "Sun":
-                out.append(f"{n} is combust")
+                out.append(t("assess.reason.combust", planet=P(n)))
             if p.get("dignity", {}).get("status") == "Debilitated":
-                out.append(f"{n} is debilitated" + (" (Neecha Bhanga applies)" if n in bhanga else ""))
+                out.append(t("assess.reason.debilitated", planet=P(n))
+                           + (t("assess.reason.bhanga") if n in bhanga else ""))
             if p.get("d9_dignity") in _D9_WEAK:
-                out.append(f"{n} is in {_D9_WEAK[p['d9_dignity']]} in D-9")
+                out.append(t("assess.reason.d9", planet=P(n), what=t(_D9_WEAK[p['d9_dignity']])))
             if n in shad and shad[n]["strength_pct"] < 100:
-                out.append(f"{n} Shadbala is {shad[n]['strength_pct']:.0f}% of required")
+                out.append(t("assess.reason.shadbala", planet=P(n), pct=f"{shad[n]['strength_pct']:.0f}"))
             if n in bav and bav[n]["bindus_in_own_sign"] <= 3:
-                out.append(f"{n} has {bav[n]['bindus_in_own_sign']} own bindus")
+                out.append(t("assess.reason.bindus", planet=P(n), n=bav[n]['bindus_in_own_sign']))
             if n == "Moon" and waning:
-                out.append("Moon is waning")
+                out.append(t("assess.reason.waning"))
             if p["house"] in (6, 8, 12) and "Vipareeta" not in y["name"]:
-                out.append(f"{n} is in the {_ord(p['house'])} house")
+                out.append(t("assess.reason.dusthana", planet=P(n), house=_ord(p['house'])))
         orb = _orb(y["planets"])
         if orb is not None and orb > 12:
-            out.append(f"the conjunction is {orb:.0f}° wide")
+            out.append(t("assess.reason.wide", orb=f"{orb:.0f}"))
         return out
 
     def _orb(ps: list[str]) -> float | None:
@@ -184,7 +183,8 @@ def assess(k: dict) -> dict:
     for y in k["yogas"]:
         if not y.get("present"):
             continue
-        levels = [f"{lvl} ({lord})" for lvl, lord in running.items() if lord in y["planets"]]
+        levels = [f"{term('dasha_level', lvl)} ({P(lord)})" for lvl, lord in running.items()
+                  if lord in y["planets"]]
         item = {
             "name": y["name"], "planets": y["planets"], "basis": y["basis"],
             "badges": {n: badges(n) for n in y["planets"]},
@@ -220,12 +220,7 @@ def assess(k: dict) -> dict:
     doshas_out["to_note"].sort(key=lambda i: (not i["active"], by_season(i)))
 
     return {
-        "rules": ("Timing is the switch, strength the volume: a yoga is active now when one of "
-                  "its planets is the running Mahadasha, Antardasha or Pratyantardasha lord. "
-                  "Strength 0-100 from Shadbala, D1 and D9 dignity, own Ashtakavarga bindus, "
-                  "combustion and conjunction closeness; Full >= 67, Half 34-66, Quarter <= 33. "
-                  "Season: the next Mahadasha-Antardasha where both lords belong to the yoga, "
-                  "else the next period of any of its planets."),
+        "rules": t("assess.rules"),
         "current_dasha": running,
         "baadhaka": bdk,
         "yogas": yogas_out,

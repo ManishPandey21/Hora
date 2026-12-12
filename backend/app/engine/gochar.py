@@ -32,6 +32,7 @@ import swisseph as swe
 
 from . import constants as C
 from . import core
+from ..i18n import t
 
 SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
 
@@ -294,6 +295,5 @@ def compute_gochar(*, natal_positions: dict, lagna_sign: int, ashtakavarga: dict
         },
         "double_transit_houses": double,
         "upcoming_ingresses": upcoming,
-        "conventions": ("Gochar from the natal Moon with Vedha (Phaladeepika ch. 26) and Ashtakavarga "
-                        "(own BAV bindus, SAV, Kakshya); double transit after K.N. Rao (modern)."),
+        "conventions": t("gochar.conventions"),
     }
