@@ -482,3 +482,41 @@ Table (\`Date | Event | What it means\`) of the period changes and ingresses tha
 
 ## Guidance for the Year
 4–6 practical bullets, and one line noting that annual readings describe tendencies, not certainties.`;
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  hi: "Hindi (Devanagari script)",
+  te: "Telugu (Telugu script)",
+  ta: "Tamil (Tamil script)",
+  kn: "Kannada (Kannada script)",
+};
+
+/**
+ * Output-language rule appended to an AI system prompt. Empty for English or
+ * an unknown code, so English prompts stay exactly as they were.
+ */
+export function languageRule(lang: string | undefined, opts: { json?: boolean } = {}): string {
+  const name = lang ? LANGUAGE_NAMES[lang] : undefined;
+  if (!name) return "";
+  if (opts.json) {
+    return `
+
+OUTPUT LANGUAGE — ${name}: write the "summary" and every "note" value in ${name}, using native Jyotisha terms (English term in brackets at first use) and Western digits. Keep the JSON keys and every HH:MM:SS time exactly as specified.`;
+  }
+  return `
+
+OUTPUT LANGUAGE — ${name}:
+- Write the entire response in ${name}: every heading, sentence, table header and table cell. Keep the section order and numbering exactly as specified above; translate the section headings.
+- Jyotisha terms (planets, signs, nakshatras, houses, yogas, dashas, dignities, Tajika and Jaimini terms): use the native term, and at its first use in each section add the English term in brackets once, e.g. "गुरु (Jupiter)"; after that use the native term alone.
+- The JSON keeps English identifiers (planet, sign, nakshatra and yoga names); translate them for display, never invent values.
+- Use Western digits (0-9) for all numbers, degrees and dates.
+- Copy every date exactly from the JSON — same day, month and year — writing the month name in ${name} (for example 2027-03-14 becomes "14" + the month name in ${name} + "2027"). Never shift a date.
+- Do not add English sentences; English appears only inside the brackets described above.`;
+}
+
+/**
+ * Indic scripts take several times more tokens than English for the same text,
+ * so non-English readings get a larger output budget.
+ */
+export function tokenBudget(base: number, lang: string | undefined, cap = 128000): number {
+  return lang && LANGUAGE_NAMES[lang] ? Math.min(base * 3, cap) : base;
+}

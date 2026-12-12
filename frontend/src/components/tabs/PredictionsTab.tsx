@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Sparkles, BookOpen, Loader2, Info } from "lucide-react";
 import type { Kundali } from "@/lib/types";
 import { renderMarkdown } from "@/lib/markdown";
+import { useT } from "@/i18n";
 
 export default function PredictionsTab({
   k,
@@ -14,6 +15,7 @@ export default function PredictionsTab({
   aiText: string | null;
   setAiText: (v: string | null) => void;
 }) {
+  const T = useT();
   const [aiMode, setAiMode] = useState(false);
   const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "unavailable" | "done">(
     aiText ? "done" : "idle",
@@ -36,7 +38,7 @@ export default function PredictionsTab({
         setAiStatus("done");
       } else {
         setAiStatus("unavailable");
-        setAiReason(data.reason || "AI layer unavailable.");
+        setAiReason(data.reason || T.t("readings.aiLayerUnavailable"));
       }
     } catch (e) {
       setAiStatus("unavailable");
@@ -51,7 +53,7 @@ export default function PredictionsTab({
       {/* Layer toggle */}
       <div className="card flex flex-wrap items-center gap-3 p-4 no-print">
         <span className="text-xs font-medium uppercase tracking-wide text-indigo-ink/55">
-          Reading layer
+          {T.t("readings.predReadingLayer")}
         </span>
         <div className="inline-flex rounded-lg border border-gold-pale bg-white p-0.5">
           <button
@@ -60,7 +62,7 @@ export default function PredictionsTab({
               !aiMode ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
             }`}
           >
-            <BookOpen size={14} /> Rule-based (BPHS)
+            <BookOpen size={14} /> {T.t("readings.ruleBased")}
           </button>
           <button
             onClick={runAI}
@@ -68,11 +70,11 @@ export default function PredictionsTab({
               aiMode ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
             }`}
           >
-            <Sparkles size={14} /> AI synthesis
+            <Sparkles size={14} /> {T.t("readings.aiSynthesis")}
           </button>
         </div>
         <span className="text-xs text-indigo-ink/45">
-          Both layers read only the pre-computed chart — never raw birth data.
+          {T.t("readings.predLayerHint")}
         </span>
       </div>
 
@@ -100,7 +102,7 @@ export default function PredictionsTab({
           {aiStatus === "loading" && (
             <div className="flex items-center gap-2 text-sm text-indigo-ink/70">
               <Loader2 size={16} className="animate-spin text-gold" />
-              Synthesising a Parashara reading from the computed chart…
+              {T.t("readings.predAiLoading")}
             </div>
           )}
           {aiStatus === "unavailable" && (
@@ -108,8 +110,7 @@ export default function PredictionsTab({
               <div className="flex items-start gap-2 rounded-lg border border-gold-pale bg-ivory-100 p-3 text-sm text-indigo-ink/80">
                 <Info size={16} className="mt-0.5 shrink-0 text-gold" />
                 <span>
-                  {aiReason} The deterministic rule-based reading remains fully available — switch
-                  back to it above. To enable AI synthesis, set an LLM API key in the server env.
+                  {aiReason} {T.t("readings.predAiFallback")}
                 </span>
               </div>
             </div>
@@ -117,7 +118,7 @@ export default function PredictionsTab({
           {aiStatus === "done" && aiText && (
             <div>
               <div className="mb-3 flex items-center gap-2 text-xs uppercase tracking-wide text-gold">
-                <Sparkles size={14} /> AI synthesis · grounded strictly in the computed chart
+                <Sparkles size={14} /> {T.t("readings.predAiHeader")}
               </div>
               {renderMarkdown(aiText)}
             </div>
@@ -126,9 +127,7 @@ export default function PredictionsTab({
       )}
 
       <p className="text-xs leading-relaxed text-indigo-ink/45">
-        Predictions describe classical tendencies and timing per Brihat Parashara Hora Shastra;
-        they are for reflection and cultural interest, not deterministic forecasts, and are not a
-        substitute for professional advice.
+        {T.t("readings.predDisclaimer")}
       </p>
     </div>
   );

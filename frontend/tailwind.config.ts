@@ -25,8 +25,8 @@ const config: Config = {
         saffron: "#c25e2a",
       },
       fontFamily: {
-        serif: ["Georgia", "Cambria", "Times New Roman", "serif"],
-        sans: ["ui-sans-serif", "system-ui", "Segoe UI", "Helvetica", "Arial", "sans-serif"],
+        serif: ["Georgia", "Cambria", "Times New Roman", "Noto Serif Devanagari", "Noto Serif Telugu", "Noto Serif Tamil", "Noto Serif Kannada", "serif"],
+        sans: ["ui-sans-serif", "system-ui", "Segoe UI", "Helvetica", "Arial", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", "Nirmala UI", "sans-serif"],
       },
       boxShadow: {
         card: "0 1px 2px rgba(30,27,75,0.04), 0 8px 24px rgba(30,27,75,0.06)",

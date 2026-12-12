@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { llmComplete, hasLLM } from "@/lib/llm";
 import type { Kundali } from "@/lib/types";
+import { languageRule, tokenBudget } from "@/lib/curate";
 
 export const runtime = "nodejs";
 
@@ -46,11 +47,12 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const lang = body.kundali.meta.lang;
     const markdown = await llmComplete(
-      SYSTEM,
+      SYSTEM + languageRule(lang),
       "Pre-computed chart + remedy scaffold:\n```json\n" +
         JSON.stringify(curate(body.kundali), null, 2) + "\n```",
-      2000,
+      tokenBudget(2000, lang),
     );
     return NextResponse.json({ available: true, markdown });
   } catch (e) {

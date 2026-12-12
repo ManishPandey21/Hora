@@ -17,7 +17,8 @@ import VarshaphalTab from "./tabs/VarshaphalTab";
 import GocharTab from "./tabs/GocharTab";
 import JaiminiTab from "./tabs/JaiminiTab";
 import RectifyModal from "./RectifyModal";
-import { fmtDate } from "@/lib/astro";
+import { useT } from "@/i18n";
+import type { UiKey } from "@/i18n/ui/en";
 
 type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "jaimini" | "remedies";
 
@@ -27,17 +28,17 @@ function PrintHeading({ children }: { children: React.ReactNode }) {
   );
 }
 
-const TABS: { id: TabId; label: string; icon: typeof LayoutGrid }[] = [
-  { id: "overview", label: "Overview & Charts", icon: LayoutGrid },
-  { id: "dasha", label: "Vimshottari Dasha", icon: Clock },
-  { id: "predictions", label: "Parashara Predictions", icon: ScrollText },
-  { id: "yogas", label: "Yogas & Doshas", icon: Sparkles },
-  { id: "strength", label: "Strength (Bala)", icon: Gauge },
-  { id: "ashtakavarga", label: "Ashtakavarga", icon: Grid3x3 },
-  { id: "varshaphal", label: "Varshaphal", icon: CalendarRange },
-  { id: "gochar", label: "Transits (Gochar)", icon: Orbit },
-  { id: "jaimini", label: "Jaimini", icon: Compass },
-  { id: "remedies", label: "Remedies", icon: Gem },
+const TABS: { id: TabId; label: UiKey; print: UiKey; icon: typeof LayoutGrid }[] = [
+  { id: "overview", label: "common.tab.overview", print: "common.print.overview", icon: LayoutGrid },
+  { id: "dasha", label: "common.tab.dasha", print: "common.print.dasha", icon: Clock },
+  { id: "predictions", label: "common.tab.predictions", print: "common.print.predictions", icon: ScrollText },
+  { id: "yogas", label: "common.tab.yogas", print: "common.print.yogas", icon: Sparkles },
+  { id: "strength", label: "common.tab.strength", print: "common.print.strength", icon: Gauge },
+  { id: "ashtakavarga", label: "common.tab.ashtakavarga", print: "common.print.ashtakavarga", icon: Grid3x3 },
+  { id: "varshaphal", label: "common.tab.varshaphal", print: "common.print.varshaphal", icon: CalendarRange },
+  { id: "gochar", label: "common.tab.gochar", print: "common.print.gochar", icon: Orbit },
+  { id: "jaimini", label: "common.tab.jaimini", print: "common.print.jaimini", icon: Compass },
+  { id: "remedies", label: "common.tab.remedies", print: "common.print.remedies", icon: Gem },
 ];
 
 export default function Dashboard({
@@ -51,6 +52,7 @@ export default function Dashboard({
   base: BirthInput;
   onApplyRectified: (hour: number, minute: number, second: number, label: string) => void;
 }) {
+  const T = useT();
   const [tab, setTab] = useState<TabId>("overview");
   const [style, setStyle] = useState<"north" | "south">(initialStyle);
   const [showRectify, setShowRectify] = useState(false);
@@ -111,7 +113,7 @@ export default function Dashboard({
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        alert("PDF export failed: " + (d.error || res.statusText));
+        alert(T.t("common.pdfFailed", { error: d.error || res.statusText }));
         return;
       }
       const blob = await res.blob();
@@ -124,7 +126,7 @@ export default function Dashboard({
       a.remove();
       URL.revokeObjectURL(url);
     } catch (e) {
-      alert("PDF export error: " + String(e));
+      alert(T.t("common.pdfError", { error: String(e) }));
     } finally {
       setPdfLoading(false);
     }
@@ -132,11 +134,8 @@ export default function Dashboard({
 
   const birth = new Date(k.meta.birth_utc);
   const localBirth = new Date(birth.getTime() + k.meta.tz_offset_hours * 3600 * 1000);
-  const birthStr =
-    localBirth.toLocaleString(undefined, {
-      year: "numeric", month: "long", day: "numeric",
-      hour: "2-digit", minute: "2-digit", timeZone: "UTC",
-    });
+  const birthStr = T.date(localBirth, { long: true, time: true, utc: true });
+  const prefix = (id: TabId) => TABS.find((x) => x.id === id)!.print;
 
   return (
     <div className="space-y-5">
@@ -144,10 +143,10 @@ export default function Dashboard({
       <div className="card flex flex-wrap items-center gap-4 p-5">
         <div>
           <h2 className="flex items-center gap-2 font-serif text-2xl text-indigo-night">
-            {k.meta.name || "Kundali"}
+            {k.meta.name || T.t("common.kundali")}
             {k.rectified && (
               <span className="chip border-saffron/40 bg-saffron/10 text-[11px] text-saffron">
-                <Star size={11} className="mr-1" /> Rectified
+                <Star size={11} className="mr-1" /> {T.t("common.rectified")}
               </span>
             )}
           </h2>
@@ -155,10 +154,14 @@ export default function Dashboard({
             {birthStr} · {k.meta.place || `${k.meta.latitude.toFixed(2)}, ${k.meta.longitude.toFixed(2)}`}
           </p>
           <p className="mt-0.5 text-xs text-indigo-ink/50">
-            Lagna {k.lagna.sign} {k.lagna.dms} · Moon in {k.dasha.moon_nakshatra} ·{" "}
+            {T.t("common.lagnaLine", {
+              sign: T.term("sign", k.lagna.sign),
+              dms: k.lagna.dms,
+              nak: T.term("nakshatra", k.dasha.moon_nakshatra),
+            })}{" "}
             {k.dasha.active.mahadasha
-              ? `${k.dasha.active.mahadasha} Mahadasha`
-              : "cycle complete"}
+              ? T.t("common.mahadasha", { lord: T.term("planet", k.dasha.active.mahadasha) })
+              : T.t("common.cycleComplete")}
           </p>
         </div>
 
@@ -170,29 +173,29 @@ export default function Dashboard({
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 style === "north" ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
               }`}
-              title="North Indian (Diamond)"
+              title={T.t("common.northTitle")}
             >
-              <Diamond size={13} /> North
+              <Diamond size={13} /> {T.t("common.north")}
             </button>
             <button
               onClick={() => setStyle("south")}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                 style === "south" ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
               }`}
-              title="South Indian (Square)"
+              title={T.t("common.southTitle")}
             >
-              <Grid2x2 size={13} /> South
+              <Grid2x2 size={13} /> {T.t("common.south")}
             </button>
           </div>
-          <button onClick={() => setShowRectify(true)} className="btn-ghost" title="Rectify birth time from life events">
-            <Target size={15} /> Rectify
+          <button onClick={() => setShowRectify(true)} className="btn-ghost" title={T.t("common.rectifyTitle")}>
+            <Target size={15} /> {T.t("common.rectify")}
           </button>
-          <button onClick={() => window.print()} className="btn-ghost" title="Print current view">
-            <Printer size={15} /> Print
+          <button onClick={() => window.print()} className="btn-ghost" title={T.t("common.printTitle")}>
+            <Printer size={15} /> {T.t("common.print")}
           </button>
-          <button onClick={downloadPdf} disabled={pdfLoading} className="btn-primary" title="Download the complete multi-page PDF report">
+          <button onClick={downloadPdf} disabled={pdfLoading} className="btn-primary" title={T.t("common.pdfTitle")}>
             {pdfLoading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
-            Complete PDF
+            {T.t("common.pdf")}
           </button>
         </div>
       </div>
@@ -221,7 +224,7 @@ export default function Dashboard({
                 className={`tab flex items-center gap-1.5 ${active ? "tab-active" : ""}`}
               >
                 <Icon size={15} />
-                {t.label}
+                {T.t(t.label)}
                 {active && (
                   <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gold" />
                 )}
@@ -235,51 +238,55 @@ export default function Dashboard({
           revealed when printing so the PDF is a complete report. */}
       <div className="min-h-[300px]">
         <section className={tab === "overview" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Overview &amp; Charts</PrintHeading>
+          <PrintHeading>{T.t(prefix("overview"))}</PrintHeading>
           <OverviewTab k={k} style={style} />
         </section>
         <section className={tab === "dasha" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Vimshottari Dasha</PrintHeading>
+          <PrintHeading>{T.t(prefix("dasha"))}</PrintHeading>
           <DashaTab dasha={k.dasha} />
         </section>
         <section className={tab === "predictions" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Parashara Predictions</PrintHeading>
+          <PrintHeading>{T.t(prefix("predictions"))}</PrintHeading>
           <PredictionsTab k={k} aiText={aiPrediction} setAiText={setAiPrediction} />
         </section>
         <section className={tab === "yogas" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Yogas &amp; Doshas</PrintHeading>
+          <PrintHeading>{T.t(prefix("yogas"))}</PrintHeading>
           <YogasTab k={k} />
         </section>
         <section className={tab === "strength" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Shadbala &amp; Bhava Bala</PrintHeading>
+          <PrintHeading>{T.t(prefix("strength"))}</PrintHeading>
           <StrengthTab k={k} />
         </section>
         <section className={tab === "ashtakavarga" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Ashtakavarga</PrintHeading>
+          <PrintHeading>{T.t(prefix("ashtakavarga"))}</PrintHeading>
           <AshtakavargaTab k={k} />
         </section>
         <section className={tab === "varshaphal" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Varshaphal (Annual Chart)</PrintHeading>
+          <PrintHeading>{T.t(prefix("varshaphal"))}</PrintHeading>
           <VarshaphalTab k={k} aiText={aiVarsha} setAiText={setAiVarsha} />
         </section>
         <section className={tab === "gochar" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Transits (Gochar) with Ashtakavarga</PrintHeading>
+          <PrintHeading>{T.t(prefix("gochar"))}</PrintHeading>
           <GocharTab k={k} />
         </section>
         <section className={tab === "jaimini" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Jaimini (P.V.R. Narasimha Rao)</PrintHeading>
+          <PrintHeading>{T.t(prefix("jaimini"))}</PrintHeading>
           <JaiminiTab k={k} />
         </section>
         <section className={tab === "remedies" ? "block" : "hidden print:block print-break"}>
-          <PrintHeading>Remedies (Upayas)</PrintHeading>
+          <PrintHeading>{T.t(prefix("remedies"))}</PrintHeading>
           <RemediesTab k={k} aiText={aiRemedies} setAiText={setAiRemedies} />
         </section>
       </div>
 
       {/* Print-only footer */}
       <div className="hidden text-center text-[10px] text-indigo-ink/50 print:block">
-        Generated by Jyotish Kundali · {fmtDate(new Date().toISOString())} · Engine:{" "}
-        {k.meta.engine} · Ayanamsa {k.meta.ayanamsa} ({k.meta.ayanamsa_value}°)
+        {T.t("common.printFooter", {
+          date: T.date(new Date().toISOString()),
+          engine: k.meta.engine,
+          ayanamsa: k.meta.ayanamsa,
+          value: k.meta.ayanamsa_value,
+        })}
       </div>
     </div>
   );

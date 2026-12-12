@@ -2,21 +2,26 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Sun, Moon, Stars, Pencil, AlertCircle, Beaker } from "lucide-react";
+import { Sun, Moon, Stars, Pencil, AlertCircle, Beaker, Languages } from "lucide-react";
 import BirthForm from "@/components/BirthForm";
 import Dashboard from "@/components/Dashboard";
 import type { BirthInput, Kundali } from "@/lib/types";
+import { LANGUAGES, useT, type Lang } from "@/i18n";
 
 export default function Home() {
+  const T = useT();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [kundali, setKundali] = useState<Kundali | null>(null);
   const [style, setStyle] = useState<"north" | "south">("north");
   const [showForm, setShowForm] = useState(true);
   const [lastInput, setLastInput] = useState<BirthInput | null>(null);
+  const [lastRectified, setLastRectified] = useState(false);
 
-  async function fetchKundali(input: BirthInput, rectified: boolean) {
+  async function fetchKundali(input: BirthInput, rectified: boolean, lang: Lang = T.lang) {
+    input = { ...input, lang };
     setLoading(true);
+    setLastRectified(rectified);
     setError("");
     setStyle(input.chart_style);
     setLastInput(input);
@@ -28,7 +33,7 @@ export default function Home() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || data.detail || "Calculation failed.");
+        setError(data.error || data.detail || T.t("common.calcFailed"));
         setKundali(null);
       } else {
         const k = data as Kundali;
@@ -50,6 +55,13 @@ export default function Home() {
     fetchKundali({ ...lastInput, hour, minute, second }, true);
   }
 
+  // A new language recomputes the chart from the last request, rectified time
+  // included, so engine sentences and the PDF come back in that language.
+  function changeLang(l: Lang) {
+    T.setLang(l);
+    if (lastInput && kundali) fetchKundali(lastInput, lastRectified, l);
+  }
+
   return (
     <main className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-10">
       {/* Masthead */}
@@ -61,18 +73,37 @@ export default function Home() {
           </div>
           <div>
             <h1 className="font-serif text-xl leading-tight text-indigo-night md:text-2xl">
-              Jyotish Kundali
+              {T.t("common.appTitle")}
             </h1>
             <p className="text-xs text-indigo-ink/55">
-              Vedic Birth Chart &amp; Parashara (BPHS) Predictions
+              {T.t("common.tagline")}
             </p>
           </div>
         </div>
-        {kundali && !showForm && (
-          <button onClick={() => setShowForm(true)} className="btn-ghost no-print">
-            <Pencil size={14} /> Edit details
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          <label className="no-print inline-flex items-center gap-1.5 rounded-lg border border-gold-pale bg-white px-2 py-1 text-xs text-indigo-ink/75">
+            <Languages size={14} className="text-gold" aria-hidden />
+            <span className="sr-only">{T.t("common.language")}</span>
+            <select
+              value={T.lang}
+              disabled={loading}
+              onChange={(e) => changeLang(e.target.value as Lang)}
+              aria-label={T.t("common.language")}
+              className="bg-transparent py-0.5 text-xs outline-none"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.code === "en" ? l.name : `${l.name} (${l.english})`}
+                </option>
+              ))}
+            </select>
+          </label>
+          {kundali && !showForm && (
+            <button onClick={() => setShowForm(true)} className="btn-ghost no-print">
+              <Pencil size={14} /> {T.t("common.editDetails")}
+            </button>
+          )}
+        </div>
       </header>
 
       {/* Intro (only before first chart) */}
@@ -80,11 +111,9 @@ export default function Home() {
         <section className="mb-7 flex items-start gap-3 rounded-2xl border border-gold-pale/70 bg-gradient-to-r from-ivory-100 to-ivory-50 p-5">
           <Stars size={18} className="mt-0.5 shrink-0 text-gold" />
           <p className="text-sm leading-relaxed text-indigo-ink/75">
-            A high-precision sidereal (Nirayana) birth chart computed with the Swiss Ephemeris and
-            interpreted through the classical <em>Brihat Parashara Hora Shastra</em>. You get exact
-            planetary positions, nakshatras &amp; padas, dignities, divisional charts, the full
-            Vimshottari Dasha and detected yogas — plus a reading grounded strictly in those
-            calculations.
+            {T.t("common.intro").split("{book}")[0]}
+            <em>{T.t("common.introBook")}</em>
+            {T.t("common.intro").split("{book}")[1]}
           </p>
         </section>
       )}
@@ -109,6 +138,7 @@ export default function Home() {
             </div>
           )}
           <Dashboard
+            key={kundali.meta.lang ?? "en"}
             k={kundali}
             initialStyle={style}
             base={lastInput!}
@@ -118,15 +148,13 @@ export default function Home() {
       )}
 
       <footer className="mt-12 border-t border-gold-pale/60 pt-5 text-center text-[11px] leading-relaxed text-indigo-ink/45 no-print">
-        Calculations via Swiss Ephemeris (sidereal). Predictions reflect classical Jyotisha
-        tradition and are offered for reflection and cultural interest, not as deterministic
-        forecasts or professional advice.
+        {T.t("common.footer")}
         <span className="mt-2 block">
           <Link
             href="/admin/benchmark"
             className="inline-flex items-center gap-1 text-indigo-ink/45 transition-colors hover:text-gold"
           >
-            <Beaker size={11} /> Validation &amp; benchmarking
+            <Beaker size={11} /> {T.t("common.validation")}
           </Link>
         </span>
       </footer>

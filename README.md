@@ -123,6 +123,15 @@ birth data — so the LLM cannot hallucinate the math.
 - **Place autocomplete** (OpenStreetMap Nominatim) auto-filling latitude,
   longitude and the **historical UTC offset incl. DST** (IANA/ICU).
 - Multiple ayanamsas (default **Lahiri / Chitrapaksha**).
+- **Five languages** — English, हिन्दी (Hindi), తెలుగు (Telugu), தமிழ் (Tamil)
+  and ಕನ್ನಡ (Kannada), chosen from the header menu (remembered in the browser).
+  Screens, engine-written sentences, the three AI readings and the PDF all follow
+  the chosen language. Standalone Jyotish terms show the English in brackets
+  (`गुरु (Jupiter)`); the chart JSON keeps English identifiers, so calculations
+  are unchanged. Changing the language recalculates the current chart, keeping
+  a rectified birth time. Translations live in `backend/app/i18n/` (engine and
+  PDF) and `frontend/src/i18n/` (screens); they were authored for this release
+  and **await review by native speakers**.
 
 ## Repository layout
 
@@ -187,6 +196,10 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
+
+For Hindi, Telugu, Tamil or Kannada PDFs install the Noto fonts
+(`sudo apt-get install fonts-noto-core` on Debian/Ubuntu; the Docker image
+already includes them).
 
 **2 — Frontend (Node ≥ 18):**
 

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Kundali } from "@/lib/types";
-import { curateChart, PREDICT_SYSTEM_PROMPT } from "@/lib/curate";
+import { curateChart, languageRule, PREDICT_SYSTEM_PROMPT } from "@/lib/curate";
 import { hasLLM, llmComplete } from "@/lib/llm";
 
 export const runtime = "nodejs";
@@ -43,7 +43,8 @@ export async function POST(req: NextRequest) {
     // The full eight-section report is written for depth and runs long, and
     // thinking tokens count against max_tokens too; 128k is the model's
     // output ceiling (streamed), leaving room for both.
-    const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 128000);
+    const text = await llmComplete(
+      PREDICT_SYSTEM_PROMPT + languageRule(body.kundali.meta.lang), user, 128000);
     return NextResponse.json({ available: true, markdown: text });
   } catch (e) {
     return NextResponse.json(

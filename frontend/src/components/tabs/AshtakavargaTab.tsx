@@ -3,13 +3,20 @@
 import { useState } from "react";
 import { Info } from "lucide-react";
 import type { Kundali } from "@/lib/types";
-import { PLANET_COLOR } from "@/lib/astro";
+import { PLANET_COLOR, SIGNS } from "@/lib/astro";
+import { useT } from "@/i18n";
+import type { UiKey } from "@/i18n/ui/en";
 
 const SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
 const CONTRIB = [...SEVEN, "Lagna"];
 const SIGN_ABBR = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"];
 
 type Mode = "raw" | "trikona" | "ekadhipatya";
+const MODES: [Mode, UiKey][] = [
+  ["raw", "yogas.modeBindus"],
+  ["trikona", "yogas.modeTrikona"],
+  ["ekadhipatya", "yogas.modeEkadhipatya"],
+];
 
 const th = "border-b border-gold-pale/70 px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/55";
 const td = "px-2 py-1.5 text-center tabular-nums";
@@ -30,25 +37,28 @@ function savTone(n: number) {
 }
 
 function PlanetName({ p }: { p: string }) {
+  const T = useT();
   return (
     <span className="inline-flex items-center gap-1.5 font-medium text-indigo-night">
       <span className="h-2 w-2 rounded-full" style={{ backgroundColor: PLANET_COLOR[p] ?? "#1e1b4b" }} />
-      {p}
+      {T.termLabel(p === "Lagna" ? "term" : "planet", p)}
     </span>
   );
 }
 
 export default function AshtakavargaTab({ k }: { k: Kundali }) {
+  const T = useT();
   const av = k.ashtakavarga;
   const [mode, setMode] = useState<Mode>("raw");
   const [prastara, setPrastara] = useState<string>("Sun");
   if (!av) {
-    return <div className="card p-6 text-sm text-indigo-ink/60">Ashtakavarga data is not available for this chart.</div>;
+    return <div className="card p-6 text-sm text-indigo-ink/60">{T.t("yogas.avNotAvailable")}</div>;
   }
   const houseSign = (h: number) => (av.lagna_sign + h) % 12;
+  const signAbbr = (i: number) => (T.lang === "en" ? SIGN_ABBR[i] : T.term("sign", SIGNS[i]));
   const occupants: Record<number, string[]> = {};
   k.planets.forEach((p) => {
-    (occupants[p.sign_index] ??= []).push(p.name.slice(0, 2));
+    (occupants[p.sign_index] ??= []).push(T.lang === "en" ? p.name.slice(0, 2) : T.term("planet_abbr", p.name));
   });
 
   const row = (p: string): number[] => {
@@ -64,20 +74,20 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
       <div className="card p-5">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="font-serif text-lg text-indigo-night">Bhinnashtakavarga &amp; Sarvashtakavarga</h3>
+            <h3 className="font-serif text-lg text-indigo-night">{T.t("yogas.avTitle")}</h3>
             <p className="text-xs text-indigo-ink/55">
-              Bindus (benefic points) per house, counted from the Lagna. Each planet&apos;s BAV has 0–8 bindus per sign; SAV totals 337 (average 28 per house).
+              {T.t("yogas.avIntro")}
             </p>
           </div>
           <div className="inline-flex overflow-hidden rounded-lg border border-gold-pale text-xs print:hidden">
-            {([["raw", "Bindus"], ["trikona", "Trikona Shodhita"], ["ekadhipatya", "Ekadhipatya Shodhita"]] as [Mode, string][]).map(
+            {MODES.map(
               ([m, l]) => (
                 <button
                   key={m}
                   onClick={() => setMode(m)}
                   className={`px-3 py-1.5 ${mode === m ? "bg-indigo-night text-white" : "bg-white text-indigo-ink/70 hover:bg-ivory-100"}`}
                 >
-                  {l}
+                  {T.t(l)}
                 </button>
               ),
             )}
@@ -88,15 +98,15 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
             <colgroup><col className="w-24" /></colgroup>
             <thead className="bg-ivory-100">
               <tr>
-                <th className={`${th} text-left`}>Planet</th>
+                <th className={`${th} text-left`}>{T.t("yogas.colPlanet")}</th>
                 {Array.from({ length: 12 }, (_, h) => (
                   <th key={h} className={th}>
                     <div>{h + 1}</div>
-                    <div className="font-normal normal-case text-indigo-ink/45">{SIGN_ABBR[houseSign(h)]}</div>
+                    <div className="font-normal normal-case text-indigo-ink/45">{signAbbr(houseSign(h))}</div>
                     <div className="min-h-3 whitespace-normal font-normal normal-case leading-tight text-gold">{(occupants[houseSign(h)] ?? []).join(" ")}</div>
                   </th>
                 ))}
-                <th className={th}>Total</th>
+                <th className={th}>{T.t("yogas.colTotal")}</th>
               </tr>
             </thead>
             <tbody>
@@ -114,7 +124,7 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
               })}
               {mode === "raw" && (
                 <tr className="border-t-2 border-gold-pale bg-ivory-50">
-                  <td className="px-2 py-2 font-semibold text-indigo-night">SAV</td>
+                  <td className="px-2 py-2 font-semibold text-indigo-night">{T.t("yogas.sav")}</td>
                   {av.sav.by_house.map((n, h) => (
                     <td key={h} className={`${td} ${savTone(n)}`}>{n}</td>
                   ))}
@@ -126,28 +136,28 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
         </div>
         <p className="mt-2 text-[11px] text-indigo-ink/55">
           {mode === "raw"
-            ? "Green: BAV 5+ bindus / SAV 28+ (favourable). Orange: BAV 0–2 / SAV below 25 (weak). Transits through favourable signs give better results."
+            ? T.t("yogas.avLegendRaw")
             : mode === "trikona"
-              ? "Trikona Shodhana: the smallest value in each trine (Ari-Leo-Sag, Tau-Vir-Cap, Gem-Lib-Aqu, Can-Sco-Pis) is subtracted from all three."
-              : "Ekadhipatya Shodhana: applied after Trikona Shodhana to the pairs of signs owned by one planet, based on which of them are occupied. These values feed the Shodhya Pinda."}
+              ? T.t("yogas.avLegendTrikona")
+              : T.t("yogas.avLegendEkadhipatya")}
         </p>
       </div>
 
       <div className="card p-5">
-        <h3 className="mb-1 font-serif text-lg text-indigo-night">Shodhya Pinda</h3>
+        <h3 className="mb-1 font-serif text-lg text-indigo-night">{T.t("yogas.shodhyaTitle")}</h3>
         <p className="mb-3 text-xs text-indigo-ink/55">
-          From the Ekadhipatya-reduced BAV: Rasi Pinda (bindus × sign multipliers) + Graha Pinda (bindus in the signs holding planets × planet multipliers). Used in classical longevity and transit timing work.
+          {T.t("yogas.shodhyaIntro")}
         </p>
         <div className="overflow-x-auto rounded-lg border border-gold-pale/70">
           <table className="w-full border-collapse text-xs">
             <thead className="bg-ivory-100">
               <tr>
-                <th className={`${th} text-left`}>Planet</th>
-                <th className={th}>BAV total</th>
-                <th className={th}>Bindus where placed</th>
-                <th className={th}>Rasi Pinda</th>
-                <th className={th}>Graha Pinda</th>
-                <th className={th}>Shodhya Pinda</th>
+                <th className={`${th} text-left`}>{T.t("yogas.colPlanet")}</th>
+                <th className={th}>{T.t("yogas.colBavTotal")}</th>
+                <th className={th}>{T.t("yogas.colBindusPlaced")}</th>
+                <th className={th}>{T.t("yogas.colRasiPinda")}</th>
+                <th className={th}>{T.t("yogas.colGrahaPinda")}</th>
+                <th className={th}>{T.t("yogas.colShodhyaPinda")}</th>
               </tr>
             </thead>
             <tbody>
@@ -172,15 +182,15 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
       <div className="card p-5 print:hidden">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-serif text-lg text-indigo-night">Prastara (contributions)</h3>
-            <p className="text-xs text-indigo-ink/55">Which of the eight contributors gave a bindu in each house.</p>
+            <h3 className="font-serif text-lg text-indigo-night">{T.t("yogas.prastaraTitle")}</h3>
+            <p className="text-xs text-indigo-ink/55">{T.t("yogas.prastaraIntro")}</p>
           </div>
           <select
             value={prastara}
             onChange={(e) => setPrastara(e.target.value)}
             className="rounded-lg border border-gold-pale bg-white px-2 py-1 text-xs"
           >
-            {SEVEN.map((p) => <option key={p} value={p}>{p}&apos;s BAV</option>)}
+            {SEVEN.map((p) => <option key={p} value={p}>{T.t("yogas.prastaraOption", { planet: T.term("planet", p) })}</option>)}
           </select>
         </div>
         <div className="overflow-x-auto rounded-lg border border-gold-pale/70">
@@ -188,9 +198,9 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
             <colgroup><col className="w-24" /></colgroup>
             <thead className="bg-ivory-100">
               <tr>
-                <th className={`${th} text-left`}>From</th>
+                <th className={`${th} text-left`}>{T.t("yogas.colFrom")}</th>
                 {Array.from({ length: 12 }, (_, h) => (
-                  <th key={h} className={th}>{h + 1}<div className="font-normal normal-case text-indigo-ink/45">{SIGN_ABBR[houseSign(h)]}</div></th>
+                  <th key={h} className={th}>{h + 1}<div className="font-normal normal-case text-indigo-ink/45">{signAbbr(houseSign(h))}</div></th>
                 ))}
               </tr>
             </thead>
@@ -206,7 +216,7 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
                 </tr>
               ))}
               <tr className="bg-ivory-50">
-                <td className="px-2 py-1.5 font-semibold text-indigo-night">Bindus</td>
+                <td className="px-2 py-1.5 font-semibold text-indigo-night">{T.t("yogas.bindusRow")}</td>
                 {Array.from({ length: 12 }, (_, h) => (
                   <td key={h} className={`${td} font-semibold text-indigo-night`}>{pr.by_sign[houseSign(h)]}</td>
                 ))}
@@ -219,9 +229,7 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
       <div className="flex items-start gap-2 rounded-xl border border-gold-pale/70 bg-ivory-50 p-4 text-[11px] leading-relaxed text-indigo-ink/65">
         <Info size={14} className="mt-0.5 shrink-0 text-gold" />
         <span>
-          Computed per BPHS (Ashtakavarga chapters): bindu tables for the seven grahas from the eight contributors (seven grahas and the
-          Lagna); Rahu and Ketu are not included, following Parashara. Rasi multipliers 7, 10, 8, 4, 10, 5, 7, 8, 9, 5, 11, 12 (Aries to Pisces);
-          planet multipliers Sun 5, Moon 5, Mars 8, Mercury 5, Jupiter 10, Venus 7, Saturn 5.
+          {T.t("yogas.avMethodNote")}
         </span>
       </div>
     </div>

@@ -5,11 +5,28 @@ import {
   X, Plus, Trash2, Clock, Loader2, Sparkles, CheckCircle2, Target, Info,
 } from "lucide-react";
 import type { BirthInput, RectifyResult, RectifyCandidate } from "@/lib/types";
+import { useT, type Translator } from "@/i18n";
 
 const EVENT_TYPES = [
   "Marriage", "Job Change", "Promotion", "Birth of Child",
   "Property Purchase", "Relocation", "Custom",
 ];
+
+/** Display keys for the event types; the English type itself is what the API receives. */
+const EVENT_LABELS = {
+  "Marriage": "form.event.marriage",
+  "Job Change": "form.event.jobChange",
+  "Promotion": "form.event.promotion",
+  "Birth of Child": "form.event.birthOfChild",
+  "Property Purchase": "form.event.propertyPurchase",
+  "Relocation": "form.event.relocation",
+  "Custom": "form.event.custom",
+} as const;
+
+function eventLabel(T: Translator, type: string): string {
+  const key = EVENT_LABELS[type as keyof typeof EVENT_LABELS];
+  return key ? T.t(key) : type;
+}
 
 interface EventRow {
   type: string;
@@ -26,6 +43,7 @@ export default function RectifyModal({
   onClose: () => void;
   onApply: (hour: number, minute: number, second: number, label: string) => void;
 }) {
+  const T = useT();
   const [windowMin, setWindowMin] = useState(30);
   const [customWindow, setCustomWindow] = useState(false);
   const [step, setStep] = useState(2);
@@ -49,7 +67,7 @@ export default function RectifyModal({
     setError("");
     const dated = events.filter((e) => e.date);
     if (dated.length < 3) {
-      setError("Please enter at least 3 dated life events.");
+      setError(T.t("form.rectifyErrorMinEvents"));
       return;
     }
     setLoading(true);
@@ -68,7 +86,7 @@ export default function RectifyModal({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || data.detail || "Rectification failed.");
+        setError(data.error || data.detail || T.t("form.rectifyFailed"));
       } else {
         setResult(data as RectifyResult);
       }
@@ -86,24 +104,22 @@ export default function RectifyModal({
         <div className="flex items-center justify-between border-b border-gold-pale px-6 py-4">
           <div className="flex items-center gap-2">
             <Target size={18} className="text-gold" />
-            <h2 className="font-serif text-lg text-indigo-night">Rectify Birth Time</h2>
+            <h2 className="font-serif text-lg text-indigo-night">{T.t("form.rectifyTitle")}</h2>
           </div>
-          <button onClick={onClose} className="rounded-md p-1 text-indigo-ink/50 hover:bg-ivory-100">
+          <button onClick={onClose} aria-label={T.t("form.close")} title={T.t("form.close")} className="rounded-md p-1 text-indigo-ink/50 hover:bg-ivory-100">
             <X size={18} />
           </button>
         </div>
 
         <div className="max-h-[75vh] overflow-y-auto px-6 py-5">
           <p className="mb-4 text-sm text-indigo-ink/65">
-            The engine sweeps the birth time across your uncertainty window and finds the slots
-            where the D1/D9/D10/D7 Lagna or the Dasha–Antardasha lords on your event dates shift,
-            then scores each candidate against classical BPHS significators.
+            {T.t("form.rectifyIntro")}
           </p>
 
           {/* Window + step */}
           <div className="mb-5 flex flex-wrap items-end gap-4">
             <div>
-              <label className="label">Uncertainty window</label>
+              <label className="label">{T.t("form.uncertaintyWindow")}</label>
               <div className="inline-flex rounded-lg border border-gold-pale bg-white p-0.5">
                 {[15, 30].map((w) => (
                   <button
@@ -113,7 +129,7 @@ export default function RectifyModal({
                       !customWindow && windowMin === w ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
                     }`}
                   >
-                    ±{w} min
+                    {T.t("form.plusMinusMin", { n: w })}
                   </button>
                 ))}
                 <button
@@ -122,13 +138,13 @@ export default function RectifyModal({
                     customWindow ? "bg-indigo-ink text-ivory-50" : "text-indigo-ink/70"
                   }`}
                 >
-                  Custom
+                  {T.t("form.custom")}
                 </button>
               </div>
             </div>
             {customWindow && (
               <div>
-                <label className="label">± minutes</label>
+                <label className="label">{T.t("form.plusMinusMinutes")}</label>
                 <input
                   type="number" min={1} max={240} value={windowMin}
                   onChange={(e) => setWindowMin(Math.max(1, Math.min(240, Number(e.target.value))))}
@@ -137,7 +153,7 @@ export default function RectifyModal({
               </div>
             )}
             <div>
-              <label className="label">Step (min)</label>
+              <label className="label">{T.t("form.stepMin")}</label>
               <select className="input w-20" value={step} onChange={(e) => setStep(Number(e.target.value))}>
                 <option value={1}>1</option>
                 <option value={2}>2</option>
@@ -145,12 +161,12 @@ export default function RectifyModal({
               </select>
             </div>
             <div className="text-xs text-indigo-ink/50">
-              Base time: <span className="font-medium">{pad(base.hour)}:{pad(base.minute)}:{pad(base.second)}</span>
+              {T.t("form.baseTime")} <span className="font-medium">{pad(base.hour)}:{pad(base.minute)}:{pad(base.second)}</span>
             </div>
           </div>
 
           {/* Events */}
-          <label className="label">Life events (3–5, dated)</label>
+          <label className="label">{T.t("form.lifeEvents")}</label>
           <div className="space-y-2">
             {events.map((ev, i) => (
               <div key={i} className="flex flex-wrap items-center gap-2">
@@ -160,7 +176,7 @@ export default function RectifyModal({
                   onChange={(e) => setEvent(i, { type: e.target.value })}
                 >
                   {EVENT_TYPES.map((t) => (
-                    <option key={t} value={t}>{t}</option>
+                    <option key={t} value={t}>{eventLabel(T, t)}</option>
                   ))}
                 </select>
                 <input
@@ -172,13 +188,13 @@ export default function RectifyModal({
                 {ev.type === "Custom" && (
                   <input
                     className="input flex-1"
-                    placeholder="describe event"
+                    placeholder={T.t("form.describeEvent")}
                     value={ev.note}
                     onChange={(e) => setEvent(i, { note: e.target.value })}
                   />
                 )}
                 {events.length > 3 && (
-                  <button onClick={() => removeEvent(i)} className="rounded-md p-2 text-indigo-ink/40 hover:bg-ivory-100 hover:text-rose-500">
+                  <button onClick={() => removeEvent(i)} aria-label={T.t("form.removeEvent")} title={T.t("form.removeEvent")} className="rounded-md p-2 text-indigo-ink/40 hover:bg-ivory-100 hover:text-rose-500">
                     <Trash2 size={15} />
                   </button>
                 )}
@@ -187,7 +203,7 @@ export default function RectifyModal({
           </div>
           {events.length < 5 && (
             <button onClick={addEvent} className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-gold hover:underline">
-              <Plus size={14} /> Add event
+              <Plus size={14} /> {T.t("form.addEvent")}
             </button>
           )}
 
@@ -196,19 +212,23 @@ export default function RectifyModal({
           )}
 
           <button onClick={run} disabled={loading} className="btn-primary mt-5 w-full">
-            {loading ? (<><Loader2 size={16} className="animate-spin" /> Sweeping candidate times…</>) : (<><Clock size={16} /> Run Rectification</>)}
+            {loading ? (<><Loader2 size={16} className="animate-spin" /> {T.t("form.sweeping")}</>) : (<><Clock size={16} /> {T.t("form.runRectification")}</>)}
           </button>
 
           {/* Results */}
           {result && (
             <div className="mt-6">
               <div className="mb-3 flex items-center gap-2 text-sm text-indigo-ink/70">
-                <span className="font-medium text-indigo-night">{result.candidates.length}</span> candidate
-                time{result.candidates.length !== 1 ? "s" : ""} from {result.total_slots} distinct slots.
+                {withCount(
+                  T.t(result.candidates.length !== 1 ? "form.candidatesFound" : "form.candidateFound", {
+                    total: result.total_slots,
+                  }),
+                  <span className="font-medium text-indigo-night">{result.candidates.length}</span>,
+                )}
                 {result.ai_available ? (
-                  <span className="chip border-gold/40 bg-gold/15 text-[10px] text-gold"><Sparkles size={10} className="mr-1" /> AI-ranked</span>
+                  <span className="chip border-gold/40 bg-gold/15 text-[10px] text-gold"><Sparkles size={10} className="mr-1" /> {T.t("form.aiRanked")}</span>
                 ) : (
-                  <span className="chip border-gold-pale bg-ivory-100 text-[10px] text-indigo-ink/60">engine-scored</span>
+                  <span className="chip border-gold-pale bg-ivory-100 text-[10px] text-indigo-ink/60">{T.t("form.engineScored")}</span>
                 )}
               </div>
               {result.ai_summary && (
@@ -224,8 +244,7 @@ export default function RectifyModal({
               </div>
               <p className="mt-4 flex items-start gap-1.5 text-xs text-indigo-ink/45">
                 <Info size={13} className="mt-0.5 shrink-0" />
-                Rectification is probabilistic; corroborate the suggested time with additional events
-                and physical/appearance indications before finalising.
+                {T.t("form.rectifyDisclaimer")}
               </p>
             </div>
           )}
@@ -242,15 +261,16 @@ function CandidateCard({
   best: boolean;
   onApply: (h: number, m: number, s: number, label: string) => void;
 }) {
+  const T = useT();
   return (
     <div className={`rounded-xl border p-4 ${best ? "border-gold bg-gold/5" : "border-gold-pale/70 bg-white"}`}>
       <div className="flex flex-wrap items-center gap-2">
         {best && <CheckCircle2 size={16} className="text-gold" />}
         <span className="font-serif text-lg text-indigo-night">{c.rep_local}</span>
         <span className="text-xs text-indigo-ink/50">
-          (slot {c.start_local}–{c.end_local})
+          {T.t("form.slotRange", { start: c.start_local, end: c.end_local })}
         </span>
-        {best && <span className="chip border-gold/40 bg-gold/15 text-[10px] text-gold">most probable</span>}
+        {best && <span className="chip border-gold/40 bg-gold/15 text-[10px] text-gold">{T.t("form.mostProbable")}</span>}
         <div className="ml-auto flex items-center gap-2">
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-ivory-200">
             <div className="h-full bg-gradient-to-r from-gold-soft to-gold" style={{ width: `${c.match_pct}%` }} />
@@ -260,10 +280,10 @@ function CandidateCard({
       </div>
 
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-indigo-ink/60">
-        <span>Lagna <strong className="text-indigo-night">{c.lagna_sign_name}</strong></span>
-        <span>D9 {c.d9_lagna}</span>
-        <span>D10 {c.d10_lagna}</span>
-        <span>D7 {c.d7_lagna}</span>
+        <span>{T.term("term", "Lagna")} <strong className="text-indigo-night">{T.termLabel("sign", c.lagna_sign_name)}</strong></span>
+        <span>D9 {T.term("sign", c.d9_lagna)}</span>
+        <span>D10 {T.term("sign", c.d10_lagna)}</span>
+        <span>D7 {T.term("sign", c.d7_lagna)}</span>
       </div>
 
       {c.ai_note && (
@@ -277,7 +297,7 @@ function CandidateCard({
           <li key={i} className="flex items-center gap-2 text-xs">
             <span className={`h-1.5 w-1.5 rounded-full ${e.points > 0 ? "bg-emerald-500" : "bg-indigo-ink/20"}`} />
             <span className="text-indigo-ink/70">
-              {e.type} ({e.date}): {e.mahadasha || "—"}/{e.antardasha || "—"}
+              {eventLabel(T, e.type)} ({e.date}): {e.mahadasha ? T.term("planet", e.mahadasha) : "—"}/{e.antardasha ? T.term("planet", e.antardasha) : "—"}
               {e.points > 0 && <span className="text-emerald-700"> · {e.matched.join("; ")}</span>}
             </span>
           </li>
@@ -285,13 +305,26 @@ function CandidateCard({
       </ul>
 
       <button
-        onClick={() => onApply(c.hour, c.minute, c.second, `${c.rep_local} (rectified)`)}
+        onClick={() => onApply(c.hour, c.minute, c.second, T.t("form.rectifiedLabel", { time: c.rep_local }))}
         className={`mt-3 ${best ? "btn-primary" : "btn-ghost"} w-full sm:w-auto`}
       >
-        <CheckCircle2 size={15} /> Apply {c.rep_local}
+        <CheckCircle2 size={15} /> {T.t("form.applyTime", { time: c.rep_local })}
       </button>
     </div>
   );
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Renders `text`, putting `node` where its "{count}" placeholder stands. */
+function withCount(text: string, node: React.ReactNode): React.ReactNode {
+  const i = text.indexOf("{count}");
+  if (i < 0) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      {node}
+      {text.slice(i + "{count}".length)}
+    </>
+  );
+}

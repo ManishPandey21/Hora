@@ -251,8 +251,8 @@ def compute_jaimini(*, jd: float, lat: float, lon_geo: float, tz: float, positio
         arudhas[chart] = out
     al = arudhas["D1"]["AL"]["sign_index"]
     arudhas["D1"]["AL"]["houses_from_al"] = {
-        "11th (gains)": [p for p in C.PLANETS if occ[p] == (al + 10) % 12],
-        "12th (losses, expenses)": [p for p in C.PLANETS if occ[p] == (al + 11) % 12],
+        t("jaimini.al.11"): [p for p in C.PLANETS if occ[p] == (al + 10) % 12],
+        t("jaimini.al.12"): [p for p in C.PLANETS if occ[p] == (al + 11) % 12],
     }
 
     rise = _last_sunrise(jd, lat, lon_geo)

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { llmComplete, hasLLM } from "@/lib/llm";
-import { curateVarshaphal, VARSHAPHAL_SYSTEM_PROMPT } from "@/lib/curate";
+import { curateVarshaphal, languageRule, tokenBudget, VARSHAPHAL_SYSTEM_PROMPT } from "@/lib/curate";
 import type { Kundali } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -20,12 +20,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ available: false, reason: "No LLM API key configured; showing the computed annual chart." });
   }
 
+  const lang = body.kundali.meta.lang;
   const user =
     "Here is the pre-computed Varshaphal JSON (current_date is today's date). Write the complete period-by-period Varshaphal synthesis per your rules. Do not recompute anything.\n\n```json\n" +
     JSON.stringify(curateVarshaphal(body.kundali), null, 2) +
     "\n```";
   try {
-    const markdown = await llmComplete(VARSHAPHAL_SYSTEM_PROMPT, user, 8000);
+    const markdown = await llmComplete(
+      VARSHAPHAL_SYSTEM_PROMPT + languageRule(lang), user, tokenBudget(8000, lang));
     return NextResponse.json({ available: true, markdown });
   } catch (e) {
     return NextResponse.json({ available: false, reason: "LLM request failed", detail: String(e) });

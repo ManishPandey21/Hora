@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { llmComplete, hasLLM } from "@/lib/llm";
+import { languageRule, tokenBudget } from "@/lib/curate";
 import type { RectifyCandidate } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -65,12 +66,13 @@ export async function POST(req: NextRequest) {
     })),
   }));
 
+  const lang = (body as { lang?: string }).lang;
   try {
     const out = await llmComplete(
-      SYSTEM,
+      SYSTEM + languageRule(lang, { json: true }),
       "Life events:\n" + JSON.stringify(data.events, null, 2) +
         "\n\nCandidates:\n```json\n" + JSON.stringify(compact, null, 2) + "\n```",
-      1500,
+      tokenBudget(1500, lang),
     );
     const parsed = safeJson(out);
     if (parsed) {

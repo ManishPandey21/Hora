@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { PLANET_ABBR, PLANET_COLOR, SIGN_ABBR } from "@/lib/astro";
+import { PLANET_ABBR, PLANET_COLOR, SIGN_ABBR, SIGNS } from "@/lib/astro";
+import { useT } from "@/i18n";
 
 export interface Placement {
   name: string;        // "Sun".."Ketu" or "Ascendant"
@@ -61,7 +62,9 @@ function PlanetLabel({
   onEnter: (e: React.MouseEvent, p: Placement) => void;
   onLeave: () => void;
 }) {
-  const abbr = PLANET_ABBR[p.name] ?? p.name.slice(0, 2);
+  const T = useT();
+  const abbr =
+    T.lang === "en" ? PLANET_ABBR[p.name] ?? p.name.slice(0, 2) : T.term("planet_abbr", p.name);
   const color = PLANET_COLOR[p.name] ?? "#1e1b4b";
   const isAsc = p.name === "Ascendant";
   return (
@@ -95,6 +98,7 @@ export default function KundaliChart({
   title,
   size = 340,
 }: ChartProps) {
+  const T = useT();
   const [tip, setTip] = useState<Tip | null>(null);
 
   const onEnter = (e: React.MouseEvent, p: Placement) => {
@@ -132,7 +136,7 @@ export default function KundaliChart({
         height={size}
         className="mx-auto block"
         role="img"
-        aria-label={`${style} indian chart`}
+        aria-label={style === "north" ? T.t("overview.chartAriaNorth") : T.t("overview.chartAriaSouth")}
       >
         <rect x="1" y="1" width="318" height="318" rx="4"
           fill="#fffdf7" stroke="#b08d3f" strokeWidth="1.5" />
@@ -173,7 +177,7 @@ export default function KundaliChart({
               return (
                 <g key={si}>
                   <text x={cell.c * cs + 6} y={cell.r * cs + 14} fontSize="8" fill="#b08d3f">
-                    {SIGN_ABBR[si]}
+                    {T.lang === "en" ? SIGN_ABBR[si] : T.term("sign", SIGNS[si])}
                   </text>
                   <PlanetStack list={list} cx={cx} cy={cy + 4} onEnter={onEnter} onLeave={onLeave} />
                 </g>
@@ -190,7 +194,7 @@ export default function KundaliChart({
             maxWidth: 180,
           }}
         >
-          <div className="font-semibold text-gold-pale">{tip.name}</div>
+          <div className="font-semibold text-gold-pale">{T.termLabel("planet", tip.name)}</div>
           <div>{tip.line1}</div>
           {tip.line2 && <div className="text-ivory-200/80">{tip.line2}</div>}
         </div>
@@ -256,6 +260,7 @@ function NorthFrame() {
 }
 
 function SouthFrame({ lagnaSign }: { lagnaSign: number }) {
+  const T = useT();
   const cs = 80;
   const lines = [];
   for (let i = 1; i < 4; i++) {
@@ -285,7 +290,7 @@ function SouthFrame({ lagnaSign }: { lagnaSign: number }) {
         ॐ
       </text>
       <text x="160" y="172" textAnchor="middle" fontSize="8" fill="#b08d3f">
-        South Indian
+        {T.t("overview.southIndian")}
       </text>
     </g>
   );

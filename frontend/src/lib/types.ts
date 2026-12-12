@@ -366,6 +366,8 @@ export interface Kundali {
     house_system: string;
     engine: string;
     as_of?: string;
+    /** Language the engine sentences were built in. */
+    lang?: string;
   };
   lagna: {
     sign: string;
@@ -414,6 +416,8 @@ export interface BirthInput {
   node_type: "true" | "mean";
   vargas: string[];
   chart_style: "north" | "south";
+  /** Display language for engine sentences and the PDF (default "en"). */
+  lang?: string;
 }
 
 // --------------------------------------------------------------- Jaimini
