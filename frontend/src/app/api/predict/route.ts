@@ -35,14 +35,15 @@ export async function POST(req: NextRequest) {
 
   const payload = curateChart(body.kundali);
   const user =
-    "Here is the pre-computed Kundali JSON (current_date is today's date). Produce the complete Detailed Parashara Hora Horoscope Report — all seven sections, in order — per your rules. Do not recompute anything.\n\n```json\n" +
+    "Here is the pre-computed Kundali JSON (current_date is today's date). Produce the complete Detailed Parashara Hora Horoscope Report — all eight sections, in order — per your rules. Do not recompute anything.\n\n```json\n" +
     JSON.stringify(payload, null, 2) +
     "\n```";
 
   try {
-    // A full seven-section report runs long, and models that think by default
-    // spend part of the output budget on thinking; 64k leaves room for both.
-    const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 64000);
+    // The full eight-section report is written for depth and runs long, and
+    // thinking tokens count against max_tokens too; 128k is the model's
+    // output ceiling (streamed), leaving room for both.
+    const text = await llmComplete(PREDICT_SYSTEM_PROMPT, user, 128000);
     return NextResponse.json({ available: true, markdown: text });
   } catch (e) {
     return NextResponse.json(
