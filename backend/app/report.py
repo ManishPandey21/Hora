@@ -646,7 +646,7 @@ def build_report_html(
         _jaimini(kundali),
         _predictions(kundali, predictions_markdown),
         # The AI horoscope report carries its own functionally-filtered
-        # Remedies section (7), so a separate remedies section would duplicate it.
+        # Remedies section (8), so a separate remedies section would duplicate it.
         "" if predictions_markdown else _remedies(kundali, remedies_markdown),
     ]
     disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'

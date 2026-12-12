@@ -87,7 +87,7 @@ export default function Dashboard({
       ask("/api/predict", aiPrediction, setAiPrediction),
       k.varshaphal ? ask("/api/varshaphal", aiVarsha, setAiVarsha) : Promise.resolve(undefined),
     ]);
-    // The full horoscope report includes its own Remedies section (7), so a
+    // The full horoscope report includes its own Remedies section (8), so a
     // separate AI-remedies call is only needed when the report is unavailable.
     const rem = pred ? undefined : await ask("/api/remedies", aiRemedies, setAiRemedies);
     return { pred, rem, varsha };
