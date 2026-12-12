@@ -96,10 +96,11 @@ birth data — so the LLM cannot hallucinate the math.
 - **Tabbed dashboard**: Overview & Charts · Vimshottari Dasha · Parashara
   Predictions · Yogas & Doshas · Strength (Bala) · Ashtakavarga · Varshaphal · Transits (Gochar) · Jaimini · **Remedies**.
 - **Hybrid predictions**: a deterministic rule-based BPHS layer (always on) plus
-  an optional AI **Detailed Parashara Hora Horoscope Report** (seven sections: chart
-  architecture & vargas, all nine grahas, yogas/doshas, seven life areas with dated
-  Dasha timing, current/upcoming MD–AD analysis, the current year's Varshaphal,
-  functionally-filtered remedies),
+  an optional AI **Detailed Parashara Hora Horoscope Report** (eight sections: chart
+  architecture with a D1–D9–D10 varga cross-reference, all nine grahas in depth,
+  yogas/doshas with how each active yoga manifests, the Rahu/Ketu karmic axis,
+  seven life areas with dated Dasha timing, current/upcoming MD–AD analysis, the
+  current year's Varshaphal, functionally-filtered remedies with mantras and daana),
   rendered with tables in both the web UI and the PDF.
 - **Birth Time Rectification (BTR)** — correct an uncertain birth time from dated
   life events. The engine sweeps the uncertainty window (±15 / ±30 / custom) in
