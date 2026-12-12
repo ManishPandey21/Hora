@@ -163,7 +163,7 @@ def _summary(k: dict) -> str:
     act = k["dasha"]["active"]
     dasha_txt = (t("pred.sum.md", md=P(act['mahadasha']))
                  + (t("pred.sum.ad", ad=P(act['antardasha'])) if act.get("antardasha") else "")
-                 + ". ") if act.get("mahadasha") else ""
+                 + t("pred.sum.end")) if act.get("mahadasha") else ""
     return t("pred.sum.lagna", sign=S(k['lagna']['sign']), lord=P(k['lagna']['lord'])) + yoga_txt + dasha_txt
 
 
@@ -177,7 +177,7 @@ def _dignity_phrase(p: dict) -> str:
         extra.append(t("pred.combust"))
     s = term("dignity", status) if status else status
     if extra:
-        s += ", " + " & ".join(extra)
+        s += ", " + t("common.amp").join(extra)
     return s or t("pred.neutral")
 
 

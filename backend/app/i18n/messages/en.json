@@ -423,5 +423,7 @@
  "pdf.th.sav": "SAV",
  "rect.ad_sig": "{planet} Antardasha lord is a significator",
  "rect.md_sig": "{planet} Mahadasha lord is a significator",
- "rect.custom": "custom event (no classical rule applied)"
+ "rect.custom": "custom event (no classical rule applied)",
+ "pred.sum.end": ". ",
+ "common.amp": " & "
 }

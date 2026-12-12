@@ -106,3 +106,85 @@ def test_report_renders_in_every_language_with_bracketed_terms():
         k = json.loads(json.dumps(k, default=str))
         h = report.build_report_html(k, chart_style="south", rectified=True)
         assert "Planetary Positions" in h if lang == "en" else expect[lang] in h
+
+
+_PH = __import__("re").compile(r"\{(\w*)\}")
+_ASCII_RUN = __import__("re").compile(r"\b[A-Za-z]{2,}(?:[ ,]+[A-Za-z]{2,}){2,}\b")
+
+
+def _catalogue(lang):
+    import json
+    from pathlib import Path
+    return json.loads((Path(i18n.__file__).parent / "messages" / f"{lang}.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+def test_catalogue_keys_and_placeholders_match_english(lang):
+    en, other = _catalogue("en"), _catalogue(lang)
+    assert set(other) == set(en)
+    for key, msg in en.items():
+        assert sorted(_PH.findall(other[key])) == sorted(_PH.findall(msg)), key
+
+
+def _full_chart(lang):
+    """The chart as /api/kundali returns it (predictions and remedies attached)."""
+    import json
+    from datetime import datetime
+    from app.engine import predictions as prediction_engine, remedies as remedies_engine
+    from app.engine.kundali import build_kundali
+    i18n.set_lang(lang)
+    k = build_kundali(name="x", birth_dt_utc=datetime(1979, 11, 21, 1, 21), lat=18.67, lon=81.19,
+                      tz_offset_hours=5.5, place_label="p", asof_utc=datetime(2026, 12, 12))
+    k["predictions"] = prediction_engine.build_rule_based(k)
+    k["remedies"] = remedies_engine.build_remedies(k)
+    return json.loads(json.dumps(k, default=str))
+
+
+def _display_texts(k):
+    out = []
+    for y in k["yogas"]:
+        out += [y.get("basis") or ""] + list(y.get("reasons") or []) + list(y.get("cancel_reasons") or [])
+        out.append(y.get("cancel_rule_note") or "")
+    p = k["predictions"]
+    out.append(p.get("summary") or "")
+    for area, lines in p["areas"].items():
+        out += [area] + lines
+    r = k["remedies"]
+    out += r.get("notes", [])
+    for m in r["mantras"]:
+        out += [m["reason"], m["when"], m["deity"]]
+    for d in r["daana"]:
+        out += [d["reason"], d["items"], d["day"]]
+    out += [k["gochar"]["conventions"], k["varshaphal"]["conventions"], k["varshaphal"]["varsheshwara_basis"]]
+    j = k["jaimini"]
+    out += [j["note"], j["yogada"]["rule"], j["narayana_dasa"].get("system", "")]
+    out += [c["signifies"] for c in j["chara_karakas"]]
+    out += [r_["basis"] for r_ in j["yogada"]["wealth_HL"] + j["yogada"]["power_GL"]]
+    return [s for s in out if s]
+
+
+@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+def test_engine_sentences_have_no_english_runs(lang):
+    k = _full_chart(lang)
+    bad = [s for s in _display_texts(k) if _ASCII_RUN.search(s)]
+    assert not bad, bad[:5]
+
+
+@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+def test_pdf_has_no_english_headings(lang):
+    import re
+    from app import report
+    k = _full_chart(lang)
+    h = report.build_report_html(k, rectified=True)
+    heads = re.findall(r"<(?:h[1-4]|th)[^>]*>(.*?)</(?:h[1-4]|th)>", h)
+    bad = [x for x in heads if _ASCII_RUN.search(re.sub(r"<[^>]+>", " ", x))]
+    assert not bad, bad[:5]
+
+
+@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+def test_glossaries_match_frontend(lang):
+    import json
+    from pathlib import Path
+    back = Path(i18n.__file__).parent / "glossary" / f"{lang}.json"
+    front = Path(__file__).resolve().parents[2] / "frontend" / "src" / "i18n" / "glossary" / f"{lang}.json"
+    assert json.loads(front.read_text(encoding="utf-8")) == json.loads(back.read_text(encoding="utf-8"))

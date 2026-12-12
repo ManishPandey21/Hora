@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from .core import PlanetPosition
 from . import constants as C
-from ..i18n import t, term, ordinal, planet as P, sign as S
+from ..i18n import get_lang, t, term, ordinal, planet as P, sign as S
 
 _KENDRA = {1, 4, 7, 10}
 _TRIKONA = {1, 5, 9}
@@ -153,7 +153,7 @@ def detect_dhana_yoga(positions, lagna_sign) -> list[dict]:
                 "present": True,
                 "strength": 0.6,
                 "planets": sorted(lords),
-                "basis": t("yoga.dhana.basis", houses=houses, sign=S(C.SIGNS[sign_i])),
+                "basis": t("yoga.dhana.basis", houses=houses if get_lang() == "en" else ", ".join(map(str, houses)), sign=S(C.SIGNS[sign_i])),
             })
     return out
 
