@@ -1,0 +1,192 @@
+{
+ "planet": {
+  "Ascendant": "లగ్నం",
+  "Sun": "సూర్యుడు",
+  "Moon": "చంద్రుడు",
+  "Mars": "కుజుడు",
+  "Mercury": "బుధుడు",
+  "Jupiter": "గురుడు",
+  "Venus": "శుక్రుడు",
+  "Saturn": "శని",
+  "Rahu": "రాహువు",
+  "Ketu": "కేతువు"
+ },
+ "sign": {
+  "Aries": "మేషం",
+  "Taurus": "వృషభం",
+  "Gemini": "మిథునం",
+  "Cancer": "కర్కాటకం",
+  "Leo": "సింహం",
+  "Virgo": "కన్య",
+  "Libra": "తుల",
+  "Scorpio": "వృశ్చికం",
+  "Sagittarius": "ధనుస్సు",
+  "Capricorn": "మకరం",
+  "Aquarius": "కుంభం",
+  "Pisces": "మీనం"
+ },
+ "nakshatra": {
+  "Ashwini": "అశ్విని",
+  "Bharani": "భరణి",
+  "Krittika": "కృత్తిక",
+  "Rohini": "రోహిణి",
+  "Mrigashira": "మృగశిర",
+  "Ardra": "ఆర్ద్ర",
+  "Punarvasu": "పునర్వసు",
+  "Pushya": "పుష్యమి",
+  "Ashlesha": "ఆశ్లేష",
+  "Magha": "మఘ",
+  "Purva Phalguni": "పుబ్బ",
+  "Uttara Phalguni": "ఉత్తర",
+  "Hasta": "హస్త",
+  "Chitra": "చిత్త",
+  "Swati": "స్వాతి",
+  "Vishakha": "విశాఖ",
+  "Anuradha": "అనూరాధ",
+  "Jyeshtha": "జ్యేష్ఠ",
+  "Mula": "మూల",
+  "Purva Ashadha": "పూర్వాషాఢ",
+  "Uttara Ashadha": "ఉత్తరాషాఢ",
+  "Shravana": "శ్రవణం",
+  "Dhanishta": "ధనిష్ఠ",
+  "Shatabhisha": "శతభిషం",
+  "Purva Bhadrapada": "పూర్వాభాద్ర",
+  "Uttara Bhadrapada": "ఉత్తరాభాద్ర",
+  "Revati": "రేవతి"
+ },
+ "yoga": {
+  "Budha-Aditya Yoga": "బుధాదిత్య యోగం",
+  "Dhana Yoga": "ధన యోగం",
+  "Gajakesari Yoga": "గజకేసరి యోగం",
+  "Kemadruma Yoga": "కేమద్రుమ యోగం",
+  "Mangal Dosha (Kuja Dosha)": "కుజ దోషం (మంగళ దోషం)",
+  "Pitru Dosha": "పితృ దోషం",
+  "Raja Yoga": "రాజయోగం"
+ },
+ "yoga_pattern": {
+  "{x} Yoga (Pancha Mahapurusha)": "{x} యోగం (పంచ మహాపురుష)",
+  "{x} Vipareeta Raja Yoga": "{x} విపరీత రాజయోగం",
+  "Neecha Bhanga ({x})": "నీచభంగం ({x})",
+  "Debilitation ({x})": "నీచ ({x})",
+  "Grahan Dosha ({x}-{y})": "గ్రహణ దోషం ({x}-{y})"
+ },
+ "yoga_part": {
+  "Ruchaka": "రుచక",
+  "Bhadra": "భద్ర",
+  "Hamsa": "హంస",
+  "Malavya": "మాలవ్య",
+  "Shasha": "శశ",
+  "Harsha": "హర్ష",
+  "Sarala": "సరళ",
+  "Vimala": "విమల"
+ },
+ "dignity": {
+  "Exalted": "ఉచ్ఛ",
+  "Moolatrikona": "మూలత్రికోణం",
+  "Own Sign": "స్వక్షేత్రం",
+  "Great Friend's Sign": "అధిమిత్ర క్షేత్రం",
+  "Friend's Sign": "మిత్ర క్షేత్రం",
+  "Neutral's Sign": "సమ క్షేత్రం",
+  "Enemy's Sign": "శత్రు క్షేత్రం",
+  "Great Enemy's Sign": "అధిశత్రు క్షేత్రం",
+  "Debilitated": "నీచ"
+ },
+ "band": {
+  "Full": "పూర్ణ",
+  "Half": "అర్ధ",
+  "Quarter": "పావు"
+ },
+ "nature": {
+  "Benefic": "శుభుడు",
+  "Malefic": "పాపి",
+  "Neutral": "సముడు",
+  "Yogakaraka": "యోగకారకుడు"
+ },
+ "house_ordinal": {
+  "1": "1వ",
+  "2": "2వ",
+  "3": "3వ",
+  "4": "4వ",
+  "5": "5వ",
+  "6": "6వ",
+  "7": "7వ",
+  "8": "8వ",
+  "9": "9వ",
+  "10": "10వ",
+  "11": "11వ",
+  "12": "12వ"
+ },
+ "dasha_level": {
+  "Mahadasha": "మహాదశ",
+  "Antardasha": "అంతర్దశ",
+  "Pratyantardasha": "ప్రత్యంతర దశ"
+ },
+ "office": {
+  "Muntha lord": "ముంథా అధిపతి",
+  "Janma Lagna lord": "జన్మ లగ్నాధిపతి",
+  "Varsha Lagna lord": "వర్ష లగ్నాధిపతి",
+  "Tri-Rashi Pati": "త్రిరాశి పతి",
+  "Dina-Ratri Pati": "దినరాత్రి పతి"
+ },
+ "bala_class": {
+  "Powerful": "బలవంతం",
+  "Ordinary": "సామాన్యం",
+  "Weak": "బలహీనం"
+ },
+ "karaka": {
+  "Atma Karaka": "ఆత్మకారకుడు",
+  "Amatya Karaka": "అమాత్యకారకుడు",
+  "Bhratri Karaka": "భ్రాతృకారకుడు",
+  "Matri Karaka": "మాతృకారకుడు",
+  "Pitri Karaka": "పితృకారకుడు",
+  "Putra Karaka": "పుత్రకారకుడు",
+  "Jnaati Karaka": "జ్ఞాతికారకుడు",
+  "Dara Karaka": "దారాకారకుడు"
+ },
+ "weekday": {
+  "Sunday": "ఆదివారం",
+  "Monday": "సోమవారం",
+  "Tuesday": "మంగళవారం",
+  "Wednesday": "బుధవారం",
+  "Thursday": "గురువారం",
+  "Friday": "శుక్రవారం",
+  "Saturday": "శనివారం"
+ },
+ "month": {
+  "Jan": "జనవరి",
+  "Feb": "ఫిబ్రవరి",
+  "Mar": "మార్చి",
+  "Apr": "ఏప్రిల్",
+  "May": "మే",
+  "Jun": "జూన్",
+  "Jul": "జూలై",
+  "Aug": "ఆగస్టు",
+  "Sep": "సెప్టెంబర్",
+  "Oct": "అక్టోబర్",
+  "Nov": "నవంబర్",
+  "Dec": "డిసెంబర్"
+ },
+ "term": {
+  "Lagna": "లగ్నం",
+  "Muntha": "ముంథా",
+  "Varsheshwara": "వర్షేశ్వరుడు",
+  "Karakamsa": "కారకాంశ",
+  "Sade Sati": "ఏలినాటి శని",
+  "Kantaka Shani": "కంటక శని",
+  "Ashtama Shani": "అష్టమ శని",
+  "Maraka": "మారకుడు",
+  "Baadhaka": "బాధకుడు"
+ },
+ "planet_abbr": {
+  "Ascendant": "ల",
+  "Sun": "సూ",
+  "Moon": "చం",
+  "Mars": "కు",
+  "Mercury": "బు",
+  "Jupiter": "గు",
+  "Venus": "శు",
+  "Saturn": "శ",
+  "Rahu": "రా",
+  "Ketu": "కే"
+ }
+}
