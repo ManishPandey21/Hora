@@ -13,9 +13,11 @@ import re
 from datetime import datetime
 
 from . import svg_charts
+from .i18n import (get_lang, month, ordinal, planet as P, sign as S, t, term,
+                   term_label, yoga_label)
 
 _CSS = """
-@page { size: A4; margin: 15mm 14mm; @bottom-center { content: "Jyotish Kundali — page " counter(page) " of " counter(pages); font-size: 8px; color: #9a8a5a; } }
+@page { size: A4; margin: 15mm 14mm; @bottom-center { content: __FOOTER__; font-size: 8px; color: #9a8a5a; } }
 * { box-sizing: border-box; }
 body { font-family: Georgia, 'Times New Roman', serif; color: #1e1b4b; font-size: 11px; line-height: 1.5; }
 h1 { font-size: 26px; margin: 0 0 4px; color: #1e1b4b; }
@@ -128,11 +130,49 @@ def _inline(t: str) -> str:
     return t
 
 
+def L(key: str, **params) -> str:
+    """PDF copy from the message catalogue (``pdf.*``)."""
+    return t("pdf." + key, **params)
+
+
+def _P(name: str) -> str:
+    """Standalone planet name: native (English) outside English."""
+    return term_label("planet", name)
+
+
+def _S(name: str) -> str:
+    return term_label("sign", name)
+
+
+def _N(name: str) -> str:
+    return term_label("nakshatra", name)
+
+
+def _lab(x: str) -> str:
+    return term("label", x)
+
+
+def _date(d: datetime, with_time: bool = False, long_month: bool = False) -> str:
+    if get_lang() == "en":
+        fmt = "%d %B %Y" if long_month else "%d %b %Y"
+        return d.strftime(fmt + (", %H:%M:%S" if with_time else ""))
+    out = f"{d.day:02d} {month(d.month)} {d.year}"
+    return out + (d.strftime(", %H:%M:%S") if with_time else "")
+
+
 def _fmt_date(iso: str) -> str:
     try:
-        return datetime.fromisoformat(iso.replace("Z", "")).strftime("%d %b %Y")
+        return _date(datetime.fromisoformat(iso.replace("Z", "")))
     except Exception:
         return iso
+
+
+def _flag(f: str) -> str:
+    """Narayana flag such as 'A10 in sign' / 'UL aspected'."""
+    for suffix in (" in sign", " aspected"):
+        if f.endswith(suffix):
+            return f"{f[:-len(suffix)]} {_lab(suffix.strip())}"
+    return f
 
 
 # ------------------------------- sections ----------------------------------- #
@@ -143,36 +183,41 @@ def _cover(k: dict, rectified: bool) -> str:
         birth = datetime.fromisoformat(m["birth_utc"].replace("Z", ""))
         from datetime import timedelta
         local = birth + timedelta(hours=m["tz_offset_hours"])
-        tob = local.strftime("%d %B %Y, %H:%M:%S")
+        tob = _date(local, with_time=True, long_month=True)
     except Exception:
         tob = m["birth_utc"]
-    badge = '<div class="rectified-badge">★ Rectified birth time</div>' if rectified else ""
+    badge = f'<div class="rectified-badge">{L("rectified_badge")}</div>' if rectified else ""
+    lg = k["lagna"]
     rows = [
-        ("Name", html.escape(m.get("name") or "—")),
-        ("Date &amp; Time of Birth", f"{tob} (local) {badge}"),
-        ("Place", html.escape(m.get("place") or "—")),
-        ("Coordinates", f"{m['latitude']:.4f}, {m['longitude']:.4f}"),
-        ("Ayanamsa", f"{m['ayanamsa']} ({m['ayanamsa_value']}&deg;)"),
-        ("Lagna (Ascendant)", f"{k['lagna']['sign']} {k['lagna']['dms']} &middot; {k['lagna']['nakshatra']} pada {k['lagna']['pada']}"),
-        ("House system / Nodes", f"{m['house_system']} &middot; {'True' if m['node_type']=='true' else 'Mean'} node"),
+        (L("cover.name"), html.escape(m.get("name") or "—")),
+        (L("cover.dob"), f"{tob} {L('cover.local')} {badge}"),
+        (L("cover.place"), html.escape(m.get("place") or "—")),
+        (L("cover.coords"), f"{m['latitude']:.4f}, {m['longitude']:.4f}"),
+        (L("cover.ayanamsa"), f"{m['ayanamsa']} ({m['ayanamsa_value']}&deg;)"),
+        (L("cover.lagna"), f"{_S(lg['sign'])} {lg['dms']} &middot; {_N(lg['nakshatra'])} {L('pada')} {lg['pada']}"),
+        (L("cover.system"), f"{m['house_system']} &middot; {L('node_true' if m['node_type']=='true' else 'node_mean')}"),
     ]
     tr = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)
     return f"""
     <div class="cover">
-      <div class="sub">Vedic Kundali &amp; Parashara (BPHS) Report</div>
-      <h1>{html.escape(m.get('name') or 'Birth Chart')}</h1>
+      <div class="sub">{L("cover.sub")}</div>
+      <h1>{html.escape(m.get('name') or L('cover.default_title'))}</h1>
       <table class="profile">{tr}</table>
-      <p class="small" style="margin-top:28px;">Computed with the Swiss Ephemeris (sidereal). Generated {datetime.utcnow().strftime('%d %b %Y')}.</p>
+      <p class="small" style="margin-top:28px;">{L("cover.computed", date=_date(datetime.utcnow()))}</p>
     </div>"""
 
 
 def _charts(k: dict, style: str) -> str:
     charts = []
-    charts.append(svg_charts.chart_svg(style, k["lagna"]["sign_index"], svg_charts.d1_placements(k), "D1 · Rashi"))
-    for v, label in (("D9", "D9 · Navamsha"), ("D10", "D10 · Dashamsha"), ("D7", "D7 · Saptamsha")):
+    charts.append(svg_charts.chart_svg(style, k["lagna"]["sign_index"], svg_charts.d1_placements(k), L("chart.D1")))
+    for v in ("D9", "D10", "D7"):
         if k["vargas"].get(v):
-            charts.append(svg_charts.chart_svg(style, k["vargas"][v]["lagna_sign"], svg_charts.varga_placements(k, v), label))
-    return f'<div class="section page-break"><h2>Charts</h2><div class="charts">{"".join(charts)}</div></div>'
+            charts.append(svg_charts.chart_svg(style, k["vargas"][v]["lagna_sign"], svg_charts.varga_placements(k, v), L("chart." + v)))
+    return f'<div class="section page-break"><h2>{L("charts")}</h2><div class="charts">{"".join(charts)}</div></div>'
+
+
+def _th(*keys: str) -> str:
+    return "".join(f"<th>{L('th.' + k)}</th>" for k in keys)
 
 
 def _planet_table(k: dict) -> str:
@@ -181,18 +226,18 @@ def _planet_table(k: dict) -> str:
         dig = (p.get("dignity") or {}).get("status", "—")
         state = []
         if p.get("retrograde") and p["name"] != "Ascendant":
-            state.append("R")
+            state.append(L("retro_abbr"))
         if p.get("combust"):
-            state.append("Combust")
+            state.append(L("combust"))
         rows.append(
-            f"<tr><td>{p['name']}</td><td>{p['sign']}</td><td>{p['dms']}</td>"
-            f"<td>{1 if p['name']=='Ascendant' else p['house']}</td><td>{p['nakshatra']}</td>"
-            f"<td>{p['pada']}</td><td>{dig}</td><td>{', '.join(state) or '—'}</td></tr>"
+            f"<tr><td>{_P(p['name'])}</td><td>{_S(p['sign'])}</td><td>{p['dms']}</td>"
+            f"<td>{1 if p['name']=='Ascendant' else p['house']}</td><td>{_N(p['nakshatra'])}</td>"
+            f"<td>{p['pada']}</td><td>{term_label('dignity', dig)}</td><td>{', '.join(state) or '—'}</td></tr>"
         )
     return f"""
-    <div class="section"><h2>Planetary Positions</h2>
+    <div class="section"><h2>{L("positions")}</h2>
     <table class="data"><thead><tr>
-    <th>Planet</th><th>Sign</th><th>Degree</th><th>House</th><th>Nakshatra</th><th>Pada</th><th>Dignity</th><th>State</th>
+    {_th("planet", "sign", "degree", "house", "nakshatra", "pada", "dignity", "state")}
     </tr></thead><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
@@ -201,19 +246,20 @@ def _dasha_table(k: dict) -> str:
     for md in k["dasha"]["mahadashas"]:
         act = " &#9733;" if md.get("active") else ""
         rows.append(
-            f'<tr><td colspan="4" style="padding-top:7px;"><strong>{md["lord"]} Mahadasha</strong>{act} '
+            f'<tr><td colspan="4" style="padding-top:7px;"><strong>{L("dasha.md", lord=_P(md["lord"]))}</strong>{act} '
             f'<span class="muted">{_fmt_date(md["start"])} – {_fmt_date(md["end"])}</span></td></tr>'
         )
         for ad in md.get("antardashas", []):
             aact = " &#9733;" if ad.get("active") else ""
             rows.append(
-                f'<tr><td style="padding-left:16px;">{md["lord"]} / {ad["lord"]}{aact}</td>'
+                f'<tr><td style="padding-left:16px;">{P(md["lord"])} / {P(ad["lord"])}{aact}</td>'
                 f'<td>{_fmt_date(ad["start"])}</td><td>{_fmt_date(ad["end"])}</td>'
-                f'<td>{ad["years"]:.2f} yr</td></tr>'
+                f'<td>{L("yr", n=format(ad["years"], ".2f"))}</td></tr>'
             )
+    d = k["dasha"]
     return f"""
-    <div class="section page-break"><h2>Vimshottari Dasha (Mahadasha &amp; Antardasha)</h2>
-    <p class="small">Starting dasha {k['dasha']['start_lord']} &middot; balance {k['dasha']['balance_years']:.2f} yrs &middot; Moon in {k['dasha']['moon_nakshatra']}. &#9733; marks the currently active period.</p>
+    <div class="section page-break"><h2>{L("dasha.title")}</h2>
+    <p class="small">{L("dasha.note", lord=P(d['start_lord']), bal=format(d['balance_years'], '.2f'), nak=term('nakshatra', d['moon_nakshatra']))}</p>
     <table class="data"><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
@@ -222,69 +268,69 @@ def _yoga_card(y: dict, dosha: bool = False) -> str:
         roles = y.get("badges", {}).get(p, [])
         cls = "yk" if "Yogakaraka" in roles else "ben" if "Functional Benefic" in roles else \
             "mal" if "Functional Malefic" in roles else ""
-        tip = f' ({", ".join(roles)})' if roles else ""
-        return f'<span class="chip {cls}">{html.escape(p + tip)}</span>'
+        tip = f' ({", ".join(term("badge", r) for r in roles)})' if roles else ""
+        return f'<span class="chip {cls}">{html.escape(P(p) + tip)}</span>'
     chips = "".join(chip(p) for p in y["planets"])
     meta = []
     if y.get("band"):
-        meta.append(f'{"Intensity" if dosha else "Strength"}: <strong>{y["band"]}</strong> ({y["score"]}/100)')
+        meta.append(L("band_line", label=L("intensity" if dosha else "strength"),
+                      band=term_label("band", y["band"]), score=y["score"]))
     if y.get("active"):
-        meta.append("<strong>Active now</strong> — running " + html.escape(", ".join(y.get("active_levels", []))))
+        meta.append(L("active_running", levels=html.escape(", ".join(y.get("active_levels", [])))))
     elif y.get("season"):
         s = y["season"]
-        verb = "Peaks in" if dosha else "Activates in"
-        note = "" if s.get("pair") else " (one yoga planet's period)"
-        meta.append(f'{verb} {html.escape(s["md"])}–{html.escape(s["ad"])}: {s["from"]} to {s["to"]}{note}')
+        note = "" if s.get("pair") else L("one_planet_note")
+        meta.append(L("peaks_in" if dosha else "activates_in", md=html.escape(P(s["md"])),
+                      ad=html.escape(P(s["ad"])), frm=s["from"], to=s["to"]) + note)
     if y.get("reasons"):
-        label = "Caveats" if y.get("band") == "Full" else "Softened by"
+        label = L("caveats") if y.get("band") == "Full" else L("softened_by")
         meta.append(f"{label}: " + html.escape("; ".join(y["reasons"])))
     if y.get("cancel_reasons"):
-        meta.append("Cancelled by: " + html.escape("; ".join(y["cancel_reasons"])))
+        meta.append(f'{L("cancelled_by")}: ' + html.escape("; ".join(y["cancel_reasons"])))
     if y.get("cancel_rule_note"):
         meta.append(html.escape(y["cancel_rule_note"]))
     lines = "".join(f'<div style="margin-top:2px;">{m}</div>' for m in meta)
-    return (f'<div class="card"><strong>{html.escape(y["name"])}</strong> {chips}{lines}'
+    return (f'<div class="card"><strong>{html.escape(yoga_label(y["name"]))}</strong> {chips}{lines}'
             f'<div style="margin-top:3px;color:#555;">{html.escape(y["basis"])}</div></div>')
 
 
 def _yogas(k: dict) -> str:
+    title = L("yogas.title")
     a = k.get("yoga_assessment")
     if not a:
         cards = [_yoga_card(y) for y in k["yogas"] if y.get("present")]
-        body = "".join(cards) or "<p>No major classical yogas detected by the current rule set.</p>"
-        return f'<div class="section page-break"><h2>Yogas &amp; Doshas</h2>{body}</div>'
+        body = "".join(cards) or f'<p>{L("yogas.none")}</p>'
+        return f'<div class="section page-break"><h2>{title}</h2>{body}</div>'
     groups = [("Active Now", a["yogas"]["active_now"]),
               ("Strong — Awaiting Season", a["yogas"]["strong_awaiting"]),
               ("Softened — Awaiting Season", a["yogas"]["softened_awaiting"])]
     parts = []
-    for title, items in groups:
+    for gtitle, items in groups:
         if items:
-            parts.append(f'<h3>{html.escape(title)} ({len(items)})</h3>' + "".join(_yoga_card(y) for y in items))
+            parts.append(f'<h3>{html.escape(_lab(gtitle))} ({len(items)})</h3>' + "".join(_yoga_card(y) for y in items))
     if not parts:
-        parts.append("<p>No major classical yogas detected by the current rule set.</p>")
-    parts.append("<h3>Doshas to Note</h3>")
+        parts.append(f'<p>{L("yogas.none")}</p>')
+    parts.append(f'<h3>{L("doshas.title")}</h3>')
     if a["doshas"]["to_note"]:
         parts.append("".join(_yoga_card(y, dosha=True) for y in a["doshas"]["to_note"]))
     else:
-        parts.append("<p><strong>No major uncancelled doshas detected.</strong></p>")
+        parts.append(f'<p><strong>{L("doshas.none")}</strong></p>')
     if a["doshas"]["cancelled"]:
-        parts.append(f'<h3>Cancelled / Neutralized ({len(a["doshas"]["cancelled"])})</h3>'
+        parts.append(f'<h3>{L("doshas.cancelled", n=len(a["doshas"]["cancelled"]))}</h3>'
                      + "".join(_yoga_card(y, dosha=True) for y in a["doshas"]["cancelled"]))
     absent = [y for y in k["yogas"] if not y.get("present")]
     if absent:
-        items = "".join(f'<li><strong>{html.escape(y["name"])}:</strong> {html.escape(y["basis"])}</li>' for y in absent)
-        parts.append(f'<h3>Checked and not present</h3><ul>{items}</ul>')
+        items = "".join(f'<li><strong>{html.escape(yoga_label(y["name"]))}:</strong> {html.escape(y["basis"])}</li>'
+                        for y in absent)
+        parts.append(f'<h3>{L("yogas.absent")}</h3><ul>{items}</ul>')
     bl = a.get("baadhaka")
-    rules = ("Strength blends Shadbala, D1 and D9 dignity, own Ashtakavarga bindus and combustion "
-             "(Full ≥67, Half 34–66, Quarter ≤33). A yoga is active when one of its planets runs the "
-             "current Mahadasha, Antardasha or Pratyantardasha.")
+    rules = L("yogas.rules")
     if bl:
-        rules += f" Baadhaka planet for this Lagna: {html.escape(str(bl))}."
+        rules += L("yogas.baadhaka", planet=html.escape(P(str(bl))))
     parts.append(f'<p style="font-size:8.5px;color:#666;">{rules}</p>')
-    return f'<div class="section page-break"><h2>Yogas &amp; Doshas</h2>{"".join(parts)}</div>'
+    return f'<div class="section page-break"><h2>{title}</h2>{"".join(parts)}</div>'
 
 
-_ORD = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th", "11th", "12th"]
 _SEVEN = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]
 
 
@@ -297,42 +343,46 @@ def _strength(k: dict) -> str:
         v = sb["planets"][p]
         ok = v["strength_pct"] >= 100
         rows.append(
-            f"<tr><td>{p}</td><td>{v['total_virupas']:.2f}</td><td><strong>{v['rupas']:.2f}</strong></td>"
+            f"<tr><td>{_P(p)}</td><td>{v['total_virupas']:.2f}</td><td><strong>{v['rupas']:.2f}</strong></td>"
             f"<td>{v['required_rupas']:.2f}</td>"
             f"<td style=\"color:{'#2f7d4f' if ok else '#b4532a'};font-weight:600\">{v['strength_pct']:.1f}%</td>"
             f"<td>{v['ishta_phala']:.2f}</td><td>{v['kashta_phala']:.2f}</td><td>{v['rank']}</td></tr>")
-    main = ('<table class="data"><thead><tr><th>Planet</th><th>Shadbala</th><th>In rupas</th>'
-            '<th>Required</th><th>% Strength</th><th>Ishta Phala</th><th>Kashta Phala</th><th>Rank</th>'
+    main = (f'<table class="data"><thead><tr>{_th("planet", "shadbala", "in_rupas", "required", "pct_strength", "ishta", "kashta", "rank")}'
             f'</tr></thead><tbody>{"".join(rows)}</tbody></table>')
     crow = []
     for p in _SEVEN:
         v = sb["planets"][p]
         cells = "".join(f"<td>{v[c]:.2f}</td>" for c in
                         ("sthana", "dig", "kala", "chesta", "naisargika", "drik", "total_virupas"))
-        crow.append(f"<tr><td>{p}</td>{cells}</tr>")
-    comp = ('<h3>Shadbala components (virupas)</h3><table class="data"><thead><tr><th>Planet</th>'
-            '<th>Sthana</th><th>Dig</th><th>Kala</th><th>Chesta</th><th>Naisargika</th><th>Drik</th>'
-            f'<th>Total</th></tr></thead><tbody>{"".join(crow)}</tbody></table>')
+        crow.append(f"<tr><td>{_P(p)}</td>{cells}</tr>")
+    comp = (f'<h3>{L("sb.components")}</h3><table class="data"><thead><tr>'
+            f'{_th("planet", "sthana", "dig", "kala", "chesta", "naisargika", "drik", "total")}'
+            f'</tr></thead><tbody>{"".join(crow)}</tbody></table>')
     ctx = sb["context"]
-    note = (f'<p class="small">Birth by {"day" if ctx["birth_by_day"] else "night"} &middot; Vara lord '
-            f'{ctx["vara_lord"]} &middot; Hora lord {ctx["hora_lord"]} &middot; Tribhaga lord '
-            f'{ctx["tribhaga_lord"]} &middot; Abda lord {ctx["abda_lord"]} &middot; Masa lord '
-            f'{ctx["masa_lord"]}. 60 virupas = 1 rupa; % Strength is relative to the BPHS minimum.</p>')
+    note = (f'<p class="small">' + L(
+        "sb.context", by=L("day" if ctx["birth_by_day"] else "night"), vara=P(ctx["vara_lord"]),
+        hora=P(ctx["hora_lord"]), tribhaga=P(ctx["tribhaga_lord"]), abda=P(ctx["abda_lord"]),
+        masa=P(ctx["masa_lord"])) + '</p>')
     brow = "".join(
-        f"<tr><td>{_ORD[r['house'] - 1]} ({html.escape(r['madhya_sign'])}, lord {r['lord']})</td>"
+        f"<tr><td>{L('bb.house', ord=ordinal(r['house']), sign=html.escape(S(r['madhya_sign'])), lord=P(r['lord']))}</td>"
         f"<td>{r['total_virupas']:.2f}</td><td><strong>{r['rupas']:.2f}</strong></td>"
         f"<td>{r['lord_bala']:.2f}</td><td>{r['dig_bala']:.2f}</td><td>{r['drishti_bala']:.2f}</td>"
         f"<td>{r['rank']}</td></tr>" for r in bb["houses"])
-    bhava = ('<h3>Bhava Bala (house strength)</h3><table class="data"><thead><tr><th>House</th>'
-             '<th>Bhava Bala</th><th>In rupas</th><th>Lord\'s bala</th><th>Dig Bala</th><th>Drig Bala</th>'
-             f'<th>Rank</th></tr></thead><tbody>{brow}</tbody></table>'
-             f'<p class="small">Lord\'s Shadbala + Bhava Dig Bala + Bhava Drishti Bala, at '
-             f'{html.escape(bb["bhava_madhya_method"])} bhava madhyas.</p>')
-    return (f'<div class="section page-break"><h2>Shadbala &amp; Bhava Bala</h2>'
-            f'<h3>Shadbala (six-fold planetary strength)</h3>{main}{note}{comp}{bhava}</div>')
+    bhava = (f'<h3>{L("bb.title")}</h3><table class="data"><thead><tr>'
+             f'{_th("house", "bhava_bala", "in_rupas", "lord_bala", "dig_bala", "drig_bala", "rank")}'
+             f'</tr></thead><tbody>{brow}</tbody></table>'
+             f'<p class="small">{L("bb.note", method=html.escape(bb["bhava_madhya_method"]))}</p>')
+    return (f'<div class="section page-break"><h2>{L("sb.title")}</h2>'
+            f'<h3>{L("sb.subtitle")}</h3>{main}{note}{comp}{bhava}</div>')
 
 
 _SIGN_ABBR = ["Ari", "Tau", "Gem", "Can", "Leo", "Vir", "Lib", "Sco", "Sag", "Cap", "Aqu", "Pis"]
+_SIGNS = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
+          "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
+
+
+def _sign_abbr(i: int) -> str:
+    return _SIGN_ABBR[i] if get_lang() == "en" else S(_SIGNS[i])
 
 
 def _ashtakavarga(k: dict) -> str:
@@ -340,7 +390,7 @@ def _ashtakavarga(k: dict) -> str:
     if not av:
         return ""
     lag = av["lagna_sign"]
-    head = "".join(f"<th>{h + 1}<br><span class=\"small\">{_SIGN_ABBR[(lag + h) % 12]}</span></th>"
+    head = "".join(f"<th>{h + 1}<br><span class=\"small\">{_sign_abbr((lag + h) % 12)}</span></th>"
                    for h in range(12))
 
     def cell(n: int, sav: bool = False) -> str:
@@ -350,26 +400,23 @@ def _ashtakavarga(k: dict) -> str:
         return f'<td style="{style}">{n}</td>'
 
     rows = "".join(
-        f"<tr><td>{p}</td>{''.join(cell(n) for n in av['bav'][p]['by_house'])}"
+        f"<tr><td>{_P(p)}</td>{''.join(cell(n) for n in av['bav'][p]['by_house'])}"
         f"<td><strong>{av['bav'][p]['total']}</strong></td></tr>" for p in _SEVEN)
-    sav = (f"<tr><td><strong>SAV</strong></td>{''.join(cell(n, True) for n in av['sav']['by_house'])}"
+    sav = (f"<tr><td><strong>{L('sav')}</strong></td>{''.join(cell(n, True) for n in av['sav']['by_house'])}"
            f"<td><strong>{av['sav']['total']}</strong></td></tr>")
-    grid = (f'<table class="data"><thead><tr><th>Planet</th>{head}<th>Total</th></tr></thead>'
+    grid = (f'<table class="data"><thead><tr>{_th("planet")}{head}{_th("total")}</tr></thead>'
             f'<tbody>{rows}{sav}</tbody></table>'
-            '<p class="small">Bindus by house from the Lagna. Green: BAV 5+ / SAV 28+; orange: BAV 0&ndash;2 / '
-            'SAV below 25. SAV totals 337 (average 28 per house).</p>')
+            f'<p class="small">{L("av.note")}</p>')
     prow = "".join(
-        f"<tr><td>{p}</td><td>{v['total']}</td><td>{v['bindus_in_own_sign']}</td><td>{v['rasi_pinda']}</td>"
+        f"<tr><td>{_P(p)}</td><td>{v['total']}</td><td>{v['bindus_in_own_sign']}</td><td>{v['rasi_pinda']}</td>"
         f"<td>{v['graha_pinda']}</td><td><strong>{v['shodhya_pinda']}</strong></td></tr>"
         for p, v in ((p, av["bav"][p]) for p in _SEVEN))
-    pinda = ('<h3>Shodhya Pinda</h3><table class="data"><thead><tr><th>Planet</th><th>BAV total</th>'
-             '<th>Bindus where placed</th><th>Rasi Pinda</th><th>Graha Pinda</th><th>Shodhya Pinda</th>'
+    pinda = (f'<h3>{L("av.pinda")}</h3><table class="data"><thead><tr>'
+             f'{_th("planet", "bav_total", "bindus_placed", "rasi_pinda", "graha_pinda", "shodhya_pinda")}'
              f'</tr></thead><tbody>{prow}</tbody></table>'
-             '<p class="small">After Trikona and Ekadhipatya Shodhana. Rasi multipliers 7, 10, 8, 4, 10, 5, 7, 8, 9, 5, '
-             '11, 12 (Aries&ndash;Pisces); planet multipliers Sun 5, Moon 5, Mars 8, Mercury 5, Jupiter 10, '
-             'Venus 7, Saturn 5.</p>')
-    return (f'<div class="section page-break"><h2>Ashtakavarga</h2>'
-            f'<h3>Bhinnashtakavarga &amp; Sarvashtakavarga</h3>{grid}{pinda}</div>')
+             f'<p class="small">{L("av.pinda_note")}</p>')
+    return (f'<div class="section page-break"><h2>{L("av.title")}</h2>'
+            f'<h3>{L("av.subtitle")}</h3>{grid}{pinda}</div>')
 
 
 def _varshaphal(k: dict) -> str:
@@ -378,45 +425,47 @@ def _varshaphal(k: dict) -> str:
         return ""
     vl, mu = v["varsha_lagna"], v["muntha"]
     facts = [
-        ("Year", f"{v['year_number']} (after {v['completed_years']} completed years)"),
-        ("Varsha Pravesh", f"{v['pravesh_local']} local ({v['weekday']}, "
-                           f"{'day' if v['day_birth'] else 'night'}) &middot; next {v['next_pravesh_local']}"),
-        ("Varsha Lagna", f"{vl['sign']} {vl['degree']:.2f}&deg; ({vl['nakshatra']}), lord {vl['lord']}"),
-        ("Muntha", f"{mu['sign']} in house {mu['house']} "
-                   f"({'favourable' if mu['favourable_house'] else 'unfavourable'}), lord {mu['lord']} in house {mu['lord_house']}"),
-        ("Varsheshwara (Year lord)", f"<strong>{v['varsheshwara']}</strong> &mdash; {html.escape(v['varsheshwara_basis'])}"),
+        (L("vp.year"), L("vp.year_val", n=v['year_number'], done=v['completed_years'])),
+        (L("vp.pravesh"), L("vp.pravesh_val", at=v['pravesh_local'], day=term("weekday", v['weekday']),
+                            dn=L("day" if v['day_birth'] else "night"), next=v['next_pravesh_local'])),
+        (L("vp.lagna"), L("vp.lagna_val", sign=_S(vl['sign']), deg=format(vl['degree'], ".2f"),
+                          nak=term("nakshatra", vl['nakshatra']), lord=P(vl['lord']))),
+        (L("vp.muntha"), L("vp.muntha_val", sign=_S(mu['sign']), house=mu['house'],
+                           fav=_lab('favourable' if mu['favourable_house'] else 'unfavourable'),
+                           lord=P(mu['lord']), lh=mu['lord_house'])),
+        (L("vp.varsheshwara"), f"<strong>{_P(v['varsheshwara'])}</strong> &mdash; {html.escape(v['varsheshwara_basis'])}"),
     ]
     facts_html = "".join(f"<tr><th style=\"text-align:left;width:30%\">{a}</th><td>{b}</td></tr>" for a, b in facts)
     prow = "".join(
-        f"<tr><td>{p['name']}</td><td>{p['sign']}</td><td>{p['degree']:.2f}&deg;</td><td>{p['house']}</td>"
-        f"<td>{p['nakshatra']}-{p['pada']}</td><td>{html.escape(p['dignity']['status'])}</td>"
-        f"<td>{'R' if p['retrograde'] else ''}{' C' if p['combust'] else ''}</td></tr>" for p in v["planets"])
-    planets = ('<h3>Annual chart (Varsha Kundali)</h3><table class="data"><thead><tr><th>Planet</th><th>Sign</th>'
-               '<th>Degree</th><th>House</th><th>Nakshatra</th><th>Dignity</th><th>Flags</th></tr></thead>'
+        f"<tr><td>{_P(p['name'])}</td><td>{_S(p['sign'])}</td><td>{p['degree']:.2f}&deg;</td><td>{p['house']}</td>"
+        f"<td>{term('nakshatra', p['nakshatra'])}-{p['pada']}</td><td>{html.escape(term_label('dignity', p['dignity']['status']))}</td>"
+        f"<td>{L('retro_abbr') if p['retrograde'] else ''}{' ' + L('combust_abbr') if p['combust'] else ''}</td></tr>"
+        for p in v["planets"])
+    planets = (f'<h3>{L("vp.chart")}</h3><table class="data"><thead><tr>'
+               f'{_th("planet", "sign", "degree", "house", "nakshatra", "dignity", "flags")}</tr></thead>'
                f'<tbody>{prow}</tbody></table>')
-    off = "".join(f"<tr><td>{o}</td><td>{p}</td></tr>" for o, p in v["panchadhikaris"].items())
+    off = "".join(f"<tr><td>{term_label('office', o)}</td><td>{_P(p)}</td></tr>" for o, p in v["panchadhikaris"].items())
     crow = "".join(
-        f"<tr><td>{c['planet']}</td><td>{', '.join(c['offices'])}</td><td>{c['house_in_varsha']}</td>"
-        f"<td>{c['aspect_to_lagna'] or 'none'}</td><td>{c['pancha_vargiya_bala']:.2f}</td></tr>" for c in v["candidates"])
-    offices = ('<h3>Panchadhikaris &amp; Year lord</h3><table class="data"><thead><tr><th>Office</th><th>Planet</th>'
+        f"<tr><td>{_P(c['planet'])}</td><td>{', '.join(term('office', o) for o in c['offices'])}</td><td>{c['house_in_varsha']}</td>"
+        f"<td>{_lab(c['aspect_to_lagna'] or 'none')}</td><td>{c['pancha_vargiya_bala']:.2f}</td></tr>" for c in v["candidates"])
+    offices = (f'<h3>{L("vp.offices")}</h3><table class="data"><thead><tr>{_th("office", "planet")}'
                f'</tr></thead><tbody>{off}</tbody></table>'
-               '<table class="data"><thead><tr><th>Candidate</th><th>Offices</th><th>House</th>'
-               f'<th>Tajika aspect to Lagna</th><th>Pancha-Vargiya Bala</th></tr></thead><tbody>{crow}</tbody></table>')
+               f'<table class="data"><thead><tr>{_th("candidate", "offices", "house", "tajika_aspect", "pvb")}'
+               f'</tr></thead><tbody>{crow}</tbody></table>')
     brow = "".join(
-        f"<tr><td>{n}</td>" + "".join(f"<td>{b[c]:.2f}</td>" for c in ("kshetra", "uchcha", "hadda", "drekkana", "navamsha"))
-        + f"<td>{b['total']:.2f}</td><td><strong>{b['bala']:.2f}</strong></td><td>{b['class']}</td></tr>"
+        f"<tr><td>{_P(n)}</td>" + "".join(f"<td>{b[c]:.2f}</td>" for c in ("kshetra", "uchcha", "hadda", "drekkana", "navamsha"))
+        + f"<td>{b['total']:.2f}</td><td><strong>{b['bala']:.2f}</strong></td><td>{term_label('bala_class', b['class'])}</td></tr>"
         for n, b in v["pancha_vargiya_bala"].items())
-    bala = ('<h3>Pancha-Vargiya Bala</h3><table class="data"><thead><tr><th>Planet</th><th>Kshetra</th><th>Uchcha</th>'
-            '<th>Hadda</th><th>Drekkana</th><th>Navamsha</th><th>Total</th><th>Bala (/4)</th><th>Class</th></tr></thead>'
+    bala = (f'<h3>{L("vp.pvb")}</h3><table class="data"><thead><tr>'
+            f'{_th("planet", "kshetra", "uchcha", "hadda", "drekkana", "navamsha", "total", "bala4", "class")}</tr></thead>'
             f'<tbody>{brow}</tbody></table>')
     mrow = "".join(
-        f"<tr{' style=\"background:#fbf3dc\"' if m['current'] else ''}><td>{m['lord']}</td><td>{m['start']}</td>"
+        f"<tr{' style=\"background:#fbf3dc\"' if m['current'] else ''}><td>{_P(m['lord'])}</td><td>{m['start']}</td>"
         f"<td>{m['end']}</td><td>{m['days']:.1f}</td></tr>" for m in v["mudda_dasha"])
-    mudda = ('<h3>Mudda Dasha</h3><table class="data"><thead><tr><th>Lord</th><th>From</th><th>To</th><th>Days</th>'
+    mudda = (f'<h3>{L("vp.mudda")}</h3><table class="data"><thead><tr>{_th("lord", "from", "to", "days")}'
              f'</tr></thead><tbody>{mrow}</tbody></table>'
-             f'<p class="small">{html.escape(v["conventions"])} Varshaphal is the Tajika system, a later tradition '
-             'used alongside Parashari astrology, not part of BPHS.</p>')
-    return (f'<div class="section page-break"><h2>Varshaphal (Annual Chart)</h2>'
+             f'<p class="small">{html.escape(v["conventions"])} {L("vp.tajika_note")}</p>')
+    return (f'<div class="section page-break"><h2>{L("vp.title")}</h2>'
             f'<table class="data">{facts_html}</table>{planets}{offices}{bala}{mudda}</div>')
 
 
@@ -430,48 +479,46 @@ def _gochar(k: dict) -> str:
         return ""
     rows = []
     for p in g["planets"]:
-        bav = "&ndash;" if p["bav_bindus"] is None else f"{p['bav_bindus']} ({p['bav_grade']})"
+        bav = "&ndash;" if p["bav_bindus"] is None else f"{p['bav_bindus']} ({_lab(p['bav_grade'])})"
         kak = ("&ndash;" if p.get("kakshya_lord") is None else
-               f"{p['kakshya_lord']} {'&#10003;' if p['kakshya_bindu'] else '&#10007;'}")
-        vedha = f" by {', '.join(p['vedha_by'])}" if p["vedha_by"] else ""
+               f"{P(p['kakshya_lord'])} {'&#10003;' if p['kakshya_bindu'] else '&#10007;'}")
+        vedha = L("gc.vedha_by", planets=", ".join(P(x) for x in p['vedha_by'])) if p["vedha_by"] else ""
         col = _VERDICT_COLOR.get(p["verdict"], "")
         rows.append(
-            f"<tr><td>{p['planet']}</td><td>{p['sign']} {p['degree']:.2f}&deg;{' R' if p['retrograde'] else ''}</td>"
+            f"<tr><td>{_P(p['planet'])}</td><td>{S(p['sign'])} {p['degree']:.2f}&deg;{' ' + L('retro_abbr') if p['retrograde'] else ''}</td>"
             f"<td>{p['house_from_moon']}</td><td>{p['house_from_lagna']}</td>"
-            f"<td>{html.escape(p['classical'])}{html.escape(vedha)}</td><td>{bav}</td><td>{p['sav']}</td>"
-            f"<td>{kak}</td><td style=\"color:{col};font-weight:600\">{p['verdict']}</td></tr>")
+            f"<td>{html.escape(_lab(p['classical']))}{html.escape(vedha)}</td><td>{bav}</td><td>{p['sav']}</td>"
+            f"<td>{kak}</td><td style=\"color:{col};font-weight:600\">{_lab(p['verdict'])}</td></tr>")
     ref = g["reference"]
-    table = ('<table class="data"><thead><tr><th>Planet</th><th>Transit</th><th>From Moon</th><th>From Lagna</th>'
-             '<th>Classical (Vedha)</th><th>Own BAV</th><th>SAV</th><th>Kakshya</th><th>Verdict</th></tr></thead>'
+    table = (f'<table class="data"><thead><tr>'
+             f'{_th("planet", "transit", "from_moon", "from_lagna", "classical_vedha", "own_bav", "sav", "kakshya", "verdict")}</tr></thead>'
              f'<tbody>{"".join(rows)}</tbody></table>'
-             f'<p class="small">Positions on {g["as_of"]}, counted from the natal Moon ({ref["moon_sign"]}) and '
-             f'Lagna ({ref["lagna_sign"]}). Own BAV: the transiting planet\'s natal bindus in that sign (4+ helpful). '
-             'Kakshya: &#10003; when the lord of the 3&deg;45&prime; sub-division gave a bindu.</p>')
+             f'<p class="small">{L("gc.note", asof=g["as_of"], moon=S(ref["moon_sign"]), lagna=S(ref["lagna_sign"]))}</p>')
     sat = g["saturn"]
 
     def spans(ws: list[dict]) -> str:
-        return ", ".join(f"{w['from'] or 'before birth'} to {w['to'] or 'later'}"
-                         + (" <strong>(now)</strong>" if w["current"] else "") for w in ws) or "none"
+        return ", ".join(L("gc.span", frm=w['from'] or L('gc.before_birth'), to=w['to'] or L('gc.later'))
+                         + (f" <strong>{L('gc.now')}</strong>" if w["current"] else "") for w in ws) or _lab("none")
     sade_rows = "".join(
         f"<tr><td>{w['from'] or '&ndash;'}</td><td>{w['to'] or '&ndash;'}</td><td>"
-        + "; ".join(f"{ph['phase']}: {ph['from']} to {ph['to']}" for ph in w["phases"])
-        + f"</td><td>{'now' if w['current'] else ''}</td></tr>" for w in sat["sade_sati"])
-    saturn = (f'<h3>Saturn cycles</h3><p>Current status: <strong>{sat["status"]}</strong> '
-              f'(Saturn in house {sat["house_from_moon"]} from the Moon).</p>'
-              '<table class="data"><thead><tr><th>Sade Sati from</th><th>To</th><th>Phases</th><th></th></tr></thead>'
+        + "; ".join(f"{_lab(ph['phase'])}: " + L("gc.span", frm=ph['from'], to=ph['to']) for ph in w["phases"])
+        + f"</td><td>{L('gc.now_plain') if w['current'] else ''}</td></tr>" for w in sat["sade_sati"])
+    saturn = (f'<h3>{L("gc.saturn")}</h3><p>'
+              + L("gc.status", status=_lab(sat["status"]), house=sat["house_from_moon"]) + '</p>'
+              f'<table class="data"><thead><tr>{_th("sade_from", "to", "phases")}<th></th></tr></thead>'
               f'<tbody>{sade_rows}</tbody></table>'
-              f'<p class="small">Kantaka (Ardhashtama) Shani: {spans(sat["kantaka_shani"])}. '
-              f'Ashtama Shani: {spans(sat["ashtama_shani"])}.</p>')
+              f'<p class="small">{_lab("Kantaka (Ardhashtama) Shani")}: {spans(sat["kantaka_shani"])}. '
+              f'{_lab("Ashtama Shani")}: {spans(sat["ashtama_shani"])}.</p>')
     up = "".join(
-        f"<tr><td>{u['date']}</td><td>{u['planet']}</td><td>{u['sign']}</td><td>{u['house_from_moon']}</td>"
-        f"<td>{'favourable' if u['favourable_house'] else 'unfavourable'}</td>"
+        f"<tr><td>{u['date']}</td><td>{_P(u['planet'])}</td><td>{_S(u['sign'])}</td><td>{u['house_from_moon']}</td>"
+        f"<td>{_lab('favourable' if u['favourable_house'] else 'unfavourable')}</td>"
         f"<td>{u.get('bav_bindus', '&ndash;')}</td><td>{u['sav']}</td></tr>" for u in g["upcoming_ingresses"])
-    upcoming = ('<h3>Upcoming sign changes (Jupiter, Saturn, Rahu, Ketu)</h3><table class="data"><thead><tr>'
-                '<th>Date</th><th>Planet</th><th>Enters</th><th>From Moon</th><th>Gochar</th><th>Own BAV</th>'
-                f'<th>SAV</th></tr></thead><tbody>{up}</tbody></table>')
-    dbl = ", ".join(str(h) for h in g["double_transit_houses"]) or "none"
-    return (f'<div class="section page-break"><h2>Gochar (Transits) with Ashtakavarga</h2>{table}'
-            f'<p>Double transit (Jupiter and Saturn both influencing, from the Lagna): houses <strong>{dbl}</strong>.</p>'
+    upcoming = (f'<h3>{L("gc.upcoming")}</h3><table class="data"><thead><tr>'
+                f'{_th("date", "planet", "enters", "from_moon", "gochar", "own_bav", "sav")}'
+                f'</tr></thead><tbody>{up}</tbody></table>')
+    dbl = ", ".join(str(h) for h in g["double_transit_houses"]) or _lab("none")
+    return (f'<div class="section page-break"><h2>{L("gc.title")}</h2>{table}'
+            f'<p>{L("gc.double", houses=dbl)}</p>'
             f'{saturn}{upcoming}<p class="small">{html.escape(g["conventions"])}</p></div>')
 
 
@@ -483,86 +530,90 @@ def _jaimini(k: dict) -> str:
     if not j:
         return ""
     esc = html.escape
+    now = f" {L('gc.now')}"
+
+    def names(ps: list[str], empty_key: str) -> str:
+        return ", ".join(P(p) for p in ps) or L(empty_key)
     krow = "".join(
-        f"<tr><td><strong>{c['symbol']}</strong> {c['karaka']}</td><td>{c['planet']}</td>"
+        f"<tr><td><strong>{c['symbol']}</strong> {term_label('karaka', c['karaka'])}</td><td>{_P(c['planet'])}</td>"
         f"<td>{c['advancement']:.2f}&deg;</td><td>{esc(c['signifies'])}</td></tr>" for c in j["chara_karakas"])
     km = j["karakamsa"]
-    karakas = ('<h3>Chara Karakas</h3><table class="data"><thead><tr><th>Karaka</th><th>Planet</th>'
-               f'<th>Advancement in sign</th><th>Signifies</th></tr></thead><tbody>{krow}</tbody></table>'
-               f'<p class="small">Karakamsa (Atma Karaka {km["atmakaraka"]}\'s navamsha): <strong>{km["sign"]}</strong>, '
-               f'house {km["house_in_d9"]} of D9; occupants: {", ".join(km["d9_occupants"]) or "none"}. '
-               f'12th from Karakamsa ({km["twelfth_from_karakamsa"]}): '
-               f'{", ".join(km["twelfth_occupants"]) or "empty"}. Rahu\'s advancement is counted from the sign\'s end.</p>')
+    karakas = (f'<h3>{L("jm.karakas")}</h3><table class="data"><thead><tr>'
+               f'{_th("karaka", "planet", "advancement", "signifies")}</tr></thead><tbody>{krow}</tbody></table>'
+               '<p class="small">' + L(
+                   "jm.karakamsa", ak=P(km["atmakaraka"]), sign=S(km["sign"]), house=km["house_in_d9"],
+                   occ=names(km["d9_occupants"], "jm.none"), twelfth=S(km["twelfth_from_karakamsa"]),
+                   occ12=names(km["twelfth_occupants"], "jm.empty")) + '</p>')
 
     ap = j["arudha_padas"]
     charts = list(ap)
     arow = "".join(
         f"<tr><td><strong>{key}</strong> <span class=\"small\">{esc(ap['D1'][key]['signifies'])}</span></td>"
-        + "".join(f"<td>{ap[c][key]['sign']} ({ap[c][key]['house']})</td>" for c in charts) + "</tr>"
+        + "".join(f"<td>{S(ap[c][key]['sign'])} ({ap[c][key]['house']})</td>" for c in charts) + "</tr>"
         for key in ap["D1"])
     al = ap["D1"]["AL"]
-    gains = "; ".join(f"{h}: {', '.join(ps) or 'empty'}" for h, ps in al.get("houses_from_al", {}).items())
-    arudhas = ('<h3>Arudha Padas</h3><table class="data"><thead><tr><th>Pada</th>'
+    gains = "; ".join(f"{h}: {names(ps, 'jm.empty')}" for h, ps in al.get("houses_from_al", {}).items())
+    arudhas = (f'<h3>{L("jm.arudhas")}</h3><table class="data"><thead><tr>{_th("pada")}'
                + "".join(f"<th>{c}</th>" for c in charts)
                + f'</tr></thead><tbody>{arow}</tbody></table>'
-               f'<p class="small">Sign (house from that chart\'s Lagna). AL in D1 holds '
-               f'{", ".join(al.get("occupants", [])) or "no planet"}; from AL, {gains}.</p>')
+               f'<p class="small">{L("jm.arudha_note", occ=names(al.get("occupants", []), "jm.no_planet"), gains=gains)}</p>')
 
     sl = j["special_lagnas"]
     lrow = "".join(
-        f"<tr><td><strong>{key}</strong></td><td>{sl[key]['sign']} {sl[key]['degree']:.2f}&deg;</td>"
+        f"<tr><td><strong>{key}</strong></td><td>{S(sl[key]['sign'])} {sl[key]['degree']:.2f}&deg;</td>"
         f"<td>{sl[key]['house']}</td><td>{esc(sl[key]['signifies'])}</td></tr>" for key in ("HL", "GL", "SL"))
     y = j["yogada"]
 
     def ylist(rows: list[dict]) -> str:
-        return "".join(f"<li><strong>{r['planet']}</strong>: {esc(r['basis'])}</li>" for r in rows) or "<li>None.</li>"
+        return "".join(f"<li><strong>{_P(r['planet'])}</strong>: {esc(r['basis'])}</li>" for r in rows) or f"<li>{L('jm.none_item')}</li>"
     notes = "".join(f'<p class="small">{esc(y[n])}</p>' for n in ("wealth_HL_note", "power_GL_note") if y.get(n))
-    lagnas = ('<h3>Special Lagnas &amp; Yogada</h3><table class="data"><thead><tr><th>Lagna</th><th>Position</th>'
-              f'<th>House</th><th>Signifies</th></tr></thead><tbody>{lrow}</tbody></table>'
-              f'<p class="small">Sunrise {sl["sunrise_local"].replace("T", " ")} local (upper limb), Sun at '
-              f'{sl["sun_at_sunrise"]:.2f}&deg;, {sl["minutes_from_sunrise"]:.1f} minutes before birth. '
-              'HL moves 30&deg; an hour and GL 30&deg; per 24 minutes from the Sun at sunrise; SL adds the Moon\'s '
-              'traversed fraction of its nakshatra to the Lagna.</p>'
-              f'<p><strong>Wealth Yogada (HL and Lagna)</strong></p><ul>{ylist(y["wealth_HL"])}</ul>'
-              f'<p><strong>Power Yogada (GL and Lagna)</strong></p><ul>{ylist(y["power_GL"])}</ul>'
+    lagnas = (f'<h3>{L("jm.lagnas")}</h3><table class="data"><thead><tr>{_th("lagna", "position", "house", "signifies")}'
+              f'</tr></thead><tbody>{lrow}</tbody></table>'
+              '<p class="small">' + L(
+                  "jm.sunrise", at=sl["sunrise_local"].replace("T", " "), sun=format(sl["sun_at_sunrise"], ".2f"),
+                  mins=format(sl["minutes_from_sunrise"], ".1f")) + '</p>'
+              f'<p><strong>{L("jm.wealth")}</strong></p><ul>{ylist(y["wealth_HL"])}</ul>'
+              f'<p><strong>{L("jm.power")}</strong></p><ul>{ylist(y["power_GL"])}</ul>'
               f'{notes}<p class="small">{esc(y["rule"])}</p>')
 
     nd = j["narayana_dasa"]
+
+    def flags(fs: list[str]) -> str:
+        return ', '.join(_flag(f) for f in fs) or '&ndash;'
     drow = "".join(
-        f"<tr{_NOW if p['is_current'] else ''}><td>{p['sign']}{' (now)' if p['is_current'] else ''}</td>"
+        f"<tr{_NOW if p['is_current'] else ''}><td>{_S(p['sign'])}{now if p['is_current'] else ''}</td>"
         f"<td>{p['house_from_lagna']}</td><td>{p['years']}</td><td>{p['cycle']}</td><td>{p['start'][:10]}</td>"
-        f"<td>{p['end'][:10]}</td><td>{', '.join(p['flags']) or '&ndash;'}</td></tr>" for p in nd["periods"])
+        f"<td>{p['end'][:10]}</td><td>{flags(p['flags'])}</td></tr>" for p in nd["periods"])
     cur = next((p for p in nd["periods"] if p["is_current"]), None)
     antar = ""
     if cur:
         arow2 = "".join(
-            f"<tr{_NOW if a['is_current'] else ''}><td>{a['sign']}{' (now)' if a['is_current'] else ''}</td>"
-            f"<td>{a['start'][:10]}</td><td>{a['end'][:10]}</td><td>{', '.join(a['flags']) or '&ndash;'}</td></tr>"
+            f"<tr{_NOW if a['is_current'] else ''}><td>{_S(a['sign'])}{now if a['is_current'] else ''}</td>"
+            f"<td>{a['start'][:10]}</td><td>{a['end'][:10]}</td><td>{flags(a['flags'])}</td></tr>"
             for a in cur["antardashas"])
-        antar = (f'<h3>Antardashas of the {cur["sign"]} dasa</h3><table class="data"><thead><tr><th>Sign</th>'
-                 f'<th>From</th><th>To</th><th>Flags</th></tr></thead><tbody>{arow2}</tbody></table>')
-    narayana = (f'<h3>Narayana Dasa</h3><p>Starts from <strong>{nd["seed"]}</strong> ({nd["seed_is"]}), '
-                f'running {nd["direction"]}. Two cycles of twelve signs.</p>'
-                '<table class="data"><thead><tr><th>Dasa sign</th><th>House</th><th>Years</th><th>Cycle</th>'
-                f'<th>From</th><th>To</th><th>Flags</th></tr></thead><tbody>{drow}</tbody></table>{antar}'
-                '<p class="small">Flags: the sign holds or rasi-aspects the arudha or lagna named. A10 favours career, '
-                'UL marriage, GL power and promotion, HL wealth, AL status.</p>')
+        antar = (f'<h3>{L("jm.antar", sign=S(cur["sign"]))}</h3><table class="data"><thead><tr>'
+                 f'{_th("sign", "from", "to", "flags")}</tr></thead><tbody>{arow2}</tbody></table>')
+    narayana = (f'<h3>{L("jm.narayana")}</h3><p>'
+                + L("jm.nd_start", seed=S(nd["seed"]), seed_is=_lab(nd["seed_is"]), direction=_lab(nd["direction"]))
+                + '</p>'
+                f'<table class="data"><thead><tr>{_th("dasa_sign", "house", "years", "cycle", "from", "to", "flags")}'
+                f'</tr></thead><tbody>{drow}</tbody></table>{antar}'
+                f'<p class="small">{L("jm.flags_note")}</p>')
 
-    return (f'<div class="section page-break"><h2>Jaimini (P.V.R. Narasimha Rao)</h2>'
+    return (f'<div class="section page-break"><h2>{L("jm.title")}</h2>'
             f'{karakas}{arudhas}{lagnas}{narayana}<p class="small">{esc(j["note"])}</p></div>')
 
 
 def _varshaphal_ai(md: str | None) -> str:
     if not md:
         return ""
-    return (f'<div class="section page-break"><h2>Varshaphal — AI Synthesis</h2>'
-            f'<p class="small">Period-by-period reading of the Tajika year through its Mudda Dasha '
-            f'periods; every date comes from the computed chart.</p>{_md(md)}</div>')
+    return (f'<div class="section page-break"><h2>{L("ai.varsha_title")}</h2>'
+            f'<p class="small">{L("ai.varsha_note")}</p>{_md(md)}</div>')
 
 
 def _predictions(k: dict, md: str | None) -> str:
     if md:
-        return (f'<div class="section page-break"><h2>Detailed Parashara Hora Horoscope Report</h2>'
+        return (f'<div class="section page-break"><h2>{L("ai.report_title")}</h2>'
                 f'{_md(md)}</div>')
     preds = k.get("predictions", {})
     areas = preds.get("areas", {})
@@ -572,12 +623,13 @@ def _predictions(k: dict, md: str | None) -> str:
     for area, lines in areas.items():
         items = "".join(f"<li>{html.escape(l)}</li>" for l in lines)
         blocks.append(f'<div class="area"><h3>{html.escape(area)}</h3><ul>{items}</ul></div>')
-    return f'<div class="section page-break"><h2>Parashara Predictions</h2>{"".join(blocks)}</div>'
+    return f'<div class="section page-break"><h2>{L("pred.title")}</h2>{"".join(blocks)}</div>'
 
 
 def _remedies(k: dict, md: str | None) -> str:
+    title = L("rem.title")
     if md:
-        return f'<div class="section page-break"><h2>Remedies (Upayas)</h2>{_md(md)}</div>'
+        return f'<div class="section page-break"><h2>{title}</h2>{_md(md)}</div>'
     r = k.get("remedies")
     if not r:
         return ""
@@ -585,44 +637,45 @@ def _remedies(k: dict, md: str | None) -> str:
     frows = []
     for pl, fn in r["functional"].items():
         cls = "yk" if fn["is_yogakaraka"] else ("ben" if fn["nature"] == "Benefic" else ("mal" if fn["nature"] == "Malefic" else ""))
-        label = fn["nature"] + (" / Maraka" if fn["is_maraka"] else "")
-        frows.append(f'<tr><td>{pl}</td><td><span class="chip {cls}">{label}</span></td>'
+        label = term_label("nature", fn["nature"]) + (f" / {term_label('badge', 'Maraka')}" if fn["is_maraka"] else "")
+        frows.append(f'<tr><td>{_P(pl)}</td><td><span class="chip {cls}">{label}</span></td>'
                      f'<td>{", ".join(str(h) for h in fn["owned_houses"]) or "—"}</td></tr>')
-    func_tbl = (f'<h3>Functional nature (for {html.escape(r["lagna"])} Lagna)</h3>'
-                f'<table class="data"><thead><tr><th>Planet</th><th>Nature</th><th>Owns houses</th></tr></thead>'
+    func_tbl = (f'<h3>{L("rem.functional", lagna=html.escape(S(r["lagna"])))}</h3>'
+                f'<table class="data"><thead><tr>{_th("planet", "nature", "owns_houses")}</tr></thead>'
                 f'<tbody>{"".join(frows)}</tbody></table>')
 
     mantra_items = "".join(
-        f'<li><strong>{m["planet"]}</strong> ({m["deity"]}) — <em>{html.escape(m["beej_mantra"])}</em>. '
+        f'<li><strong>{_P(m["planet"])}</strong> ({m["deity"]}) — <em>{html.escape(m["beej_mantra"])}</em>. '
         f'{html.escape(m["when"])}. <span class="small">{html.escape(m["reason"])}</span></li>'
-        for m in r["mantras"]) or "<li>No planet strongly indicated for mantra remedies.</li>"
+        for m in r["mantras"]) or f'<li>{L("rem.no_mantra")}</li>'
 
     daana_items = "".join(
-        f'<li><strong>{d["planet"]}</strong>: donate {html.escape(d["items"])} on {html.escape(d["day"])}. '
-        f'<span class="small">{html.escape(d["reason"])}</span></li>'
-        for d in r["daana"]) or "<li>No specific charity strongly indicated.</li>"
+        f'<li><strong>{_P(d["planet"])}</strong>: '
+        + L("rem.donate", items=html.escape(d["items"]), day=html.escape(d["day"]))
+        + f' <span class="small">{html.escape(d["reason"])}</span></li>'
+        for d in r["daana"]) or f'<li>{L("rem.no_daana")}</li>'
 
     gem_rec = "".join(
-        f'<li><strong>{g["planet"]} — {html.escape(g["stone"])}</strong>{" ★" if g["priority"] else ""}: '
-        f'{html.escape(g["metal"])}, {html.escape(g["finger"])}, wear on {html.escape(g["day"])}. '
-        f'<span class="small">{html.escape(g["reason"])}</span></li>'
-        for g in r["gemstones"]["recommended"]) or "<li>No gemstone strongly indicated.</li>"
+        f'<li><strong>{_P(g["planet"])} — {html.escape(g["stone"])}</strong>{" ★" if g["priority"] else ""}: '
+        + L("rem.wear", metal=html.escape(g["metal"]), finger=html.escape(g["finger"]), day=html.escape(g["day"]))
+        + f' <span class="small">{html.escape(g["reason"])}</span></li>'
+        for g in r["gemstones"]["recommended"]) or f'<li>{L("rem.no_gem")}</li>'
 
     gem_caut = "".join(
-        f'<li><strong>Avoid {html.escape(g["stone"])} ({g["planet"]})</strong>: '
+        f'<li><strong>{L("rem.avoid", stone=html.escape(g["stone"]), planet=_P(g["planet"]))}</strong>: '
         f'<span class="small">{html.escape(g["reason"])}</span></li>'
-        for g in r["gemstones"]["cautions"]) or "<li>None.</li>"
+        for g in r["gemstones"]["cautions"]) or f'<li>{L("rem.none")}</li>'
 
     notes = "".join(f"<li>{html.escape(n)}</li>" for n in r.get("notes", []))
 
     return f"""
-    <div class="section page-break"><h2>Remedies (Upayas)</h2>
+    <div class="section page-break"><h2>{title}</h2>
       {func_tbl}
-      <h3>Mantras &amp; Worship</h3><ul>{mantra_items}</ul>
-      <h3>Daana (Charity)</h3><ul>{daana_items}</ul>
-      <h3>Gemstones — Recommended (functional benefics)</h3><ul>{gem_rec}</ul>
-      <h3>Gemstones — Cautions (functional malefics / marakas)</h3><ul>{gem_caut}</ul>
-      <h3>Notes</h3><ul>{notes}</ul>
+      <h3>{L("rem.mantras")}</h3><ul>{mantra_items}</ul>
+      <h3>{L("rem.daana")}</h3><ul>{daana_items}</ul>
+      <h3>{L("rem.gems_rec")}</h3><ul>{gem_rec}</ul>
+      <h3>{L("rem.gems_caut")}</h3><ul>{gem_caut}</ul>
+      <h3>{L("rem.notes")}</h3><ul>{notes}</ul>
     </div>"""
 
 
@@ -650,7 +703,7 @@ def build_report_html(
         "" if predictions_markdown else _remedies(kundali, remedies_markdown),
     ]
     disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'
-                  'Predictions and remedies reflect classical Jyotisha tradition, offered for reflection '
-                  'and cultural interest — not deterministic forecasts or professional advice.</p>')
-    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{_CSS}</style></head>
+                  f'{L("disclaimer")}</p>')
+    css = _CSS.replace("__FOOTER__", f'"{L("footer.prefix")}" counter(page) "{L("footer.of")}" counter(pages)')
+    return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{css}</style></head>
     <body>{''.join(sections)}{disclaimer}</body></html>"""

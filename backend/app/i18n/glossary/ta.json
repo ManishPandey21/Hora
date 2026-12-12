@@ -229,6 +229,15 @@
   "aspected": "பார்வை பெற்றது",
   "Active Now": "இப்போது செயலில்",
   "Strong — Awaiting Season": "வலுவானது — காலத்திற்குக் காத்திருப்பு",
-  "Softened — Awaiting Season": "மென்மையானது — காலத்திற்குக் காத்திருப்பு"
+  "Softened — Awaiting Season": "மென்மையானது — காலத்திற்குக் காத்திருப்பு",
+  "conjunction": "சேர்க்கை",
+  "friendly (sextile)": "நட்பு (ஷஷ்ட/திருதீய பார்வை)",
+  "friendly (trine)": "நட்பு (திரிகோணம்)",
+  "inimical (square)": "பகை (கேந்திரம்)",
+  "inimical (opposition)": "பகை (சப்தமம்)",
+  "lagna": "லக்னம்",
+  "7th house": "7ஆம் பாவம்",
+  "forward": "முன்னோக்கி (வரிசைப்படி)",
+  "backward": "பின்னோக்கி (தலைகீழ் வரிசை)"
  }
 }

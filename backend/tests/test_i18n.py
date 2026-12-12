@@ -90,3 +90,19 @@ def test_request_rejects_unknown_lang():
     from pydantic import ValidationError
     with pytest.raises(ValidationError):
         _req("fr")
+
+
+def test_report_renders_in_every_language_with_bracketed_terms():
+    import json
+    from datetime import datetime
+    from app.engine.kundali import build_kundali
+    from app import report
+    from app.i18n import LANGS, set_lang
+    expect = {"hi": "गुरु (Jupiter)", "te": "(Jupiter)", "ta": "(Jupiter)", "kn": "(Jupiter)"}
+    for lang in LANGS:
+        set_lang(lang)
+        k = build_kundali(name="x", birth_dt_utc=datetime(1979, 11, 21, 1, 21), lat=18.67, lon=81.19,
+                          tz_offset_hours=5.5, place_label="p", asof_utc=datetime(2026, 12, 12))
+        k = json.loads(json.dumps(k, default=str))
+        h = report.build_report_html(k, chart_style="south", rectified=True)
+        assert "Planetary Positions" in h if lang == "en" else expect[lang] in h

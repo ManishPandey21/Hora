@@ -229,6 +229,15 @@
   "aspected": "దృష్టి పొందింది",
   "Active Now": "ఇప్పుడు క్రియాశీలం",
   "Strong — Awaiting Season": "బలమైనది — సమయం కోసం",
-  "Softened — Awaiting Season": "మెత్తబడినది — సమయం కోసం"
+  "Softened — Awaiting Season": "మెత్తబడినది — సమయం కోసం",
+  "conjunction": "యుతి",
+  "friendly (sextile)": "మిత్ర (షష్ఠ/తృతీయ దృష్టి)",
+  "friendly (trine)": "మిత్ర (త్రికోణ)",
+  "inimical (square)": "శత్రు (కేంద్ర)",
+  "inimical (opposition)": "శత్రు (సప్తమ)",
+  "lagna": "లగ్నం",
+  "7th house": "సప్తమ భావం",
+  "forward": "ముందుకు (క్రమంగా)",
+  "backward": "వెనుకకు (విలోమ క్రమం)"
  }
 }

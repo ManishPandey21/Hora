@@ -229,6 +229,15 @@
   "aspected": "दृष्ट",
   "Active Now": "अभी सक्रिय",
   "Strong — Awaiting Season": "प्रबल — समय की प्रतीक्षा",
-  "Softened — Awaiting Season": "मंद — समय की प्रतीक्षा"
+  "Softened — Awaiting Season": "मंद — समय की प्रतीक्षा",
+  "conjunction": "युति",
+  "friendly (sextile)": "मित्र (षष्ठ/तृतीय दृष्टि)",
+  "friendly (trine)": "मित्र (त्रिकोण)",
+  "inimical (square)": "शत्रु (केंद्र)",
+  "inimical (opposition)": "शत्रु (सप्तम)",
+  "lagna": "लग्न",
+  "7th house": "सप्तम भाव",
+  "forward": "सीधी गति (क्रम से)",
+  "backward": "उल्टी गति (विपरीत क्रम)"
  }
 }

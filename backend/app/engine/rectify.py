@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 
 from . import core, vargas, dasha, constants as C
 from . import kundali as kundali_engine
+from ..i18n import t, planet as P
 
 # Event -> classical significators: karaka planets, relevant houses, key varga.
 EVENT_RULES: dict[str, dict] = {
@@ -80,13 +81,13 @@ def _score_candidate(kundali: dict, events, birth_utc: datetime) -> tuple[float,
         if relevant:
             if ad in relevant:
                 points += 2.0
-                matched.append(f"{ad} Antardasha lord is a significator")
+                matched.append(t("rect.ad_sig", planet=P(ad)))
             if md in relevant:
                 points += 1.0
-                matched.append(f"{md} Mahadasha lord is a significator")
+                matched.append(t("rect.md_sig", planet=P(md)))
         else:
             # Custom event: no house rule -> neutral, slight credit for any match later.
-            matched.append("custom event (no classical rule applied)")
+            matched.append(t("rect.custom"))
         total += points
         fits.append({
             "type": ev.type, "date": ev.date,

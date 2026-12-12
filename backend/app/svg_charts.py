@@ -6,6 +6,7 @@ Mirrors the frontend KundaliChart geometry so the PDF matches the web UI.
 from __future__ import annotations
 
 from .engine import constants as C
+from .i18n import get_lang, term, t
 
 ABBR = {
     "Sun": "Su", "Moon": "Mo", "Mars": "Ma", "Mercury": "Me", "Jupiter": "Ju",
@@ -28,11 +29,21 @@ SOUTH_CELL = {
 }
 
 
+def _abbr(n: str) -> str:
+    if get_lang() == "en":
+        return ABBR.get(n, n[:2])
+    return term("planet_abbr", n)
+
+
+def _sign_abbr(si: int) -> str:
+    return SIGN_ABBR[si] if get_lang() == "en" else term("sign", C.SIGNS[si])
+
+
 def _planet_tspans(names: list[str]) -> str:
     out = []
     for i, n in enumerate(names):
         sep = " " if i > 0 else ""
-        out.append(f'<tspan fill="{COLOR.get(n, "#1e1b4b")}">{sep}{ABBR.get(n, n[:2])}</tspan>')
+        out.append(f'<tspan fill="{COLOR.get(n, "#1e1b4b")}">{sep}{_abbr(n)}</tspan>')
     return "".join(out)
 
 
@@ -82,11 +93,11 @@ def chart_svg(style: str, lagna_sign: int, placements: list[dict], title: str = 
         if lc:
             r, c = lc
             body.append(f'<line x1="{c*cs+4}" y1="{r*cs+4}" x2="{c*cs+22}" y2="{r*cs+22}" stroke="#c25e2a" stroke-width="1.5"/>')
-        body.append('<text x="160" y="165" text-anchor="middle" font-size="11" fill="#b08d3f">South Indian</text>')
+        body.append('<text x="160" y="165" text-anchor="middle" font-size="11" fill="#b08d3f">' + t("pdf.south_indian") + '</text>')
         for si, (r, c) in SOUTH_CELL.items():
             cx = c * cs + cs / 2
             cy = r * cs + cs / 2
-            body.append(f'<text x="{c*cs+6}" y="{r*cs+14}" font-size="8" fill="#b08d3f">{SIGN_ABBR[si]}</text>')
+            body.append(f'<text x="{c*cs+6}" y="{r*cs+14}" font-size="8" fill="#b08d3f">{_sign_abbr(si)}</text>')
             body.append(_stacked_text(by_sign.get(si, []), cx, cy + 4))
 
     title_html = (f'<div style="text-align:center;font-size:10px;letter-spacing:1px;'
