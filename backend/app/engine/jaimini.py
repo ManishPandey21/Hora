@@ -264,9 +264,9 @@ def compute_jaimini(*, jd: float, lat: float, lon_geo: float, tz: float, positio
         "sunrise_local": (rise_dt + timedelta(hours=tz)).replace(microsecond=0).isoformat(),
         "sun_at_sunrise": round(sun_rise, 4),
         "minutes_from_sunrise": round(minutes, 2),
-        "HL": {**_point(sp["hl"], lagna), "signifies": "wealth"},
-        "GL": {**_point(sp["gl"], lagna), "signifies": "power, authority, fame"},
-        "SL": {**_point(sp["sl"], lagna), "signifies": "prosperity, Lakshmi"},
+        "HL": {**_point(sp["hl"], lagna), "signifies": t("jaimini.sl.HL")},
+        "GL": {**_point(sp["gl"], lagna), "signifies": t("jaimini.sl.GL")},
+        "SL": {**_point(sp["sl"], lagna), "signifies": t("jaimini.sl.SL")},
     }
 
     def yogadas(ref: str) -> list[dict]:
