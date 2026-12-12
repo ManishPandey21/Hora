@@ -188,3 +188,22 @@ def test_glossaries_match_frontend(lang):
     back = Path(i18n.__file__).parent / "glossary" / f"{lang}.json"
     front = Path(__file__).resolve().parents[2] / "frontend" / "src" / "i18n" / "glossary" / f"{lang}.json"
     assert json.loads(front.read_text(encoding="utf-8")) == json.loads(back.read_text(encoding="utf-8"))
+
+
+def test_pdf_export_accepts_native_script_name(monkeypatch):
+    from app import main
+    monkeypatch.setattr(main.pdf_render, "render_pdf", lambda html_str: b"%PDF-1.4 stub")
+    k = _full_chart("hi")
+    k["meta"]["name"] = "राम कुमार"
+    k["meta"]["lang"] = "hi"
+    res = main.export_pdf(main.ExportRequest(kundali=k))
+    assert res.status_code == 200
+    cd = res.headers["content-disposition"]
+    assert "filename*=UTF-8''" in cd and cd.isascii()
+
+
+@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+def test_varga_names_are_in_the_glossary(lang):
+    from app.engine.vargas import VARGA_NAMES
+    i18n.set_lang(lang)
+    assert all(term("varga", n) != n for n in VARGA_NAMES.values())

@@ -18,13 +18,19 @@ export default function Home() {
   const [lastInput, setLastInput] = useState<BirthInput | null>(null);
   const [lastRectified, setLastRectified] = useState(false);
 
-  async function fetchKundali(input: BirthInput, rectified: boolean, lang: Lang = T.lang) {
+  // Returns whether a new chart arrived. A language switch (keepOnError) leaves
+  // the current chart and request untouched when the recalculation fails.
+  async function fetchKundali(
+    input: BirthInput, rectified: boolean, lang: Lang = T.lang, keepOnError = false,
+  ): Promise<boolean> {
     input = { ...input, lang };
     setLoading(true);
-    setLastRectified(rectified);
     setError("");
-    setStyle(input.chart_style);
-    setLastInput(input);
+    if (!keepOnError) {
+      setLastRectified(rectified);
+      setStyle(input.chart_style);
+      setLastInput(input);
+    }
     try {
       const res = await fetch("/api/kundali", {
         method: "POST",
@@ -34,15 +40,18 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || data.detail || T.t("common.calcFailed"));
-        setKundali(null);
-      } else {
-        const k = data as Kundali;
-        k.rectified = rectified;
-        setKundali(k);
-        setShowForm(false);
+        if (!keepOnError) setKundali(null);
+        return false;
       }
+      const k = data as Kundali;
+      k.rectified = rectified;
+      setKundali(k);
+      setShowForm(false);
+      if (keepOnError) setLastInput(input);
+      return true;
     } catch (e) {
       setError(String(e));
+      return false;
     } finally {
       setLoading(false);
     }
@@ -57,9 +66,12 @@ export default function Home() {
 
   // A new language recomputes the chart from the last request, rectified time
   // included, so engine sentences and the PDF come back in that language.
-  function changeLang(l: Lang) {
+  async function changeLang(l: Lang) {
+    const previous = T.lang;
     T.setLang(l);
-    if (lastInput && kundali) fetchKundali(lastInput, lastRectified, l);
+    if (lastInput && kundali && !(await fetchKundali(lastInput, lastRectified, l, true))) {
+      T.setLang(previous); // the chart stays in its language, so the menu does too
+    }
   }
 
   return (

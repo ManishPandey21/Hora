@@ -239,5 +239,14 @@
   "7th house": "सप्तम भाव",
   "forward": "सीधा क्रम",
   "backward": "उल्टा क्रम"
+ },
+ "varga": {
+  "Rashi": "राशि",
+  "Hora": "होरा",
+  "Chaturthamsha": "चतुर्थांश",
+  "Saptamsha": "सप्तांश",
+  "Navamsha": "नवांश",
+  "Dashamsha": "दशमांश",
+  "Chaturvimshamsha": "चतुर्विंशांश"
  }
 }

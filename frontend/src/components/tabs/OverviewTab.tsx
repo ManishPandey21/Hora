@@ -69,7 +69,7 @@ export default function OverviewTab({
                   lagnaSign={model.lagnaSign}
                   placements={model.placements}
                   details={model.details}
-                  title={`${v} · ${chart.name}`}
+                  title={`${v} · ${T.term("varga", chart.name)}`}
                   size={280}
                 />
               </div>

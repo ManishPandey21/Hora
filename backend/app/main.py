@@ -13,6 +13,8 @@ from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from .i18n import LANGS, set_lang
+from urllib.parse import quote
+
 from .models import KundaliRequest, RectifyRequest, ExportRequest, EVENT_TYPES
 from .engine import kundali as kundali_engine
 from .engine import predictions as prediction_engine
@@ -130,10 +132,18 @@ def export_pdf(req: ExportRequest) -> Response:
         raise HTTPException(status_code=500, detail=f"pdf render error: {exc}") from exc
 
     name = (req.kundali.get("meta", {}).get("name") or "kundali").replace(" ", "_")
+    filename = f"{name}_kundali_report.pdf"
+    # Headers are latin-1: give an ASCII fallback plus the UTF-8 name (RFC 6266),
+    # so a name typed in Devanagari, Telugu, Tamil or Kannada still downloads.
+    ascii_name = filename.encode("ascii", "ignore").decode().replace('"', "") or "kundali_report.pdf"
+    if ascii_name.startswith("_"):
+        ascii_name = "kundali" + ascii_name
+    disposition = (f'attachment; filename="{ascii_name}"; '
+                   f"filename*=UTF-8''{quote(filename)}")
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="{name}_kundali_report.pdf"'},
+        headers={"Content-Disposition": disposition},
     )
 
 

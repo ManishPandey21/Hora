@@ -45,10 +45,10 @@ export function vargaModel(v: VargaChart, T: Translator = EN): ChartModel {
       house: vp.house,
       retrograde: vp.retrograde,
     });
-    details[name] = { line1: `${T.term("sign", vp.sign)} · ${T.t("overview.tip.house", { n: vp.house })}`, line2: `${v.name} (${v.varga})` };
+    details[name] = { line1: `${T.term("sign", vp.sign)} · ${T.t("overview.tip.house", { n: vp.house })}`, line2: `${T.term("varga", v.name)} (${v.varga})` };
   }
   // Add the varga Lagna as an Ascendant marker
   placements.push({ name: "Ascendant", signIndex: v.lagna_sign, house: 1 });
-  details["Ascendant"] = { line1: T.t("overview.tip.lagna", { sign: T.term("sign", v.lagna_sign_name) }), line2: `${v.name} (${v.varga})` };
+  details["Ascendant"] = { line1: T.t("overview.tip.lagna", { sign: T.term("sign", v.lagna_sign_name) }), line2: `${T.term("varga", v.name)} (${v.varga})` };
   return { lagnaSign: v.lagna_sign, placements, details };
 }

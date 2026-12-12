@@ -239,5 +239,14 @@
   "7th house": "ಸಪ್ತಮ ಭಾವ",
   "forward": "ಮುಂದಕ್ಕೆ (ಕ್ರಮವಾಗಿ)",
   "backward": "ಹಿಂದಕ್ಕೆ (ವಿಲೋಮ ಕ್ರಮ)"
+ },
+ "varga": {
+  "Rashi": "ರಾಶಿ",
+  "Hora": "ಹೋರಾ",
+  "Chaturthamsha": "ಚತುರ್ಥಾಂಶ",
+  "Saptamsha": "ಸಪ್ತಾಂಶ",
+  "Navamsha": "ನವಾಂಶ",
+  "Dashamsha": "ದಶಾಂಶ",
+  "Chaturvimshamsha": "ಚತುರ್ವಿಂಶಾಂಶ"
  }
 }
