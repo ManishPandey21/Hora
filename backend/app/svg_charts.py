@@ -62,7 +62,7 @@ def _overlay(html_text: str, x: float, y: float, size: float, color: str = "#1e1
         pos = f"left:{x * _PX:.1f}px;text-align:left;"
     return (f'<div style="position:absolute;{pos}top:{top:.1f}px;font-size:{fs:.2f}px;'
             f'line-height:1.4;white-space:nowrap;color:{color};font-weight:{weight};'
-            f"font-family:'Noto Sans Devanagari','Noto Sans Telugu','Noto Sans Tamil','Noto Sans Kannada',sans-serif;\">"
+            f"font-family:'Noto Sans Devanagari','Noto Sans Telugu','Noto Sans Tamil','Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Bengali', 'Noto Sans Gujarati',sans-serif;\">"
             f"{html_text}</div>")
 
 

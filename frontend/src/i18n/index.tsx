@@ -6,12 +6,20 @@ import { hi } from "./ui/hi";
 import { te } from "./ui/te";
 import { ta } from "./ui/ta";
 import { kn } from "./ui/kn";
+import { ml } from "./ui/ml";
+import { bn } from "./ui/bn";
+import { mr } from "./ui/mr";
+import { gu } from "./ui/gu";
 import gHi from "./glossary/hi.json";
 import gTe from "./glossary/te.json";
 import gTa from "./glossary/ta.json";
 import gKn from "./glossary/kn.json";
+import gMl from "./glossary/ml.json";
+import gBn from "./glossary/bn.json";
+import gMr from "./glossary/mr.json";
+import gGu from "./glossary/gu.json";
 
-export type Lang = "en" | "hi" | "te" | "ta" | "kn";
+export type Lang = "en" | "hi" | "te" | "ta" | "kn" | "ml" | "bn" | "mr" | "gu";
 
 /** Languages in the header menu, each named in its own script. */
 export const LANGUAGES: { code: Lang; name: string; english: string }[] = [
@@ -20,17 +28,25 @@ export const LANGUAGES: { code: Lang; name: string; english: string }[] = [
   { code: "te", name: "తెలుగు", english: "Telugu" },
   { code: "ta", name: "தமிழ்", english: "Tamil" },
   { code: "kn", name: "ಕನ್ನಡ", english: "Kannada" },
+  { code: "ml", name: "മലയാളം", english: "Malayalam" },
+  { code: "bn", name: "বাংলা", english: "Bengali" },
+  { code: "mr", name: "मराठी", english: "Marathi" },
+  { code: "gu", name: "ગુજરાતી", english: "Gujarati" },
 ];
 
 const STORAGE_KEY = "hora.lang";
 
 type Glossary = Record<string, Record<string, string>>;
-const DICTS: Record<Lang, Partial<Record<UiKey, string>>> = { en, hi, te, ta, kn };
+const DICTS: Record<Lang, Partial<Record<UiKey, string>>> = { en, hi, te, ta, kn, ml, bn, mr, gu };
 const GLOSSARIES: Partial<Record<Lang, Glossary>> = {
   hi: gHi as Glossary,
   te: gTe as Glossary,
   ta: gTa as Glossary,
   kn: gKn as Glossary,
+  ml: gMl as Glossary,
+  bn: gBn as Glossary,
+  mr: gMr as Glossary,
+  gu: gGu as Glossary,
 };
 
 export type Params = Record<string, string | number>;

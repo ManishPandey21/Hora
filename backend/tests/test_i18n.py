@@ -98,7 +98,7 @@ def test_report_renders_in_every_language_with_bracketed_terms():
     from app.engine.kundali import build_kundali
     from app import report
     from app.i18n import LANGS, set_lang
-    expect = {"hi": "गुरु (Jupiter)", "te": "(Jupiter)", "ta": "(Jupiter)", "kn": "(Jupiter)"}
+    expect = {lang: "(Jupiter)" for lang in LANGS} | {"hi": "गुरु (Jupiter)"}
     for lang in LANGS:
         set_lang(lang)
         k = build_kundali(name="x", birth_dt_utc=datetime(1979, 11, 21, 1, 21), lat=18.67, lon=81.19,
@@ -118,7 +118,7 @@ def _catalogue(lang):
     return json.loads((Path(i18n.__file__).parent / "messages" / f"{lang}.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+@pytest.mark.parametrize("lang", LANGS[1:])
 def test_catalogue_keys_and_placeholders_match_english(lang):
     en, other = _catalogue("en"), _catalogue(lang)
     assert set(other) == set(en)
@@ -163,14 +163,14 @@ def _display_texts(k):
     return [s for s in out if s]
 
 
-@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+@pytest.mark.parametrize("lang", LANGS[1:])
 def test_engine_sentences_have_no_english_runs(lang):
     k = _full_chart(lang)
     bad = [s for s in _display_texts(k) if _ASCII_RUN.search(s)]
     assert not bad, bad[:5]
 
 
-@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+@pytest.mark.parametrize("lang", LANGS[1:])
 def test_pdf_has_no_english_headings(lang):
     import re
     from app import report
@@ -181,7 +181,7 @@ def test_pdf_has_no_english_headings(lang):
     assert not bad, bad[:5]
 
 
-@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+@pytest.mark.parametrize("lang", LANGS[1:])
 def test_glossaries_match_frontend(lang):
     import json
     from pathlib import Path
@@ -202,7 +202,7 @@ def test_pdf_export_accepts_native_script_name(monkeypatch):
     assert "filename*=UTF-8''" in cd and cd.isascii()
 
 
-@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+@pytest.mark.parametrize("lang", LANGS[1:])
 def test_varga_names_are_in_the_glossary(lang):
     from app.engine.vargas import VARGA_NAMES
     i18n.set_lang(lang)

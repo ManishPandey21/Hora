@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pytest
 
+from app.i18n import LANGS
+
 from app.engine import matching as M
 from app.i18n import set_lang
 
@@ -162,7 +164,7 @@ def _req(**kw):
     return KundaliRequest(**base)
 
 
-@pytest.mark.parametrize("lang", ["en", "hi", "te", "ta", "kn"])
+@pytest.mark.parametrize("lang", LANGS)
 def test_compute_match_in_every_language(lang):
     set_lang(lang)
     r = M.compute_match(_req(name="Sita"), _req(name="Ram", year=1988, month=6, day=3))
@@ -187,7 +189,7 @@ def _strings(x):
             yield from _strings(v)
 
 
-@pytest.mark.parametrize("lang", ["hi", "te", "ta", "kn"])
+@pytest.mark.parametrize("lang", LANGS[1:])
 def test_match_text_has_no_english_sentences(lang):
     import re
     run = re.compile(r"\b[A-Za-z]{2,}(?:[ ,]+[A-Za-z]{2,}){2,}\b")

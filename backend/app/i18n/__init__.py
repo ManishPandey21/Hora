@@ -13,8 +13,9 @@ import re
 from contextvars import ContextVar
 from pathlib import Path
 
-LANGS = ("en", "hi", "te", "ta", "kn")
-LANG_NAMES = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil", "kn": "Kannada"}
+LANGS = ("en", "hi", "te", "ta", "kn", "ml", "bn", "mr", "gu")
+LANG_NAMES = {"en": "English", "hi": "Hindi", "te": "Telugu", "ta": "Tamil", "kn": "Kannada",
+              "ml": "Malayalam", "bn": "Bengali", "mr": "Marathi", "gu": "Gujarati"}
 
 _DIR = Path(__file__).parent
 _lang: ContextVar[str] = ContextVar("hora_lang", default="en")

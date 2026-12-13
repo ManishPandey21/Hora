@@ -488,6 +488,10 @@ const LANGUAGE_NAMES: Record<string, string> = {
   te: "Telugu (Telugu script)",
   ta: "Tamil (Tamil script)",
   kn: "Kannada (Kannada script)",
+  ml: "Malayalam (Malayalam script)",
+  bn: "Bengali (Bengali script)",
+  mr: "Marathi (Devanagari script; Marathi, not Hindi)",
+  gu: "Gujarati (Gujarati script)",
 };
 
 /**

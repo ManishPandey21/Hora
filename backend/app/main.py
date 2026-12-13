@@ -136,7 +136,7 @@ def export_pdf(req: ExportRequest) -> Response:
 
     name = (req.kundali.get("meta", {}).get("name") or "kundali").replace(" ", "_")
     # Headers are latin-1: an ASCII fallback plus the UTF-8 name (RFC 6266),
-    # so a name typed in Devanagari, Telugu, Tamil or Kannada still downloads.
+    # so a name typed in any Indian script still downloads.
     disposition = _pdf_disposition(f"{name}_kundali_report.pdf", "kundali_report.pdf")
     return Response(
         content=pdf_bytes,
