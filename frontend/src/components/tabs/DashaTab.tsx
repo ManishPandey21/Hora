@@ -173,8 +173,9 @@ export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?:
             </div>
           </div>
         </>
-      ) : (
-        <>
+      ) : null}
+      {/* Vimshottari always prints, whichever system is on screen. */}
+      <div className={other ? "hidden space-y-5 print:block" : "space-y-5"}>
           <div className="card p-5">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <div>
@@ -206,8 +207,7 @@ export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?:
               ))}
             </div>
           </div>
-        </>
-      )}
+      </div>
     </div>
   );
 }

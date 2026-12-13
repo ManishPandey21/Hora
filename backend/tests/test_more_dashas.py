@@ -169,3 +169,39 @@ def test_pdf_has_the_other_dasha_systems(lang):
             assert term("yogini", "Bhadrika") != "Bhadrika"
     finally:
         set_lang("en")
+
+
+def test_chara_skips_zero_year_dashas():
+    # Sagittarius Lagna, Jupiter debilitated in Capricorn -> Sagittarius gets 0 years (cycle 1);
+    # Mars in Aries -> Aries 12 in cycle 1, so 0 in cycle 2.
+    occ = {p: 3 for p in C.PLANETS}
+    occ.update({"Jupiter": 9, "Mars": 0, "Rahu": 2, "Ketu": 8})
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    c = chara.compute_chara(occ, lon, 8, BIRTH, ASOF)
+    assert all(m["years"] > 0 for m in c["mahadashas"])
+    assert "Sagittarius" not in [m["lord"] for m in c["mahadashas"] if m["cycle"] == 1]
+    assert "Aries" not in [m["lord"] for m in c["mahadashas"] if m["cycle"] == 2]
+    assert "Aries" in [m["lord"] for m in c["mahadashas"] if m["cycle"] == 1]
+    for a, b in zip(c["mahadashas"], c["mahadashas"][1:]):
+        assert a["end"] == b["start"]
+
+
+def test_last_antardasha_is_active_up_to_the_md_end():
+    from app.engine.period_tree import build, add_years
+    start = datetime(2000, 1, 1)
+    plan = [("A", 1.0, [("x", 1 / 3), ("y", 1 / 3), ("z", 1 / 3)]), ("B", 1.0, [("q", 1.0)])]
+    md_end = add_years(start, 1.0)
+    from datetime import timedelta
+    mds, active = build(plan, start, md_end - timedelta(microseconds=1))
+    assert active == {"mahadasha": "A", "antardasha": "z"}
+
+
+def test_pdf_section_escapes_values():
+    from app import report
+    from tests.test_i18n import _req
+    from app.main import compute_kundali
+    k = compute_kundali(_req("en"))
+    k["dashas"]["chara"]["mahadashas"][0]["lord"] = "<script>x</script>"
+    k["dashas"]["yogini"]["moon_nakshatra"] = "<b>n</b>"
+    html_ = report._more_dashas(k)
+    assert "<script>" not in html_ and "<b>n</b>" not in html_
