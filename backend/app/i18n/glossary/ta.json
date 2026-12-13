@@ -312,5 +312,22 @@
   "Vasya": "வசியம்",
   "Rajju": "ரஜ்ஜு",
   "Vedha": "வேதை"
+ },
+ "yogini": {
+  "Mangala": "மங்களா",
+  "Pingala": "பிங்களா",
+  "Dhanya": "தான்யா",
+  "Bhramari": "பிராமரி",
+  "Bhadrika": "பத்ரிகா",
+  "Ulka": "உல்கா",
+  "Siddha": "சித்தா",
+  "Sankata": "சங்கடா"
+ },
+ "dasha_system": {
+  "Vimshottari": "விம்சோத்தரி",
+  "Yogini": "யோகினி",
+  "Ashtottari": "அஷ்டோத்தரி",
+  "Chara": "சர",
+  "Narayana": "நாராயண"
  }
 }

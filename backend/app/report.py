@@ -264,6 +264,54 @@ def _dasha_table(k: dict) -> str:
     <table class="data"><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
+def _more_dashas(k: dict) -> str:
+    ds = k.get("dashas")
+    if not ds:
+        return ""
+
+    def name(kind: str, lord: str) -> str:
+        if kind == "yogini":
+            return f"{term_label('yogini', lord)}"
+        return _S(lord) if kind == "sign" else _P(lord)
+
+    def short(kind: str, lord: str) -> str:
+        return term({"yogini": "yogini", "sign": "sign"}.get(kind, "planet"), lord)
+
+    blocks = []
+    for key in ("yogini", "ashtottari", "chara"):
+        d = ds.get(key)
+        if not d:
+            continue
+        kind = d["kind"]
+        if key == "yogini":
+            first = d["mahadashas"][0]
+            note = L("dashas.yogini.note", yogini=term("yogini", d["start_lord"]), planet=P(first["planet"]),
+                     bal=format(d["balance_years"], ".2f"), nak=term("nakshatra", d["moon_nakshatra"]))
+        elif key == "ashtottari":
+            ap = d["applicability"]
+            note = L("dashas.ashtottari.note", lord=P(d["start_lord"]), bal=format(d["balance_years"], ".2f"))
+            note += " " + (L("dashas.ashtottari.met", house=ordinal(ap["rahu_house_from_lagna_lord"]))
+                           if ap["met"] else L("dashas.ashtottari.unmet"))
+        else:
+            note = L("dashas.chara.note", sign=term("sign", d["start_lord"]),
+                     direction=L("dashas." + d["direction"]))
+        act = d["active"]
+        path = " › ".join(short(kind, x) for x in (act["mahadasha"], act["antardasha"]) if x)
+        rows = []
+        for md in d["mahadashas"]:
+            star = " &#9733;" if md["active"] else ""
+            extra = f" · {P(md['planet'])}" if kind == "yogini" else ""
+            rows.append(f'<tr><td>{name(kind, md["lord"])}{extra}{star}</td><td>{_fmt_date(md["start"])}</td>'
+                        f'<td>{_fmt_date(md["end"])}</td><td>{format(md["years"], "g")}</td></tr>')
+        title = L("dashas.system", system=term("dasha_system", d["system"]))
+        blocks.append(
+            f'<h3>{title}</h3><p class="small">{note}</p>'
+            + (f'<p class="small"><strong>{L("dashas.running", path=path)}</strong></p>' if path else "")
+            + f'<table class="data"><thead><tr>{_th("mahadasha", "from", "to", "years")}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table>')
+    return f'<div class="section page-break"><h2>{L("dashas.title")}</h2>{"".join(blocks)}</div>'
+
+
 def _yoga_card(y: dict, dosha: bool = False) -> str:
     def chip(p: str) -> str:
         roles = y.get("badges", {}).get(p, [])
@@ -691,6 +739,7 @@ def build_report_html(
         _charts(kundali, style),
         _planet_table(kundali),
         _dasha_table(kundali),
+        _more_dashas(kundali),
         _yogas(kundali),
         _strength(kundali),
         _ashtakavarga(kundali),

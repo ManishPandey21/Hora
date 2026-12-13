@@ -524,5 +524,16 @@
  "pdf.match.nakshatra": "Nakshatra",
  "pdf.match.lagna": "Lagna",
  "pdf.match.birth": "Birth",
- "match.p.same_star": "Both are born in the same star, so this porutham is not applied (see Dina)."
+ "match.p.same_star": "Both are born in the same star, so this porutham is not applied (see Dina).",
+ "pdf.dashas.title": "Yogini, Ashtottari and Chara Dashas",
+ "pdf.dashas.system": "{system} Dasha",
+ "pdf.dashas.running": "Running now: {path}",
+ "pdf.dashas.yogini.note": "36-year cycle. Starts from {yogini} ({planet}) with {bal} yrs left, from the Moon's nakshatra {nak}.",
+ "pdf.dashas.ashtottari.note": "108-year cycle. Starts from {lord} with {bal} yrs left.",
+ "pdf.dashas.ashtottari.met": "Classical condition met: Rahu is in the {house} from the Lagna lord and not in the Lagna.",
+ "pdf.dashas.ashtottari.unmet": "Classical condition not met (Rahu in a kendra or trikona from the Lagna lord, not in the Lagna); shown for comparison.",
+ "pdf.dashas.chara.note": "K.N. Rao method. From the Lagna sign {sign}, moving {direction}; the second cycle gives each sign 12 minus its first-cycle years.",
+ "pdf.dashas.forward": "forward",
+ "pdf.dashas.backward": "backward",
+ "pdf.th.mahadasha": "Mahadasha"
 }

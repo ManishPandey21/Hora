@@ -150,3 +150,22 @@ def test_kundali_carries_the_new_systems():
     assert k["dashas"]["chara"]["mahadashas"][0]["lord"] == "Scorpio"
     for tree in k["dashas"].values():
         _check_tree(tree)
+
+
+@pytest.mark.parametrize("lang", ["en", "hi", "ta"])
+def test_pdf_has_the_other_dasha_systems(lang):
+    from tests.test_i18n import _req
+    from app.main import compute_kundali
+    from app import report
+    from app.i18n import set_lang, t, term
+    k = compute_kundali(_req(lang))
+    set_lang(lang)
+    try:
+        html = report.build_report_html(k)
+        assert t("pdf.dashas.title") in html
+        assert term("yogini", "Bhadrika") in html and term("sign", "Scorpio") in html
+        assert term("dasha_system", "Ashtottari") in html
+        if lang != "en":
+            assert term("yogini", "Bhadrika") != "Bhadrika"
+    finally:
+        set_lang("en")

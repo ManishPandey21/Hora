@@ -524,5 +524,16 @@
  "pdf.match.nakshatra": "नक्षत्र",
  "pdf.match.lagna": "लग्न",
  "pdf.match.birth": "जन्म",
- "match.p.same_star": "दोनों का नक्षत्र एक ही है, इसलिए यह पोरुथम लागू नहीं होता (दिन देखें)।"
+ "match.p.same_star": "दोनों का नक्षत्र एक ही है, इसलिए यह पोरुथम लागू नहीं होता (दिन देखें)।",
+ "pdf.dashas.title": "योगिनी, अष्टोत्तरी और चर दशा",
+ "pdf.dashas.system": "{system} दशा",
+ "pdf.dashas.running": "अभी चल रही: {path}",
+ "pdf.dashas.yogini.note": "36 वर्ष का चक्र। चंद्र नक्षत्र {nak} से {yogini} ({planet}) आरंभ, शेष {bal} वर्ष।",
+ "pdf.dashas.ashtottari.note": "108 वर्ष का चक्र। {lord} से आरंभ, शेष {bal} वर्ष।",
+ "pdf.dashas.ashtottari.met": "शास्त्रीय शर्त पूरी: राहु लग्नेश से {house} भाव में है और लग्न में नहीं।",
+ "pdf.dashas.ashtottari.unmet": "शास्त्रीय शर्त पूरी नहीं (राहु लग्नेश से केंद्र या त्रिकोण में हो, लग्न में नहीं); तुलना के लिए दिखाई गई।",
+ "pdf.dashas.chara.note": "के.एन. राव पद्धति। लग्न राशि {sign} से {direction} क्रम; दूसरे चक्र में हर राशि को 12 में से पहले चक्र के वर्ष घटाकर मिलते हैं।",
+ "pdf.dashas.forward": "सीधे",
+ "pdf.dashas.backward": "उल्टे",
+ "pdf.th.mahadasha": "महादशा"
 }
