@@ -98,3 +98,12 @@ def test_max_score_matches_soft_checks():
         for x in r["windows"]:
             assert r["max_score"] == sum(1 for c in x["checks"] if not c["hard"])
             assert x["score"] <= r["max_score"]
+
+
+def test_ayanamsa_reaches_every_day(monkeypatch):
+    from app.engine import panchang as P
+    seen = []
+    real = P.compute_panchang
+    monkeypatch.setattr(P, "compute_panchang", lambda *a, **k: seen.append(k.get("ayanamsa", a[4] if len(a) > 4 else "lahiri")) or real(*a, **k))
+    M.find_muhurta("travel", date(2027, 2, 1), 2, 28.61, 77.21, 5.5, ayanamsa="raman")
+    assert seen and set(seen) == {"raman"}

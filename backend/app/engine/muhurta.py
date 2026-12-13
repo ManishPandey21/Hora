@@ -112,8 +112,9 @@ def _subtract(segs, cut0, cut1):
     return out
 
 
-def _day(d: date, rules: dict, lat, lon, tz, natal, direction) -> tuple[list[dict], list[str]]:
-    p = P.compute_panchang(d, lat, lon, tz)
+def _day(d: date, rules: dict, lat, lon, tz, natal, direction,
+         ayanamsa: str = "lahiri") -> tuple[list[dict], list[str]]:
+    p = P.compute_panchang(d, lat, lon, tz, ayanamsa=ayanamsa)
     T = datetime.fromisoformat
     rise, sset, nrise = T(p["sunrise"]), T(p["sunset"]), T(p["next_sunrise"])
     wd = p["weekday"]
@@ -224,7 +225,7 @@ def find_muhurta(activity: str, start: date, days: int, lat: float, lon: float, 
     windows, blocked = [], []
     for i in range(days):
         d = start + timedelta(days=i)
-        w, reasons = _day(d, rules, lat, lon, tz, natal, direction)
+        w, reasons = _day(d, rules, lat, lon, tz, natal, direction, ayanamsa)
         windows += w
         if reasons:
             blocked.append({"date": d.isoformat(), "reasons": reasons})
