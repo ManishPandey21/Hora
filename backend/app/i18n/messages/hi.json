@@ -523,5 +523,6 @@
  "pdf.match.moonSign": "चंद्र राशि",
  "pdf.match.nakshatra": "नक्षत्र",
  "pdf.match.lagna": "लग्न",
- "pdf.match.birth": "जन्म"
+ "pdf.match.birth": "जन्म",
+ "match.p.same_star": "दोनों का नक्षत्र एक ही है, इसलिए यह पोरुथम लागू नहीं होता (दिन देखें)।"
 }

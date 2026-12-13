@@ -135,14 +135,9 @@ def export_pdf(req: ExportRequest) -> Response:
         raise HTTPException(status_code=500, detail=f"pdf render error: {exc}") from exc
 
     name = (req.kundali.get("meta", {}).get("name") or "kundali").replace(" ", "_")
-    filename = f"{name}_kundali_report.pdf"
-    # Headers are latin-1: give an ASCII fallback plus the UTF-8 name (RFC 6266),
+    # Headers are latin-1: an ASCII fallback plus the UTF-8 name (RFC 6266),
     # so a name typed in Devanagari, Telugu, Tamil or Kannada still downloads.
-    ascii_name = filename.encode("ascii", "ignore").decode().replace('"', "") or "kundali_report.pdf"
-    if ascii_name.startswith("_"):
-        ascii_name = "kundali" + ascii_name
-    disposition = (f'attachment; filename="{ascii_name}"; '
-                   f"filename*=UTF-8''{quote(filename)}")
+    disposition = _pdf_disposition(f"{name}_kundali_report.pdf", "kundali_report.pdf")
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
@@ -152,6 +147,7 @@ def export_pdf(req: ExportRequest) -> Response:
 
 def _pdf_disposition(filename: str, fallback: str) -> str:
     """Content-Disposition with an ASCII fallback plus the UTF-8 name (RFC 6266)."""
+    filename = "".join(ch for ch in filename if ch.isprintable())
     ascii_name = filename.encode("ascii", "ignore").decode().replace('"', "").strip("_") or fallback
     return f'attachment; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(filename)}'
 
@@ -172,7 +168,11 @@ def export_match_pdf(req: MatchExportRequest) -> Response:
     lang = (req.match.get("meta") or {}).get("lang", "en")
     set_lang(lang if lang in LANGS else "en")
     try:
-        pdf_bytes = pdf_render.render_pdf(report_match.build_match_html(req.match))
+        page = report_match.build_match_html(req.match)
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise HTTPException(status_code=422, detail=f"not a match result: {exc}") from exc
+    try:
+        pdf_bytes = pdf_render.render_pdf(page)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"pdf render error: {exc}") from exc
     names = [(req.match.get(w) or {}).get("name") or "" for w in ("bride", "groom")]

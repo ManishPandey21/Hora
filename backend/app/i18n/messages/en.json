@@ -523,5 +523,6 @@
  "pdf.match.moonSign": "Moon sign",
  "pdf.match.nakshatra": "Nakshatra",
  "pdf.match.lagna": "Lagna",
- "pdf.match.birth": "Birth"
+ "pdf.match.birth": "Birth",
+ "match.p.same_star": "Both are born in the same star, so this porutham is not applied (see Dina)."
 }

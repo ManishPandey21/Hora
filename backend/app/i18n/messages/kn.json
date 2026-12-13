@@ -523,5 +523,6 @@
  "pdf.match.moonSign": "ಚಂದ್ರ ರಾಶಿ",
  "pdf.match.nakshatra": "ನಕ್ಷತ್ರ",
  "pdf.match.lagna": "ಲಗ್ನ",
- "pdf.match.birth": "ಜನನ"
+ "pdf.match.birth": "ಜನನ",
+ "match.p.same_star": "ಇಬ್ಬರದೂ ಒಂದೇ ನಕ್ಷತ್ರ, ಆದ್ದರಿಂದ ಈ ಪೊರುತ್ತಮ್ ಅನ್ವಯಿಸುವುದಿಲ್ಲ (ದಿನ ನೋಡಿ)."
 }

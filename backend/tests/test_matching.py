@@ -238,3 +238,70 @@ def test_match_report_html_has_every_section():
     for p in m["porutham"]["items"]:
         assert escape(p["detail"]) in page
     assert escape(m["mangal"]["verdict"]) in page and escape(m["meta"]["rules_note"]) in page
+
+
+VEDHA_PAIRS = {frozenset(p) for p in [(1, 18), (2, 17), (3, 16), (4, 15), (6, 22), (7, 21), (8, 20), (9, 19),
+                                      (10, 27), (11, 26), (12, 25), (13, 24), (5, 14), (14, 23), (5, 23)]}
+
+
+def test_vedha_flags_exactly_the_classical_pairs():
+    set_lang("en")
+    for a in range(1, 28):
+        for b in range(1, 28):
+            got = M._p_vedha(person(a), person(b))[0] == "no"
+            assert got == (frozenset((a, b)) in VEDHA_PAIRS), (a, b)
+
+
+def test_neighbouring_stars_are_not_vedha():
+    # Jyeshtha-Mula and Ashwini-Revati sum to 37 / 28 but are not vedha pairs.
+    assert _por(person(18), person(19))["vedha"] == "match"
+    assert _por(person(1), person(27))["vedha"] == "match"
+
+
+def test_same_star_is_not_judged_by_rajju():
+    # Rohini with Rohini: Dina's same-star rule decides; Rajju does not veto it.
+    set_lang("en")
+    p = M.porutham(person(4), person(4))
+    r = {i["id"]: i["result"] for i in p["items"]}
+    assert r["dina"] == "match" and r["rajju"] == "match"
+    assert p["essential_ok"]
+
+
+def test_match_pdf_escapes_client_values():
+    from app import main, report_match
+    from app.models import MatchRequest
+    set_lang("en")
+    m = main.match(MatchRequest(bride=_req(), groom=_req(year=1988), lang="en"))
+    evil = '"><img src="http://169.254.169.254/x">'
+    m["ashtakoota"]["band"] = evil
+    m["porutham"]["items"][0]["result"] = evil
+    m["bride"]["pada"] = evil
+    m["ashtakoota"]["kootas"][0]["max"] = evil
+    m["porutham"]["matched"] = evil
+    page = report_match.build_match_html(m)
+    assert "<img" not in page
+
+
+def test_pdf_renderer_refuses_network_fetches():
+    from app import pdf
+    fetcher = pdf.safe_fetcher()
+    with pytest.raises(ValueError):
+        fetcher.fetch("http://169.254.169.254/latest/meta-data")
+    with pytest.raises(ValueError):
+        fetcher.fetch("file:///etc/passwd")
+    assert fetcher.fetch("data:text/plain,hi").read() == b"hi"
+
+
+def test_malformed_match_export_is_a_client_error():
+    from fastapi import HTTPException
+    from app import main
+    from app.models import MatchExportRequest
+    with pytest.raises(HTTPException) as e:
+        main.export_match_pdf(MatchExportRequest(match={}))
+    assert e.value.status_code == 422
+
+
+def test_download_header_strips_control_characters():
+    from app import main
+    h = main._pdf_disposition("A\r\nB_matching.pdf", "x.pdf")
+    assert "\r" not in h and "\n" not in h

@@ -523,5 +523,6 @@
  "pdf.match.moonSign": "சந்திர ராசி",
  "pdf.match.nakshatra": "நட்சத்திரம்",
  "pdf.match.lagna": "லக்னம்",
- "pdf.match.birth": "பிறப்பு"
+ "pdf.match.birth": "பிறப்பு",
+ "match.p.same_star": "இருவருக்கும் ஒரே நட்சத்திரம், எனவே இந்தப் பொருத்தம் பொருந்தாது (தினம் பார்க்கவும்)."
 }

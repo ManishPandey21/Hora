@@ -523,5 +523,6 @@
  "pdf.match.moonSign": "చంద్ర రాశి",
  "pdf.match.nakshatra": "నక్షత్రం",
  "pdf.match.lagna": "లగ్నం",
- "pdf.match.birth": "జననం"
+ "pdf.match.birth": "జననం",
+ "match.p.same_star": "ఇద్దరిదీ ఒకే నక్షత్రం, కాబట్టి ఈ పొరుత్తం వర్తించదు (దినం చూడండి)."
 }

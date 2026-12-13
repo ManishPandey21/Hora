@@ -29,8 +29,21 @@ def _e(s) -> str:
     return html.escape(str(s))
 
 
-def _num(x: float) -> str:
-    return str(int(x)) if float(x).is_integer() else f"{x:.1f}"
+def _num(x) -> str:
+    """A number for display; anything else is escaped text (the input comes from the client)."""
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        return _e(x)
+    return str(int(f)) if f.is_integer() else f"{f:.1f}"
+
+
+def _cls(x, allowed: tuple[str, ...]) -> str:
+    return x if x in allowed else ""
+
+
+_BANDS = ("excellent", "good", "average", "low")
+_RESULTS = ("match", "partial", "no")
 
 
 def _person(title: str, p: dict) -> str:
@@ -39,7 +52,7 @@ def _person(title: str, p: dict) -> str:
         (L("match.birth"), _e(p["birth_local"])),
         (L("cover.place"), _e(p.get("place") or "—")),
         (L("match.moonSign"), _e(p["moon_sign"])),
-        (L("match.nakshatra"), f'{_e(p["nakshatra"])} &middot; {L("pada")} {p["pada"]}'),
+        (L("match.nakshatra"), f'{_e(p["nakshatra"])} &middot; {L("pada")} {_e(p["pada"])}'),
         (L("match.lagna"), _e(p["lagna"])),
     ]
     tr = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows)
@@ -49,10 +62,10 @@ def _person(title: str, p: dict) -> str:
 def _kootas(a: dict) -> str:
     rows = "".join(
         f"<tr><td><b>{_e(k['name'])}</b></td><td>{_e(k['bride'])}</td><td>{_e(k['groom'])}</td>"
-        f"<td style='text-align:right;white-space:nowrap'>{_num(k['points'])} / {k['max']}</td><td>{_e(k['meaning'])}</td></tr>"
+        f"<td style='text-align:right;white-space:nowrap'>{_num(k['points'])} / {_num(k['max'])}</td><td>{_e(k['meaning'])}</td></tr>"
         for k in a["kootas"])
     rows += (f"<tr><td colspan='3'><b>{L('match.total')}</b></td>"
-             f"<td style='text-align:right'><b>{_num(a['total'])} / {a['max']}</b></td><td></td></tr>")
+             f"<td style='text-align:right'><b>{_num(a['total'])} / {_num(a['max'])}</b></td><td></td></tr>")
     head = "".join(f"<th>{L('match.' + h)}</th>" for h in ("koota", "bride", "groom", "points", "meaning"))
     return f'<h2>{L("match.ashtakoota")}</h2><table class="data"><tr>{head}</tr>{rows}</table>'
 
@@ -73,10 +86,10 @@ def _porutham(p: dict) -> str:
     for it in p["items"]:
         ess = f' <span class="pill">{L("match.essential")}</span>' if it["essential"] else ""
         rows += (f"<tr><td><b>{_e(it['name'])}</b>{ess}</td>"
-                 f"<td><span class='pill r-{it['result']}'>{_e(it['result_label'])}</span></td>"
+                 f"<td><span class='pill r-{_cls(it['result'], _RESULTS)}'>{_e(it['result_label'])}</span></td>"
                  f"<td>{_e(it['detail'])}</td></tr>")
     head = "".join(f"<th>{L('match.' + h)}</th>" for h in ("porutham", "result", "meaning"))
-    score = L("match.poruthamScore", n=p["matched"], total=p["total"])
+    score = L("match.poruthamScore", n=_num(p["matched"]), total=_num(p["total"]))
     return (f'<h2>{L("match.porutham")}</h2><p>{score} &middot; {_e(p["verdict"])}</p>'
             f'<table class="data"><tr>{head}</tr>{rows}</table>')
 
@@ -102,10 +115,10 @@ def build_match_html(m: dict) -> str:
     <div class="sub" style="text-align:center">{L("match.subtitle")}</div>
     <h1 style="text-align:center">{L("match.title")}</h1>
     <p style="text-align:center">{names}</p>
-    <div class="score"><span class="big">{_num(a["total"])}</span><span class="max"> / {a["max"]}</span></div>
-    <div class="verdict"><span class="band {a["band"]}">{_e(a["band_label"])}</span></div>
+    <div class="score"><span class="big">{_num(a["total"])}</span><span class="max"> / {_num(a["max"])}</span></div>
+    <div class="verdict"><span class="band {_cls(a["band"], _BANDS)}">{_e(a["band_label"])}</span></div>
     <p class="verdict">{_e(a["verdict"])}</p>
-    <p class="verdict">{L("match.porutham")}: {L("match.poruthamScore", n=p["matched"], total=p["total"])}</p>
+    <p class="verdict">{L("match.porutham")}: {L("match.poruthamScore", n=_num(p["matched"]), total=_num(p["total"]))}</p>
     <table class="pair"><tr><td>{_person(L("match.bride"), m["bride"])}</td>
     <td>{_person(L("match.groom"), m["groom"])}</td></tr></table>
     <p class="small" style="margin-top:14px">{L("cover.computed", date=_date(datetime.utcnow()))}</p>"""

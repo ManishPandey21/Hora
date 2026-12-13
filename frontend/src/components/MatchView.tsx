@@ -23,10 +23,14 @@ export default function MatchView({ onBusy }: { onBusy?: (busy: boolean) => void
   const [pdfLoading, setPdfLoading] = useState(false);
   const [error, setError] = useState("");
   const lastPair = useRef<{ bride: BirthInput; groom: BirthInput } | null>(null);
+  const requestId = useRef(0); // only the newest request may update the screen
 
   useEffect(() => onBusy?.(loading || pdfLoading), [loading, pdfLoading, onBusy]);
 
-  async function runMatch(pair: { bride: BirthInput; groom: BirthInput }, lang: Lang, keepOnError: boolean) {
+  // A language refresh only redraws the shown result: it keeps the old one on
+  // failure and leaves the forms as they are (open, with any edits).
+  async function runMatch(pair: { bride: BirthInput; groom: BirthInput }, lang: Lang, langRefresh: boolean) {
+    const id = ++requestId.current;
     setLoading(true);
     setError("");
     try {
@@ -35,19 +39,22 @@ export default function MatchView({ onBusy }: { onBusy?: (busy: boolean) => void
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bride: { ...pair.bride, lang }, groom: { ...pair.groom, lang }, lang }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (id !== requestId.current) return;
       if (!res.ok) {
         setError(typeof data.detail === "string" ? data.detail : data.error || T.t("common.calcFailed"));
-        if (!keepOnError) setResult(null);
+        if (!langRefresh) setResult(null);
         return;
       }
       lastPair.current = pair;
       setResult(data as MatchResult);
-      setShowForms(false);
+      if (!langRefresh) setShowForms(false);
     } catch (e) {
+      if (id !== requestId.current) return;
       setError(String(e));
+      if (!langRefresh) setResult(null);
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   }
 
@@ -73,7 +80,7 @@ export default function MatchView({ onBusy }: { onBusy?: (busy: boolean) => void
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        alert(T.t("common.pdfFailed", { error: d.error || res.statusText }));
+        alert(T.t("common.pdfFailed", { error: d.detail || d.error || res.statusText }));
         return;
       }
       const blob = await res.blob();
@@ -95,8 +102,8 @@ export default function MatchView({ onBusy }: { onBusy?: (busy: boolean) => void
 
   return (
     <div className="space-y-6">
-      {showForms && (
-        <>
+      {/* The forms stay mounted while hidden, so "Edit details" brings the entries back. */}
+      <div className={showForms ? "space-y-6" : "hidden"}>
           <p className="mx-auto max-w-3xl text-center text-sm text-indigo-ink/70">{T.t("match.intro")}</p>
           <div className="grid gap-6 lg:grid-cols-2">
             <BirthForm title={T.t("match.bride")} onChange={setBride} loading={loading} />
@@ -115,8 +122,7 @@ export default function MatchView({ onBusy }: { onBusy?: (busy: boolean) => void
               )}
             </button>
           </div>
-        </>
-      )}
+      </div>
 
       {error && (
         <div className="flex items-start gap-2 rounded-xl border border-saffron/30 bg-saffron/10 px-4 py-3 text-sm text-saffron">
@@ -156,7 +162,7 @@ function PersonCard({ title, p }: { title: string; p: MatchPerson }) {
       <p className="text-[11px] uppercase tracking-wide text-gold">{title}</p>
       <p className="mb-2 font-serif text-lg text-indigo-night">{p.name || "—"}</p>
       {row(T.t("match.birth"), p.birth_local)}
-      {p.place && row("", p.place)}
+      {p.place && row(T.t("form.placeOfBirth"), p.place)}
       {row(T.t("match.moonSign"), p.moon_sign)}
       {row(T.t("match.nakshatra"), `${p.nakshatra} · ${p.pada}`)}
       {row(T.t("match.lagna"), p.lagna)}

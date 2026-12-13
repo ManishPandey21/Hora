@@ -5,13 +5,16 @@ compilations), not from BPHS. Where published tables differ, the mainstream
 version is used:
 
 * Ashtakoota tables reproduce ProKerala's public Guna Milan calculator on all
-  27x27 nakshatra pairs (tests/fixtures/guna_milan_reference.csv), except the
-  Yoni Cow/Tiger cell, which follows the standard symmetric table (0 both ways).
+  27x27 nakshatra pairs (tests/fixtures/guna_milan_reference.csv), except two
+  one-directional quirks of that calculator where the standard tables are kept:
+  Yoni groom Cow / bride Tiger (0, as the reverse cell) and Bhakoot bride Aquarius /
+  groom Cancer (a 6/8 pair, so 0).
   Matrices are indexed [groom][bride] ("boy" rows, "girl" columns).
 * Verdict bands follow Drik Panchang (they depend on Bhakoot).
 * The score is never adjusted by dosha cancellations; they are reported beside it.
 * 10 Porutham follows the classical Tamil textbook rules; counts run from the
-  bride's star (or sign) to the groom's, inclusive.
+  bride's star (or sign) to the groom's, inclusive. When both share one star,
+  Rajju and Vedha are not applied; Dina's same-star rule decides instead.
 
 Persons are dicts: {"sign": 0-11, "nak": 0-26, "pada": 1-4, "lon": sidereal Moon}.
 """
@@ -333,14 +336,23 @@ def _p_vasya(b, g):
 
 def _p_rajju(b, g):
     rb, rg = NAK_RAJJU[b["nak"]], NAK_RAJJU[g["nak"]]
+    if b["nak"] == g["nak"]:
+        return "match", t("match.p.same_star")
     if rb == rg:
         return "no", t("match.p.rajju.same", rajju=_m(RAJJUS[rb]), effect=t(f"match.rajju.{RAJJUS[rb].lower()}"))
     return "match", t("match.p.rajju.diff", bride=_m(RAJJUS[rb]), groom=_m(RAJJUS[rg]))
 
 
+# Mutually obstructing stars (1-based), including the Mrigashira-Chitra-Dhanishta triad.
+VEDHA_PAIRS = {frozenset(p) for p in [
+    (1, 18), (2, 17), (3, 16), (4, 15), (6, 22), (7, 21), (8, 20), (9, 19),
+    (10, 27), (11, 26), (12, 25), (13, 24), (5, 14), (14, 23), (5, 23)]}
+
+
 def _p_vedha(b, g):
-    s = (b["nak"] + 1) + (g["nak"] + 1)
-    if b["nak"] != g["nak"] and s in (19, 28, 37):
+    if b["nak"] == g["nak"]:
+        return "match", t("match.p.same_star")
+    if frozenset((b["nak"] + 1, g["nak"] + 1)) in VEDHA_PAIRS:
         return "no", t("match.p.vedha.yes")
     return "match", t("match.p.vedha.no")
 

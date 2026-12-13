@@ -71,8 +71,7 @@ export default function Home() {
   // included, so engine sentences and the PDF come back in that language.
   async function changeLang(l: Lang) {
     const previous = T.lang;
-    T.setLang(l);
-    if (mode === "match") return; // the matching screen recomputes its own result
+    T.setLang(l); // the matching screen recomputes its own result
     if (lastInput && kundali && !(await fetchKundali(lastInput, lastRectified, l, true))) {
       T.setLang(previous); // the chart stays in its language, so the menu does too
     }
