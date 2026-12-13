@@ -194,6 +194,8 @@ def panchang(req: PanchangRequest) -> dict:
     try:
         p = panchang_engine.compute_panchang(_date.fromisoformat(req.date), req.latitude, req.longitude,
                                              req.tz_offset_hours, req.ayanamsa)
+    except ValueError as exc:  # e.g. polar day or night: no sunrise to anchor the day
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"panchang error: {exc}") from exc
     p["meta"] = {"lang": req.lang, "place": req.place_label}
@@ -212,7 +214,8 @@ def muhurta(req: MuhurtaRequest) -> dict:
     try:
         m = muhurta_engine.find_muhurta(req.activity, _date.fromisoformat(req.start_date), req.days,
                                         req.latitude, req.longitude, req.tz_offset_hours,
-                                        natal=natal, direction=req.direction, ayanamsa=req.ayanamsa)
+                                        natal=natal, direction=req.direction, ayanamsa=req.ayanamsa,
+                                        tz_name=req.timezone)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:  # noqa: BLE001

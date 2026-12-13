@@ -159,12 +159,14 @@ def _iso_date(v: str) -> str:
     from datetime import date as _d
     if not isinstance(v, str) or len(v) != 10:
         raise ValueError("date must be YYYY-MM-DD")
-    _d.fromisoformat(v)            # raises on an impossible date
+    d = _d.fromisoformat(v)        # raises on an impossible date
+    if not 1800 <= d.year <= 2399:
+        raise ValueError("year must be between 1800 and 2399")
     return v
 
 
 class _PlaceDay(BaseModel):
-    latitude: float = Field(ge=-66, le=66)     # sunrise is undefined near the poles
+    latitude: float = Field(ge=-65, le=65)     # polar day/night starts near 65.7° with refraction
     longitude: float = Field(ge=-180, le=180)
     tz_offset_hours: float = Field(ge=-14, le=14)
     place_label: str = Field(default="", max_length=240)
@@ -204,6 +206,20 @@ class MuhurtaRequest(_PlaceDay):
     direction: Optional[str] = None
     natal_nakshatra_index: Optional[int] = Field(default=None, ge=0, le=26)
     natal_moon_sign_index: Optional[int] = Field(default=None, ge=0, le=11)
+    # IANA zone of the place: each searched day then gets its own (DST-aware) offset.
+    timezone: Optional[str] = Field(default=None, max_length=64)
+
+    @field_validator("timezone")
+    @classmethod
+    def _tz(cls, v):
+        if v is None or v == "":
+            return None
+        from zoneinfo import ZoneInfo
+        try:
+            ZoneInfo(v)
+        except Exception:  # noqa: BLE001 - any lookup failure means an unknown zone
+            raise ValueError("unknown time zone") from None
+        return v
 
     @field_validator("start_date")
     @classmethod
@@ -224,6 +240,15 @@ class MuhurtaRequest(_PlaceDay):
         if v is not None and v not in ("east", "west", "north", "south"):
             raise ValueError("direction must be east, west, north or south")
         return v
+
+    @model_validator(mode="after")
+    def _range_and_direction(self):
+        from datetime import date as _d, timedelta
+        if (_d.fromisoformat(self.start_date) + timedelta(days=self.days)).year > 2399:
+            raise ValueError("the search must end before the year 2400")
+        if self.direction is not None and self.activity != "travel":
+            raise ValueError("direction applies to travel only")
+        return self
 
     @model_validator(mode="after")
     def _natal_pair(self):

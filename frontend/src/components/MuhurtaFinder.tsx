@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Info, Loader2, Search, XCircle } from "lucide-react";
 import type { Place } from "@/components/PlaceSearch";
 import type { Direction, MuhurtaActivity, MuhurtaResult, MuhurtaWindow } from "@/lib/types";
-import { hm, scoreBand } from "@/lib/panchang";
+import { civilWeekday, hm, scoreBand, type Natal } from "@/lib/panchang";
 import { useT, type Translator } from "@/i18n";
 import type { UiKey } from "@/i18n/ui/en";
 
@@ -18,7 +18,6 @@ const BAND_STYLE = {
   fair: "bg-amber-50 text-amber-700 border-amber-200",
 };
 
-type Natal = { natal_nakshatra_index: number; natal_moon_sign_index: number } | null;
 
 export default function MuhurtaFinder({
   place, tzFor, defaultStart, natal, onBusy,
@@ -26,7 +25,7 @@ export default function MuhurtaFinder({
   place: Place;
   tzFor: (date: string) => number;
   defaultStart: string;
-  natal: Natal;
+  natal: Natal | null;
   onBusy?: (b: boolean) => void;
 }) {
   const T = useT();
@@ -43,6 +42,13 @@ export default function MuhurtaFinder({
   useEffect(() => setStart(defaultStart), [defaultStart]);
   useEffect(() => setPersonal(!!natal), [natal]);
   useEffect(() => onBusy?.(loading), [loading, onBusy]);
+  // Results belong to the inputs that produced them: any change drops them (and
+  // any search still running).
+  useEffect(() => {
+    requestId.current++;
+    setResult(null);
+    setLoading(false);
+  }, [place.latitude, place.longitude, activity, start, days, direction, personal]);
 
   async function find() {
     const id = ++requestId.current;
@@ -53,8 +59,9 @@ export default function MuhurtaFinder({
         activity, start_date: start, days,
         latitude: place.latitude, longitude: place.longitude, tz_offset_hours: tzFor(start),
         place_label: place.label, lang: T.lang,
+        ...(place.timezone ? { timezone: place.timezone } : {}), // per-day offsets across DST changes
         ...(activity === "travel" && direction ? { direction } : {}),
-        ...(personal && natal ? natal : {}), // the natal Moon's two indices, nothing else
+        ...(personal && natal ? natal : {}), // the natal Moon's two indices and the chart's ayanamsa, nothing else
       };
       const res = await fetch("/api/muhurta", {
         method: "POST",
@@ -180,7 +187,7 @@ function WindowCard({ w, max, T }: { w: MuhurtaWindow; max: number; T: Translato
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-serif text-lg text-indigo-night">
-            {T.term("weekday", w.weekday)}, {T.date(`${startDay}T00:00:00Z`, { utc: true })} · {hm(w.start)}–{hm(w.end)}
+            {T.term("weekday", civilWeekday(w.start))}, {T.date(`${startDay}T00:00:00Z`, { utc: true })} · {hm(w.start)}–{hm(w.end)}
             {endDay > startDay && <sup className="ml-0.5 text-[10px] text-gold">+1</sup>}
           </p>
           <p className="text-xs text-indigo-ink/60">

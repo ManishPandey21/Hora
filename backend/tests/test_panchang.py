@@ -108,3 +108,15 @@ def test_day_is_covered_without_gaps(holi):
                                          (342.1, "Shakuni"), (348.1, "Chatushpada"), (354.1, "Naga")])
 def test_karana_names(elong, name):
     assert P.karana_name(int(elong // 6)) == name
+
+
+@pytest.mark.parametrize("d,vikram", [(date(2027, 1, 1), 2083), (date(2027, 1, 5), 2083), (date(2027, 1, 10), 2083),
+                                      (date(2026, 12, 13), 2083), (date(2026, 3, 3), 2082), (date(2026, 4, 1), 2083)])
+def test_vikram_samvat_across_january(d, vikram):
+    p = P.compute_panchang(d, 28.6139, 77.2090, 5.5)
+    assert p["samvat"] == {"vikram": vikram, "shaka": vikram - 135}
+
+
+def test_polar_day_is_a_clear_value_error():
+    with pytest.raises(ValueError, match="sun"):
+        P.compute_panchang(date(2026, 6, 21), 65.9, 25.0, 3.0)

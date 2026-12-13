@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { hm, isNextDay, placeNow, activeIndex, natalFromKundali, scoreBand } from "../src/lib/panchang.ts";
+import { hm, isNextDay, placeNow, activeIndex, natalFromKundali, scoreBand, civilWeekday } from "../src/lib/panchang.ts";
 
 test("hm reads the wall-clock time from a local ISO string, never the browser zone", () => {
   assert.equal(hm("2026-03-03T06:44:12"), "06:44");
@@ -28,10 +28,12 @@ test("activeIndex finds the running period, start inclusive and end exclusive", 
 });
 
 test("natalFromKundali takes only the Moon's nakshatra and sign indices", () => {
-  const k = { planets: [{ name: "Sun", nakshatra_index: 1, sign_index: 2 }, { name: "Moon", nakshatra_index: 17, sign_index: 7 }] };
-  assert.deepEqual(natalFromKundali(k), { natal_nakshatra_index: 17, natal_moon_sign_index: 7 });
+  const k = { meta: { ayanamsa: "raman", name: "X", birth_utc: "1979-11-21T01:21:00Z" },
+              planets: [{ name: "Sun", nakshatra_index: 1, sign_index: 2 }, { name: "Moon", nakshatra_index: 17, sign_index: 7 }] };
+  // The chart's ayanamsa goes along so the day's Moon is measured the same way as the natal Moon.
+  assert.deepEqual(natalFromKundali(k), { natal_nakshatra_index: 17, natal_moon_sign_index: 7, ayanamsa: "raman" });
   assert.equal(natalFromKundali(null), null);
-  assert.equal(natalFromKundali({ planets: [] }), null);
+  assert.equal(natalFromKundali({ meta: { ayanamsa: "lahiri" }, planets: [] }), null);
 });
 
 test("scoreBand grades a window against the maximum", () => {
@@ -39,4 +41,9 @@ test("scoreBand grades a window against the maximum", () => {
   assert.equal(scoreBand(4, 7), "good");
   assert.equal(scoreBand(1, 7), "fair");
   assert.equal(scoreBand(0, 5), "fair");
+});
+
+test("civilWeekday names the calendar day of a time, not the Vedic (sunrise) day", () => {
+  assert.equal(civilWeekday("2026-12-14T02:00:00"), "Monday");
+  assert.equal(civilWeekday("2026-12-13T23:59:00"), "Sunday");
 });

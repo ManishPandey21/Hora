@@ -27,12 +27,25 @@ export function activeIndex(rows: { start: string; end: string }[], nowIso: stri
   return rows.findIndex((r) => r.start <= nowIso && nowIso < r.end);
 }
 
-type MoonCarrier = { planets: { name: string; nakshatra_index: number; sign_index: number }[] };
+type MoonCarrier = { meta: { ayanamsa: string }; planets: { name: string; nakshatra_index: number; sign_index: number }[] };
 
-/** Only the natal Moon's nakshatra and sign indices: no name, date or place leaves the chart. */
-export function natalFromKundali(k: MoonCarrier | null | undefined) {
+export type Natal = { natal_nakshatra_index: number; natal_moon_sign_index: number; ayanamsa: string };
+
+/** Only the natal Moon's nakshatra and sign indices (with the chart's ayanamsa, so
+ *  the day's Moon is measured the same way): no name, date or place leaves the chart. */
+export function natalFromKundali(k: MoonCarrier | null | undefined): Natal | null {
   const moon = k?.planets.find((p) => p.name === "Moon");
-  return moon ? { natal_nakshatra_index: moon.nakshatra_index, natal_moon_sign_index: moon.sign_index } : null;
+  return k && moon
+    ? { natal_nakshatra_index: moon.nakshatra_index, natal_moon_sign_index: moon.sign_index, ayanamsa: k.meta.ayanamsa }
+    : null;
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** English weekday of the calendar date of a local ISO time (a window after
+ *  midnight belongs to the previous Vedic day but is shown by its own date). */
+export function civilWeekday(iso: string): string {
+  return WEEKDAYS[new Date(`${iso.slice(0, 10)}T00:00:00Z`).getUTCDay()];
 }
 
 export type ScoreBand = "excellent" | "good" | "fair";

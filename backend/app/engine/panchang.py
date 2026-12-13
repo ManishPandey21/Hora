@@ -168,8 +168,10 @@ def day_frame(d: date, lat: float, lon: float, tz: float) -> dict:
     """Sunrise, sunset and next sunrise (UT JD) for the local civil date `d`."""
     midnight = core.julian_day_ut(d.year, d.month, d.day, 0.0) - tz / 24.0
     rise = _rise_set(midnight, swe.SUN, swe.CALC_RISE, lat, lon)
-    sset = _rise_set(rise, swe.SUN, swe.CALC_SET, lat, lon)
-    nrise = _rise_set(sset, swe.SUN, swe.CALC_RISE, lat, lon)
+    sset = _rise_set(rise, swe.SUN, swe.CALC_SET, lat, lon) if rise else None
+    nrise = _rise_set(sset, swe.SUN, swe.CALC_RISE, lat, lon) if sset else None
+    if not (rise and sset and nrise) or nrise - midnight > 3.0:
+        raise ValueError("the sun does not rise and set here on this date (polar day or night)")
     return {"midnight": midnight, "sunrise": rise, "sunset": sset, "next_sunrise": nrise}
 
 
@@ -193,7 +195,9 @@ def lunar_month(jd: float, gregorian_year: int, gregorian_month: int) -> dict:
     s2 = int(sun_sid(next_nm) // 30)
     m = (s1 + 1) % 12
     krishna = e >= 180.0
-    vikram = gregorian_year + (56 if (m >= 9 and gregorian_month <= 4) else 57)
+    # The Vikram year turns at Chaitra; months from Shravana on that fall in
+    # January to April still belong to the previous year.
+    vikram = gregorian_year + (56 if (m >= 4 and gregorian_month <= 4) else 57)
     return {
         "amanta": MONTHS[m],
         "purnimanta": MONTHS[(m + 1) % 12] if krishna else MONTHS[m],

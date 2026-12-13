@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CalendarDays, ChevronLeft, ChevronRight, FileDown, Loader2, Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
 import MuhurtaFinder from "@/components/MuhurtaFinder";
@@ -36,6 +36,11 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
   const [place, setPlace] = useState<(Place & { fallbackTz?: number }) | null>(null);
   const [placeFromChart, setPlaceFromChart] = useState(false);
   const [date, setDate] = useState(() => placeNow(-new Date().getTimezoneOffset() / 60).date);
+  const [dateTouched, setDateTouched] = useState(false);
+  const pickDate = (d: string) => {
+    setDateTouched(true);
+    setDate(d);
+  };
   const [p, setP] = useState<Panchang | null>(null);
   const [loading, setLoading] = useState(false);
   const [pdfLoading, setPdfLoading] = useState(false);
@@ -66,6 +71,13 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
   }, [chartKey]);
 
   const tz = place ? offsetFor(place, date) : 0;
+  // Until the user picks a date, "today" means today at the place, not in the browser.
+  useEffect(() => {
+    if (place && !dateTouched) setDate(placeNow(tz).date);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [place?.latitude, place?.longitude, place?.timezone]);
+  // A stable object, so the Muhurta finder's "personalise" choice is not reset on every render.
+  const natal = useMemo(() => natalFromKundali(kundali), [kundali]);
 
   useEffect(() => {
     if (!place || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
@@ -83,11 +95,16 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
         if (id !== requestId.current) return;
         if (!res.ok) {
           setError(typeof data.detail === "string" ? data.detail : data.error || T.t("pc.failed"));
+          setP(null); // never leave another day's Panchang under the error
           return;
         }
         setP(data as Panchang);
       })
-      .catch((e) => id === requestId.current && setError(String(e)))
+      .catch((e) => {
+        if (id !== requestId.current) return;
+        setError(String(e));
+        setP(null);
+      })
       .finally(() => id === requestId.current && setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [place?.latitude, place?.longitude, place?.label, tz, date]);
@@ -136,15 +153,15 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
           <div>
             <label className="label" htmlFor="pc-date">{T.t("pc.date")}</label>
             <div className="flex items-center gap-1">
-              <button type="button" className="btn-ghost px-2" onClick={() => setDate((d) => shiftDate(d, -1))} aria-label={T.t("pc.prevDay")}>
+              <button type="button" className="btn-ghost px-2" onClick={() => pickDate(shiftDate(date, -1))} aria-label={T.t("pc.prevDay")}>
                 <ChevronLeft size={16} />
               </button>
-              <input id="pc-date" type="date" className="input" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} data-testid="pc-date" />
-              <button type="button" className="btn-ghost px-2" onClick={() => setDate((d) => shiftDate(d, 1))} aria-label={T.t("pc.nextDay")}>
+              <input id="pc-date" type="date" className="input" value={date} onChange={(e) => e.target.value && pickDate(e.target.value)} data-testid="pc-date" />
+              <button type="button" className="btn-ghost px-2" onClick={() => pickDate(shiftDate(date, 1))} aria-label={T.t("pc.nextDay")}>
                 <ChevronRight size={16} />
               </button>
             </div>
-            <button type="button" className="mt-1.5 text-xs text-gold hover:underline" onClick={() => setDate(placeNow(place ? tz : -new Date().getTimezoneOffset() / 60).date)}>
+            <button type="button" className="mt-1.5 text-xs text-gold hover:underline" onClick={() => pickDate(placeNow(place ? tz : -new Date().getTimezoneOffset() / 60).date)}>
               {T.t("pc.today")}
             </button>
           </div>
@@ -184,7 +201,7 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
       <div className={tab === "muhurta" ? "" : "hidden"}>
         {place && (
           <MuhurtaFinder place={place} tzFor={(d) => offsetFor(place, d)} defaultStart={date}
-                         natal={natalFromKundali(kundali)} onBusy={setMuBusy} />
+                         natal={natal} onBusy={setMuBusy} />
         )}
       </div>
     </div>

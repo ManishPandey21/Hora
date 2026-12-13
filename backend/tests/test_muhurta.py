@@ -107,3 +107,36 @@ def test_ayanamsa_reaches_every_day(monkeypatch):
     monkeypatch.setattr(P, "compute_panchang", lambda *a, **k: seen.append(k.get("ayanamsa", a[4] if len(a) > 4 else "lahiri")) or real(*a, **k))
     M.find_muhurta("travel", date(2027, 2, 1), 2, 28.61, 77.21, 5.5, ayanamsa="raman")
     assert seen and set(seen) == {"raman"}
+
+
+def test_dst_zone_uses_each_days_offset():
+    # London: GMT until 28 Mar 2027, BST after. Sunrise-bound windows must keep wall-clock sense.
+    m = M.find_muhurta("travel", date(2027, 3, 20), 20, 51.5074, -0.1278, 0.0, tz_name="Europe/London")
+    before = [w for w in m["windows"] if w["date"] < "2027-03-28"]
+    after = [w for w in m["windows"] if w["date"] > "2027-03-29"]
+    assert before and after
+    # Every window lies within the local day: no daytime window starts before 04:00 local.
+    for w in m["windows"]:
+        assert "04:00" <= w["start"][11:16] or w["start"][11:16] < "04:00" and w["start"][:10] > w["date"]
+    p_after = P.compute_panchang(date(2027, 4, 5), 51.5074, -0.1278, 1.0)
+    m2 = M.find_muhurta("travel", date(2027, 4, 5), 1, 51.5074, -0.1278, 0.0, tz_name="Europe/London")
+    assert all(w["start"] >= p_after["sunrise"] for w in m2["windows"])
+
+
+def test_touching_pieces_are_merged():
+    m = M.find_muhurta("travel", date(2026, 12, 1), 30, 28.6139, 77.2090, 5.5)
+    ws = sorted(m["windows"], key=lambda w: w["start"])
+    assert all(a["end"] != b["start"] for a, b in zip(ws, ws[1:]))
+    assert m["total_windows"] == len(ws) or m["total_windows"] > len(ws)
+
+
+def test_merged_window_soft_checks_are_conservative():
+    m = M.find_muhurta("travel", date(2026, 12, 1), 30, 28.6139, 77.2090, 5.5)
+    for w in m["windows"]:
+        assert w["score"] == sum(1 for c in w["checks"] if not c["hard"] and c["ok"])
+        assert all(c["ok"] for c in w["checks"] if c["hard"])
+
+
+def test_direction_only_for_travel():
+    with pytest.raises(ValueError):
+        M.find_muhurta("marriage", date(2026, 12, 1), 5, 28.61, 77.21, 5.5, direction="east")

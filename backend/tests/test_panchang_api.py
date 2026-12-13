@@ -85,3 +85,37 @@ def test_panchang_pdf_escapes_and_rejects_malformed(monkeypatch):
     with pytest.raises(HTTPException) as e:
         main.export_panchang_pdf(PanchangExportRequest(panchang={"x": 1}))
     assert e.value.status_code == 422
+
+
+@pytest.mark.parametrize("body", [{"date": "9999-12-31"}, {"date": "1500-01-01"}, {"date": "2026-06-21", "latitude": 65.9}])
+def test_panchang_rejects_out_of_range(body):
+    with pytest.raises(ValidationError):
+        PanchangRequest(**{**BASE, **body})
+
+
+def test_panchang_highest_latitude_works_and_engine_errors_are_422(monkeypatch):
+    assert main.panchang(PanchangRequest(**{**BASE, "date": "2026-06-21", "latitude": 65.0, "longitude": 25.0, "tz_offset_hours": 3}))["sunrise"]
+    def polar(*a, **k):
+        raise ValueError("the sun does not rise and set here on this date (polar day or night)")
+    monkeypatch.setattr(main.panchang_engine, "compute_panchang", polar)
+    with pytest.raises(HTTPException) as e:
+        main.panchang(PanchangRequest(**{**BASE, "date": "2026-06-21"}))
+    assert e.value.status_code == 422
+
+
+def test_muhurta_passes_timezone_to_engine(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(main.muhurta_engine, "find_muhurta", lambda *a, **k: seen.update(k) or {"windows": []})
+    main.muhurta(MuhurtaRequest(**BASE, activity="travel", start_date="2027-03-20", days=5, timezone="Europe/London"))
+    assert seen["tz_name"] == "Europe/London"
+
+
+def test_muhurta_direction_only_for_travel_and_timezone_checked():
+    base = {**BASE, "start_date": "2027-02-01", "days": 5}
+    with pytest.raises(ValidationError):
+        MuhurtaRequest(**base, activity="marriage", direction="east")
+    with pytest.raises(ValidationError):
+        MuhurtaRequest(**base, activity="travel", timezone="Mars/Olympus")
+    assert MuhurtaRequest(**base, activity="travel", timezone="Asia/Kolkata").timezone == "Asia/Kolkata"
+    with pytest.raises(ValidationError):
+        MuhurtaRequest(**{**base, "start_date": "2399-12-20", "days": 30}, activity="travel")
