@@ -213,6 +213,23 @@ export interface DashaNode {
   active: boolean;
   antardashas?: DashaNode[];
   pratyantardashas?: DashaNode[];
+  /** Yogini dasha: the yogini's planet. */
+  planet?: string;
+  /** Chara dasha: 1 or 2. */
+  cycle?: number;
+}
+
+/** Yogini, Ashtottari and Chara dashas: two levels (Mahadasha, Antardasha). */
+export interface OtherDasha {
+  system: "Yogini" | "Ashtottari" | "Chara";
+  kind: "yogini" | "planet" | "sign";
+  start_lord: string;
+  balance_years?: number;
+  moon_nakshatra?: string;
+  direction?: "forward" | "backward";
+  applicability?: { rahu_house_from_lagna_lord: number; rahu_in_lagna: boolean; met: boolean };
+  mahadashas: DashaNode[];
+  active: { mahadasha: string | null; antardasha: string | null };
 }
 
 export interface DashaTree {
@@ -385,6 +402,7 @@ export interface Kundali {
   vargas: Record<string, VargaChart>;
   panchadha: Record<string, Record<string, string>>;
   dasha: DashaTree;
+  dashas?: { yogini: OtherDasha; ashtottari: OtherDasha; chara: OtherDasha };
   yogas: Yoga[];
   functional?: Record<string, FunctionalNature>;
   aspects?: GrahaAspects;

@@ -17,6 +17,7 @@ import VarshaphalTab from "./tabs/VarshaphalTab";
 import GocharTab from "./tabs/GocharTab";
 import JaiminiTab from "./tabs/JaiminiTab";
 import RectifyModal from "./RectifyModal";
+import EssentialsCard from "./EssentialsCard";
 import { useT } from "@/i18n";
 import type { UiKey } from "@/i18n/ui/en";
 
@@ -211,8 +212,11 @@ export default function Dashboard({
         />
       )}
 
-      {/* Tabs */}
+      <EssentialsCard k={k} />
+
+      {/* Tabs: the detailed chapters below the essentials */}
       <div className="no-print">
+        <h3 className="mb-1 text-[11px] uppercase tracking-wide text-indigo-ink/50">{T.t("ess.chapters")}</h3>
         <div className="flex gap-1 overflow-x-auto border-b border-gold-pale">
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -243,7 +247,7 @@ export default function Dashboard({
         </section>
         <section className={tab === "dasha" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("dasha"))}</PrintHeading>
-          <DashaTab dasha={k.dasha} />
+          <DashaTab dasha={k.dasha} dashas={k.dashas} />
         </section>
         <section className={tab === "predictions" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("predictions"))}</PrintHeading>

@@ -5,8 +5,9 @@ import { yogas } from "./en/yogas";
 import { timing } from "./en/timing";
 import { readings } from "./en/readings";
 import { match } from "./en/match";
+import { essentials } from "./en/essentials";
 
 /** English UI strings: the source every other language is typed against. */
-export const en = { ...common, ...form, ...overview, ...yogas, ...timing, ...readings, ...match };
+export const en = { ...common, ...form, ...overview, ...yogas, ...timing, ...readings, ...match, ...essentials };
 
 export type UiKey = keyof typeof en;
