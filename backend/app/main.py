@@ -15,13 +15,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from .i18n import LANGS, set_lang
 from urllib.parse import quote
 
-from .models import KundaliRequest, RectifyRequest, ExportRequest, EVENT_TYPES
+from .models import (KundaliRequest, RectifyRequest, ExportRequest, MatchRequest,
+                     MatchExportRequest, EVENT_TYPES)
 from .engine import kundali as kundali_engine
 from .engine import predictions as prediction_engine
 from .engine import remedies as remedies_engine
 from .engine import rectify as rectify_engine
+from .engine import matching as matching_engine
 from .engine import constants as C
 from . import report as report_builder
+from . import report_match
 from . import pdf as pdf_render
 from .benchmark import audit as bench_audit
 from .benchmark import blind as bench_blind
@@ -145,6 +148,37 @@ def export_pdf(req: ExportRequest) -> Response:
         media_type="application/pdf",
         headers={"Content-Disposition": disposition},
     )
+
+
+def _pdf_disposition(filename: str, fallback: str) -> str:
+    """Content-Disposition with an ASCII fallback plus the UTF-8 name (RFC 6266)."""
+    ascii_name = filename.encode("ascii", "ignore").decode().replace('"', "").strip("_") or fallback
+    return f'attachment; filename="{ascii_name}"; filename*=UTF-8\'\'{quote(filename)}'
+
+
+@app.post("/api/match")
+def match(req: MatchRequest) -> dict:
+    """Ashtakoota (36 points) + 10 Porutham for a bride and a groom."""
+    set_lang(req.lang)
+    try:
+        return matching_engine.compute_match(req.bride, req.groom)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"matching error: {exc}") from exc
+
+
+@app.post("/api/export-match-pdf")
+def export_match_pdf(req: MatchExportRequest) -> Response:
+    """Render a computed match as a PDF (nothing is recomputed)."""
+    lang = (req.match.get("meta") or {}).get("lang", "en")
+    set_lang(lang if lang in LANGS else "en")
+    try:
+        pdf_bytes = pdf_render.render_pdf(report_match.build_match_html(req.match))
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"pdf render error: {exc}") from exc
+    names = [(req.match.get(w) or {}).get("name") or "" for w in ("bride", "groom")]
+    stem = "_".join(n.strip().replace(" ", "_") for n in names if n.strip()) or "kundali"
+    return Response(content=pdf_bytes, media_type="application/pdf",
+                    headers={"Content-Disposition": _pdf_disposition(f"{stem}_matching.pdf", "matching_report.pdf")})
 
 
 # ----------------------------------------------------------------------------- #

@@ -134,3 +134,22 @@ class ExportRequest(BaseModel):
     predictions_markdown: Optional[str] = None
     remedies_markdown: Optional[str] = None
     varshaphal_markdown: Optional[str] = None
+
+
+class MatchRequest(BaseModel):
+    """Two birth records for Kundali matching; ``lang`` sets the display language."""
+    bride: KundaliRequest
+    groom: KundaliRequest
+    lang: str = Field(default="en")
+
+    @field_validator("lang")
+    @classmethod
+    def _valid_lang(cls, v: str) -> str:
+        if v not in LANGS:
+            raise ValueError(f"lang must be one of {', '.join(LANGS)}")
+        return v
+
+
+class MatchExportRequest(BaseModel):
+    """A computed match (as returned by /api/match) to render as a PDF."""
+    match: dict
