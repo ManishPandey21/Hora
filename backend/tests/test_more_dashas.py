@@ -1,0 +1,152 @@
+from datetime import datetime
+
+import pytest
+
+from app.engine import constants as C
+from app.engine import yogini, ashtottari, chara
+
+BIRTH = datetime(1979, 11, 21, 1, 21)          # 06:51 IST
+ASOF = datetime(2026, 12, 13)
+MOON = 230.387951                               # Jyeshtha 2
+
+
+def _span_years(node):
+    s = datetime.fromisoformat(node["start"][:-1])
+    e = datetime.fromisoformat(node["end"][:-1])
+    return (e - s).days / C.SIDEREAL_YEAR_DAYS
+
+
+def _check_tree(tree):
+    mds = tree["mahadashas"]
+    for a, b in zip(mds, mds[1:]):
+        assert a["end"] == b["start"]
+    for md in mds:
+        ads = md["antardashas"]
+        assert ads[0]["start"] == md["start"] and ads[-1]["end"] == md["end"]
+        assert sum(a["years"] for a in ads) == pytest.approx(md["years"], abs=1e-3)
+    assert sum(1 for m in mds if m["active"]) == 1
+    act = next(m for m in mds if m["active"])
+    assert tree["active"]["mahadasha"] == act["lord"]
+    assert tree["active"]["antardasha"] == next(a["lord"] for a in act["antardashas"] if a["active"])
+    # covers at least 120 years of life
+    assert datetime.fromisoformat(mds[-1]["end"][:-1]).year >= BIRTH.year + 120
+
+
+@pytest.mark.parametrize("nak,start", [(0, "Bhramari"), (5, "Mangala"), (13, "Mangala"),
+                                       (21, "Mangala"), (4, "Sankata"), (17, "Bhadrika")])
+def test_yogini_start(nak, start):
+    lon = nak * 360 / 27 + 0.01
+    assert yogini.compute_yogini(lon, BIRTH, ASOF)["start_lord"] == start
+
+
+def test_yogini_reference_chart():
+    y = yogini.compute_yogini(MOON, BIRTH, ASOF)
+    assert y["system"] == "Yogini" and y["kind"] == "yogini"
+    assert y["balance_years"] == pytest.approx(3.6046, abs=1e-3)
+    first = y["mahadashas"][0]
+    assert first["lord"] == "Bhadrika" and first["planet"] == "Mercury" and first["years"] == 5
+    assert [m["lord"] for m in y["mahadashas"][:3]] == ["Bhadrika", "Ulka", "Siddha"]
+    assert [a["lord"] for a in first["antardashas"][:2]] == ["Bhadrika", "Ulka"]
+    assert first["antardashas"][1]["years"] == pytest.approx(5 * 6 / 36, abs=1e-4)
+    assert sum(yogini.YEARS.values()) == 36
+    _check_tree(y)
+
+
+def test_ashtottari_reference_chart():
+    a = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, lagna_sign=7, occ={"Mars": 7, "Rahu": 4})
+    assert a["start_lord"] == "Mercury"
+    assert a["balance_years"] == pytest.approx((19 * 40 / 3 - MOON) / 40 * 17, abs=1e-3)   # Mula ends 253°20′
+    assert [m["lord"] for m in a["mahadashas"][:3]] == ["Mercury", "Saturn", "Jupiter"]
+    md = a["mahadashas"][1]
+    assert [x["lord"] for x in md["antardashas"]][:2] == ["Saturn", "Jupiter"]
+    assert md["antardashas"][1]["years"] == pytest.approx(10 * 19 / 108, abs=1e-4)
+    assert sum(ashtottari.YEARS.values()) == 108
+    _check_tree(a)
+
+
+@pytest.mark.parametrize("lon,lord", [
+    (5 * 360 / 27 + 0.1, "Sun"),            # Ardra
+    (9 * 360 / 27 + 0.1, "Moon"),           # Magha
+    (277.0, "Saturn"),                       # Abhijit
+    (282.0, "Saturn"),                       # Shravana
+    (0.1, "Rahu"),                           # Ashwini
+    (2 * 360 / 27 + 0.1, "Venus"),          # Krittika
+])
+def test_ashtottari_groups(lon, lord):
+    assert ashtottari.compute_ashtottari(lon, BIRTH, ASOF, 0, {"Mars": 0, "Rahu": 0})["start_lord"] == lord
+
+
+def test_ashtottari_saturn_group_is_a_40_degree_arc():
+    # Saturn's group runs Purva Ashadha 253°20' to Shravana's end 293°20' (Abhijit inside).
+    lon = 270.0
+    a = ashtottari.compute_ashtottari(lon, BIRTH, ASOF, 0, {"Mars": 0, "Rahu": 0})
+    assert a["balance_years"] == pytest.approx((293 + 1 / 3 - lon) / 40 * 10, abs=1e-3)
+
+
+def test_ashtottari_applicability():
+    # Lagna Scorpio, lord Mars in Scorpio; Rahu in Cancer = 9th from Mars -> trikona.
+    a = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, 7, {"Mars": 7, "Rahu": 3})
+    assert a["applicability"] == {"rahu_house_from_lagna_lord": 9, "rahu_in_lagna": False, "met": True}
+    b = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, 7, {"Mars": 7, "Rahu": 8})
+    assert b["applicability"]["met"] is False
+    c = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, 7, {"Mars": 3, "Rahu": 7})
+    assert c["applicability"]["rahu_in_lagna"] is True and c["applicability"]["met"] is False
+
+
+def _occ_reference():
+    # Reference chart sign indexes (Scorpio Lagna).
+    return {"Sun": 7, "Moon": 7, "Mars": 4, "Mercury": 7, "Jupiter": 4, "Venus": 7,
+            "Saturn": 5, "Rahu": 4, "Ketu": 10}
+
+
+def test_chara_order_and_years():
+    occ = _occ_reference()
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    c = chara.compute_chara(occ, lon, 7, BIRTH, ASOF)
+    assert c["kind"] == "sign" and c["direction"] == "backward"      # 9th = Cancer, even-footed
+    signs = [m["lord"] for m in c["mahadashas"][:12]]
+    assert signs[:3] == ["Scorpio", "Libra", "Virgo"]
+    assert sorted(signs) == sorted(C.SIGNS)
+    # Libra (odd-footed: count forward) to Venus in Scorpio = 2 -> 1 year.
+    assert c["mahadashas"][1]["years"] == 1
+    # Virgo (even-footed: count backward) to Mercury in Scorpio: Vi->Sc backward = 11 -> 10 years.
+    assert c["mahadashas"][2]["years"] == 10
+    # second cycle is 12 minus the first
+    assert all(c["mahadashas"][i + 12]["years"] == 12 - c["mahadashas"][i]["years"] for i in range(12))
+    assert c["mahadashas"][0]["start"] == BIRTH.isoformat() + "Z"
+
+
+def test_chara_exaltation_and_own_sign():
+    occ = {p: 0 for p in C.PLANETS}
+    occ.update({"Sun": 0, "Mars": 0, "Ketu": 6, "Rahu": 0})
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    c = chara.compute_chara(occ, lon, 0, BIRTH, ASOF)       # Aries Lagna, 9th Sagittarius odd -> forward
+    assert c["direction"] == "forward"
+    assert c["mahadashas"][0]["lord"] == "Aries" and c["mahadashas"][0]["years"] == 12   # Mars in Aries
+    leo = next(m for m in c["mahadashas"][:12] if m["lord"] == "Leo")
+    # Leo even-footed: count backward Leo -> Aries = 5, -1 = 4, Sun exalted +1 = 5
+    assert leo["years"] == 5
+
+
+def test_chara_antardashas_end_with_md_sign():
+    occ = _occ_reference()
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    c = chara.compute_chara(occ, lon, 7, BIRTH, ASOF)
+    md = c["mahadashas"][1]                                     # Libra, odd-footed -> forward
+    ads = [a["lord"] for a in md["antardashas"]]
+    assert ads[0] == "Scorpio" and ads[-1] == "Libra" and len(ads) == 12
+    md2 = c["mahadashas"][2]                                    # Virgo, even-footed -> backward
+    assert [a["lord"] for a in md2["antardashas"]][:2] == ["Leo", "Cancer"]
+    assert md2["antardashas"][-1]["lord"] == "Virgo"
+
+
+def test_kundali_carries_the_new_systems():
+    from tests.test_i18n import _req
+    from app.main import compute_kundali
+    k = compute_kundali(_req("en"))
+    assert set(k["dashas"]) == {"yogini", "ashtottari", "chara"}
+    assert k["dashas"]["yogini"]["start_lord"] == "Bhadrika"
+    assert k["dashas"]["ashtottari"]["start_lord"] == "Mercury"
+    assert k["dashas"]["chara"]["mahadashas"][0]["lord"] == "Scorpio"
+    for tree in k["dashas"].values():
+        _check_tree(tree)
