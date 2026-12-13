@@ -6,6 +6,7 @@ import { Sun, Moon, Stars, Pencil, AlertCircle, Beaker, Languages } from "lucide
 import BirthForm from "@/components/BirthForm";
 import Dashboard from "@/components/Dashboard";
 import MatchView from "@/components/MatchView";
+import PanchangView from "@/components/PanchangView";
 import type { BirthInput, Kundali } from "@/lib/types";
 import { LANGUAGES, useT, type Lang } from "@/i18n";
 
@@ -18,8 +19,9 @@ export default function Home() {
   const [showForm, setShowForm] = useState(true);
   const [lastInput, setLastInput] = useState<BirthInput | null>(null);
   const [lastRectified, setLastRectified] = useState(false);
-  const [mode, setMode] = useState<"kundali" | "match">("kundali");
+  const [mode, setMode] = useState<"kundali" | "match" | "panchang">("kundali");
   const [matchBusy, setMatchBusy] = useState(false);
+  const [panchangBusy, setPanchangBusy] = useState(false);
 
   // Returns whether a new chart arrived. A language switch (keepOnError) leaves
   // the current chart and request untouched when the recalculation fails.
@@ -101,7 +103,7 @@ export default function Home() {
             <span className="sr-only">{T.t("common.language")}</span>
             <select
               value={T.lang}
-              disabled={loading || matchBusy}
+              disabled={loading || matchBusy || panchangBusy}
               onChange={(e) => changeLang(e.target.value as Lang)}
               aria-label={T.t("common.language")}
               className="bg-transparent py-0.5 text-xs outline-none"
@@ -123,7 +125,7 @@ export default function Home() {
 
       <nav className="no-print mb-6 flex justify-center" aria-label={T.t("match.modeMatching")}>
         <div className="inline-flex rounded-full border border-gold-pale bg-white p-1 text-sm">
-          {(["kundali", "match"] as const).map((m) => (
+          {(["kundali", "match", "panchang"] as const).map((m) => (
             <button
               key={m}
               type="button"
@@ -133,7 +135,7 @@ export default function Home() {
                 mode === m ? "bg-indigo-night text-white" : "text-indigo-ink/70 hover:text-indigo-night"
               }`}
             >
-              {T.t(m === "kundali" ? "match.modeKundali" : "match.modeMatching")}
+              {T.t(m === "kundali" ? "match.modeKundali" : m === "match" ? "match.modeMatching" : "pc.mode")}
             </button>
           ))}
         </div>
@@ -141,6 +143,10 @@ export default function Home() {
 
       <div className={mode === "match" ? "" : "hidden"}>
         <MatchView onBusy={setMatchBusy} />
+      </div>
+
+      <div className={mode === "panchang" ? "" : "hidden"}>
+        <PanchangView kundali={kundali} onBusy={setPanchangBusy} />
       </div>
 
       <div className={mode === "kundali" ? "" : "hidden"}>

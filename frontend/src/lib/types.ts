@@ -633,3 +633,72 @@ export interface MatchResult {
   mangal: { bride: MatchMangal; groom: MatchMangal; verdict: string };
   seventh: MatchSeventh[];
 }
+
+// ------------------------------------------------------- Panchang & Muhurta
+// Times are wall-clock at the place, offset-free ISO ("2026-03-03T06:44:12").
+// Names are English identifiers, translated in the UI through the glossary.
+export interface TimeSpan { start: string; end: string }
+
+export interface Panchang {
+  date: string;
+  latitude: number;
+  longitude: number;
+  tz_offset_hours: number;
+  ayanamsa: string;
+  weekday: string;
+  weekday_lord: string;
+  sunrise: string;
+  sunset: string;
+  next_sunrise: string;
+  moonrise: string | null;
+  moonset: string | null;
+  tithi: { index: number; name: string; paksha: string; end: string }[];
+  karana: { name: string; end: string }[];
+  nakshatra: { index: number; name: string; end: string; pada?: number }[];
+  yoga: { index: number; name: string; end: string }[];
+  sun_sign: string;
+  moon_sign: { sign: string; end: string }[];
+  lunar_month: { amanta: string; purnimanta: string; adhika: boolean };
+  samvat: { vikram: number; shaka: number };
+  periods: {
+    rahu_kaal: TimeSpan; yamaganda: TimeSpan; gulika: TimeSpan;
+    abhijit: TimeSpan | null; durmuhurta: TimeSpan[];
+  };
+  choghadiya: { day: Choghadiya[]; night: Choghadiya[] };
+  hora: (TimeSpan & { lord: string })[];
+  meta: { lang: string; place: string };
+}
+
+export interface Choghadiya extends TimeSpan { name: string; quality: "good" | "neutral" | "bad" }
+
+export type MuhurtaActivity = "marriage" | "griha_pravesh" | "vehicle" | "business" | "travel" | "naming";
+export type Direction = "east" | "west" | "north" | "south";
+
+export interface MuhurtaCheck { rule: string; ok: boolean; hard: boolean; value?: string | number }
+
+export interface MuhurtaWindow extends TimeSpan {
+  date: string;
+  weekday: string;
+  tithi: number;
+  tithi_name: string;
+  paksha: string;
+  nakshatra: string;
+  yoga: string;
+  karana: string;
+  moon_sign: string;
+  score: number;
+  checks: MuhurtaCheck[];
+}
+
+export interface MuhurtaResult {
+  activity: MuhurtaActivity;
+  start: string;
+  days: number;
+  direction: Direction | null;
+  personalised: boolean;
+  max_score: number;
+  windows: MuhurtaWindow[];
+  total_windows: number;
+  blocked_days: { date: string; reasons: string[] }[];
+  meta: { lang: string; place: string };
+}

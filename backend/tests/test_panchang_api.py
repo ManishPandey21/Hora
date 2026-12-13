@@ -61,6 +61,10 @@ def test_panchang_pdf_in_every_language(lang, monkeypatch):
     try:
         h = seen["html"]
         assert t("pdf.pc.title") in h and term("tithi", "Purnima") in h and term("choghadiya", "Amrit") in h
+        if lang != "en":  # every Panchang term the PDF shows has a native name
+            for cat, ident in [("tithi", "Purnima"), ("paksha", "Shukla"), ("karana", "Bava"),
+                               ("choghadiya", "Amrit"), ("lunar_month", "Phalguna"), ("panchang_yoga", "Sukarma")]:
+                assert term(cat, ident) != ident
     finally:
         set_lang("en")
 
