@@ -437,5 +437,6 @@ export const te: Record<UiKey, string> = {
   "dashas.charaNote": "కె.ఎన్. రావు పద్ధతి · లగ్న రాశి {sign} నుండి, {direction} క్రమం",
   "dashas.forward": "సవ్య",
   "dashas.backward": "అపసవ్య",
+  "dashas.charaCoLord": "వృశ్చికం, కుంభం రాశులకు ఇద్దరు అధిపతుల్లో బలవంతుడిని పి.వి.ఆర్. నరసింహారావు నియమాల ప్రకారం ఎంచుకున్నాం.",
   "dashas.cycle2": "రెండవ చక్రం",
 };

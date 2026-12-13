@@ -297,13 +297,15 @@ def _more_dashas(k: dict) -> str:
                            if ap["met"] else L("dashas.ashtottari.unmet"))
         else:
             note = L("dashas.chara.note", sign=_e(term("sign", d["start_lord"])),
-                     direction=L("dashas." + d["direction"]))
+                     direction=L("dashas." + d["direction"])) + " " + L("dashas.chara.colord")
         act = d["active"]
         path = " › ".join(short(kind, x) for x in (act["mahadasha"], act["antardasha"]) if x)
         rows = []
         for md in d["mahadashas"]:
             star = " &#9733;" if md["active"] else ""
             extra = f" · {_e(P(md['planet']))}" if kind == "yogini" else ""
+            if md.get("cycle") == 2:
+                extra += f' <span class="muted">({L("dashas.cycle2")})</span>'
             rows.append(f'<tr><td>{name(kind, md["lord"])}{extra}{star}</td><td>{_e(_fmt_date(md["start"]))}</td>'
                         f'<td>{_e(_fmt_date(md["end"]))}</td><td>{_e(format(md["years"], "g"))}</td></tr>')
         title = L("dashas.system", system=_e(term("dasha_system", d["system"])))

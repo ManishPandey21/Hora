@@ -7,7 +7,8 @@ Chara Dasha in the K.N. Rao tradition ("Predicting through Jaimini's Chara Dasha
     sign, backward for an even-footed one — and subtract one; 12 when the lord
     occupies the sign; +1 when the lord is exalted, −1 when debilitated.
     Scorpio and Aquarius use the stronger co-lord (Mars/Ketu, Saturn/Rahu),
-    decided by the same rules as Narayana Dasa.
+    decided by P.V.R. Narasimha Rao's rules (the Narayana Dasa helpers, incl.
+    his node exaltation table), not K.N. Rao's own list; the UI and PDF say so.
   * Second cycle: 12 minus the first-cycle years. A sign with 0 years in a cycle
     (lord debilitated in the next sign; or 12 in the first cycle) is skipped.
   * Antardashas: 12 equal parts, beginning with the sign after the dasha sign

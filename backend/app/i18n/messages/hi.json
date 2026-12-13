@@ -535,5 +535,7 @@
  "pdf.dashas.chara.note": "के.एन. राव पद्धति। लग्न राशि {sign} से {direction} क्रम; दूसरे चक्र में हर राशि को 12 में से पहले चक्र के वर्ष घटाकर मिलते हैं।",
  "pdf.dashas.forward": "सीधे",
  "pdf.dashas.backward": "उल्टे",
- "pdf.th.mahadasha": "महादशा"
+ "pdf.th.mahadasha": "महादशा",
+ "pdf.dashas.chara.colord": "वृश्चिक और कुंभ के लिए दो स्वामियों में से बलवान स्वामी पी.वी.आर. नरसिंह राव के नियमों से चुना गया है।",
+ "pdf.dashas.cycle2": "दूसरा चक्र"
 }

@@ -437,5 +437,6 @@ export const ta: Record<UiKey, string> = {
   "dashas.charaNote": "கே.என். ராவ் முறை · லக்ன ராசி {sign} இலிருந்து, {direction} வரிசை",
   "dashas.forward": "நேர்",
   "dashas.backward": "எதிர்",
+  "dashas.charaCoLord": "விருச்சிகம், கும்பம் ராசிகளுக்கு இரு அதிபதிகளில் வலியவர் பி.வி.ஆர். நரசிம்ம ராவ் விதிகளின்படி தேர்ந்தெடுக்கப்படுகிறார்.",
   "dashas.cycle2": "இரண்டாம் சுழற்சி",
 };

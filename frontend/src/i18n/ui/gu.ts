@@ -71,6 +71,7 @@ export const gu: Record<UiKey, string> = {
   "dashas.charaNote": "કે.એન. રાવ પદ્ધતિ · લગ્ન રાશિ {sign}થી, {direction}",
   "dashas.forward": "સીધા ક્રમમાં",
   "dashas.backward": "ઊલટા ક્રમમાં",
+  "dashas.charaCoLord": "વૃશ્ચિક અને કુંભ રાશિ માટે બે સ્વામીમાંથી બળવાન સ્વામી પી.વી.આર. નરસિંહ રાવના નિયમો મુજબ પસંદ કરાયો છે.",
   "dashas.cycle2": "બીજું ચક્ર",
   "form.title": "જન્મ વિગતો",
   "form.intro": "ચોક્કસ જન્મ વિગતો દાખલ કરો. સમય અને સ્થળની ચોકસાઈ લગ્ન અને દશાના સમય પર સીધી અસર કરે છે.",

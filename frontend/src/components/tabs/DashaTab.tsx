@@ -110,7 +110,7 @@ function otherNote(T: Translator, d: OtherDasha): string[] {
   return [T.t("dashas.charaNote", {
     sign: T.term("sign", d.start_lord),
     direction: T.t(d.direction === "backward" ? "dashas.backward" : "dashas.forward"),
-  })];
+  }), T.t("dashas.charaCoLord")];
 }
 
 export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?: Record<"yogini" | "ashtottari" | "chara", OtherDasha> }) {

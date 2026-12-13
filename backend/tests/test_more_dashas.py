@@ -205,3 +205,20 @@ def test_pdf_section_escapes_values():
     k["dashas"]["yogini"]["moon_nakshatra"] = "<b>n</b>"
     html_ = report._more_dashas(k)
     assert "<script>" not in html_ and "<b>n</b>" not in html_
+
+
+@pytest.mark.parametrize("lang", ["en", "mr"])
+def test_pdf_chara_states_co_lord_rule_and_marks_cycle_two(lang):
+    from tests.test_i18n import _req
+    from app.main import compute_kundali
+    from app import report
+    from app.i18n import set_lang, t
+    k = compute_kundali(_req(lang))
+    set_lang(lang)
+    try:
+        html_ = report._more_dashas(k)
+        assert t("pdf.dashas.chara.colord") in html_
+        n2 = sum(1 for m in k["dashas"]["chara"]["mahadashas"] if m["cycle"] == 2)
+        assert html_.count(t("pdf.dashas.cycle2")) == n2 > 0
+    finally:
+        set_lang("en")

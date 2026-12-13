@@ -437,5 +437,6 @@ export const hi: Record<UiKey, string> = {
   "dashas.charaNote": "के.एन. राव पद्धति · लग्न राशि {sign} से, {direction} क्रम",
   "dashas.forward": "सीधा",
   "dashas.backward": "उल्टा",
+  "dashas.charaCoLord": "वृश्चिक और कुंभ के लिए दो स्वामियों में से बलवान स्वामी पी.वी.आर. नरसिंह राव के नियमों से चुना गया है।",
   "dashas.cycle2": "दूसरा चक्र",
 };

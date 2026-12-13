@@ -22,5 +22,6 @@ export const essentials = {
   "dashas.charaNote": "K.N. Rao method · from the Lagna sign {sign}, moving {direction}",
   "dashas.forward": "forward",
   "dashas.backward": "backward",
+  "dashas.charaCoLord": "Scorpio and Aquarius take the stronger of their two lords, chosen by P.V.R. Narasimha Rao's rules.",
   "dashas.cycle2": "2nd cycle",
 };

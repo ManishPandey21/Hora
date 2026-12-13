@@ -448,5 +448,6 @@ export const kn: Record<UiKey, string> = {
   "dashas.charaNote": "ಕೆ.ಎನ್. ರಾವ್ ಪದ್ಧತಿ · ಲಗ್ನ ರಾಶಿ {sign} ದಿಂದ, {direction} ಕ್ರಮ",
   "dashas.forward": "ಸವ್ಯ",
   "dashas.backward": "ಅಪಸವ್ಯ",
+  "dashas.charaCoLord": "ವೃಶ್ಚಿಕ ಮತ್ತು ಕುಂಭ ರಾಶಿಗಳಿಗೆ ಇಬ್ಬರು ಅಧಿಪತಿಗಳಲ್ಲಿ ಬಲಿಷ್ಠನನ್ನು ಪಿ.ವಿ.ಆರ್. ನರಸಿಂಹ ರಾವ್ ಅವರ ನಿಯಮಗಳಂತೆ ಆರಿಸಲಾಗಿದೆ.",
   "dashas.cycle2": "ಎರಡನೇ ಚಕ್ರ",
 };

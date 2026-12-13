@@ -535,5 +535,7 @@
  "pdf.dashas.chara.note": "K.N. Rao method. From the Lagna sign {sign}, moving {direction}; the second cycle gives each sign 12 minus its first-cycle years.",
  "pdf.dashas.forward": "forward",
  "pdf.dashas.backward": "backward",
- "pdf.th.mahadasha": "Mahadasha"
+ "pdf.th.mahadasha": "Mahadasha",
+ "pdf.dashas.chara.colord": "Scorpio and Aquarius take the stronger of their two lords, chosen by P.V.R. Narasimha Rao's rules.",
+ "pdf.dashas.cycle2": "2nd cycle"
 }
