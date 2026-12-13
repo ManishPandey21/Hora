@@ -535,3 +535,79 @@ export interface YogaAssessment {
   yogas: { active_now: AssessedYoga[]; strong_awaiting: AssessedYoga[]; softened_awaiting: AssessedYoga[] };
   doshas: { to_note: AssessedYoga[]; cancelled: AssessedYoga[] };
 }
+
+// ---------------------------------------------------------------------------
+// Kundali matching (Ashtakoota + 10 Porutham). All strings arrive localized.
+// ---------------------------------------------------------------------------
+export interface MatchPerson {
+  name: string;
+  place: string;
+  birth_local: string;
+  moon_sign: string;
+  nakshatra: string;
+  pada: number;
+  lagna: string;
+}
+
+export interface MatchKoota {
+  id: string;
+  name: string;
+  bride: string;
+  groom: string;
+  points: number;
+  max: number;
+  meaning: string;
+}
+
+export interface MatchDosha {
+  id: string;
+  name: string;
+  present: boolean;
+  cancelled: boolean;
+  detail: string;
+}
+
+export interface MatchPorutham {
+  id: string;
+  name: string;
+  result: "match" | "partial" | "no";
+  result_label: string;
+  essential: boolean;
+  detail: string;
+}
+
+export interface MatchMangal {
+  present: boolean;
+  cancelled: boolean;
+  basis: string;
+}
+
+export interface MatchSeventh {
+  who: "bride" | "groom";
+  lines: string[];
+}
+
+export interface MatchResult {
+  meta: { lang: string; rules_note: string };
+  bride: MatchPerson;
+  groom: MatchPerson;
+  ashtakoota: {
+    total: number;
+    max: number;
+    band: "excellent" | "good" | "average" | "low";
+    band_label: string;
+    verdict: string;
+    kootas: MatchKoota[];
+    doshas: MatchDosha[];
+  };
+  porutham: {
+    matched: number;
+    partial: number;
+    total: number;
+    essential_ok: boolean;
+    verdict: string;
+    items: MatchPorutham[];
+  };
+  mangal: { bride: MatchMangal; groom: MatchMangal; verdict: string };
+  seventh: MatchSeventh[];
+}

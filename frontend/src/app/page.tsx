@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Sun, Moon, Stars, Pencil, AlertCircle, Beaker, Languages } from "lucide-react";
 import BirthForm from "@/components/BirthForm";
 import Dashboard from "@/components/Dashboard";
+import MatchView from "@/components/MatchView";
 import type { BirthInput, Kundali } from "@/lib/types";
 import { LANGUAGES, useT, type Lang } from "@/i18n";
 
@@ -17,6 +18,8 @@ export default function Home() {
   const [showForm, setShowForm] = useState(true);
   const [lastInput, setLastInput] = useState<BirthInput | null>(null);
   const [lastRectified, setLastRectified] = useState(false);
+  const [mode, setMode] = useState<"kundali" | "match">("kundali");
+  const [matchBusy, setMatchBusy] = useState(false);
 
   // Returns whether a new chart arrived. A language switch (keepOnError) leaves
   // the current chart and request untouched when the recalculation fails.
@@ -69,6 +72,7 @@ export default function Home() {
   async function changeLang(l: Lang) {
     const previous = T.lang;
     T.setLang(l);
+    if (mode === "match") return; // the matching screen recomputes its own result
     if (lastInput && kundali && !(await fetchKundali(lastInput, lastRectified, l, true))) {
       T.setLang(previous); // the chart stays in its language, so the menu does too
     }
@@ -98,7 +102,7 @@ export default function Home() {
             <span className="sr-only">{T.t("common.language")}</span>
             <select
               value={T.lang}
-              disabled={loading}
+              disabled={loading || matchBusy}
               onChange={(e) => changeLang(e.target.value as Lang)}
               aria-label={T.t("common.language")}
               className="bg-transparent py-0.5 text-xs outline-none"
@@ -110,7 +114,7 @@ export default function Home() {
               ))}
             </select>
           </label>
-          {kundali && !showForm && (
+          {mode === "kundali" && kundali && !showForm && (
             <button onClick={() => setShowForm(true)} className="btn-ghost no-print">
               <Pencil size={14} /> {T.t("common.editDetails")}
             </button>
@@ -118,6 +122,29 @@ export default function Home() {
         </div>
       </header>
 
+      <nav className="no-print mb-6 flex justify-center" aria-label={T.t("match.modeMatching")}>
+        <div className="inline-flex rounded-full border border-gold-pale bg-white p-1 text-sm">
+          {(["kundali", "match"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMode(m)}
+              aria-pressed={mode === m}
+              className={`rounded-full px-4 py-1.5 transition-colors ${
+                mode === m ? "bg-indigo-night text-white" : "text-indigo-ink/70 hover:text-indigo-night"
+              }`}
+            >
+              {T.t(m === "kundali" ? "match.modeKundali" : "match.modeMatching")}
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      <div className={mode === "match" ? "" : "hidden"}>
+        <MatchView onBusy={setMatchBusy} />
+      </div>
+
+      <div className={mode === "kundali" ? "" : "hidden"}>
       {/* Intro (only before first chart) */}
       {!kundali && (
         <section className="mb-7 flex items-start gap-3 rounded-2xl border border-gold-pale/70 bg-gradient-to-r from-ivory-100 to-ivory-50 p-5">
@@ -158,6 +185,7 @@ export default function Home() {
           />
         </div>
       )}
+      </div>
 
       <footer className="mt-12 border-t border-gold-pale/60 pt-5 text-center text-[11px] leading-relaxed text-indigo-ink/45 no-print">
         {T.t("common.footer")}

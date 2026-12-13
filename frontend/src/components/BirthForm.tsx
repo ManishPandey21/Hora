@@ -26,10 +26,17 @@ const AYANAMSAS = [
 export default function BirthForm({
   onSubmit,
   loading,
+  title,
+  onChange,
 }: {
-  onSubmit: (input: BirthInput) => void;
+  onSubmit?: (input: BirthInput) => void;
   loading: boolean;
+  /** Heading override, e.g. "Bride" on the matching screen. */
+  title?: string;
+  /** Embedded mode: no Generate button; reports the current input (null while incomplete). */
+  onChange?: (input: BirthInput | null) => void;
 }) {
+  const embedded = !!onChange;
   const T = useT();
   const [name, setName] = useState("");
   const [date, setDate] = useState(""); // yyyy-mm-dd
@@ -110,6 +117,38 @@ export default function BirthForm({
     setTzTouched(false);
   }
 
+  /** The form as a request, or null while date, place or time is missing/invalid. */
+  function currentInput(): BirthInput | null {
+    if (!date || !place) return null;
+    const [y, mo, d] = date.split("-").map(Number);
+    const h = to24h();
+    const mi = Number(minute || "0");
+    const se = Number(second || "0");
+    if (!(h >= 0 && h <= 23 && mi >= 0 && mi <= 59 && se >= 0 && se <= 59)) return null;
+    return {
+      name: name.trim(),
+      year: y,
+      month: mo,
+      day: d,
+      hour: h,
+      minute: mi,
+      second: se,
+      tz_offset_hours: tzOffset ?? 0,
+      latitude: place.latitude,
+      longitude: place.longitude,
+      place_label: place.label,
+      ayanamsa,
+      node_type: nodeType,
+      vargas: ["D1", "D2", "D4", "D7", "D9", "D10", "D24"],
+      chart_style: chartStyle,
+    };
+  }
+
+  useEffect(() => {
+    onChange?.(currentInput());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, date, hour, minute, second, ampm, use24h, place, tzOffset, ayanamsa, nodeType, chartStyle]);
+
   function saveDetails() {
     setError("");
     setNotice("");
@@ -176,33 +215,15 @@ export default function BirthForm({
     setNotice("");
     if (!date) return setError(T.t("form.errorDateRequired"));
     if (!place) return setError(T.t("form.errorPlaceRequired"));
-    const [y, mo, d] = date.split("-").map(Number);
-    const h = to24h();
-    const offset = tzOffset ?? 0;
-
-    onSubmit({
-      name: name.trim(),
-      year: y,
-      month: mo,
-      day: d,
-      hour: h,
-      minute: Number(minute) || 0,
-      second: Number(second) || 0,
-      tz_offset_hours: offset,
-      latitude: place.latitude,
-      longitude: place.longitude,
-      place_label: place.label,
-      ayanamsa,
-      node_type: nodeType,
-      vargas: ["D1", "D2", "D4", "D7", "D9", "D10", "D24"],
-      chart_style: chartStyle,
-    });
+    const input = currentInput();
+    if (!input) return setError(T.t("form.errorTime"));
+    onSubmit?.(input);
   }
 
   return (
     <form onSubmit={submit} className="card p-6 md:p-7">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-serif text-xl text-indigo-night">{T.t("form.title")}</h2>
+        <h2 className="font-serif text-xl text-indigo-night">{title ?? T.t("form.title")}</h2>
         <div className="flex gap-3">
           <button
             type="button"
@@ -228,9 +249,12 @@ export default function BirthForm({
           />
         </div>
       </div>
-      <p className="mb-5 text-sm text-indigo-ink/60">
-        {T.t("form.intro")}
-      </p>
+      {!embedded && (
+        <p className="mb-5 text-sm text-indigo-ink/60">
+          {T.t("form.intro")}
+        </p>
+      )}
+      {embedded && <div className="mb-4" />}
 
       <div className="space-y-4">
         {/* Name */}
@@ -440,6 +464,7 @@ export default function BirthForm({
           </p>
         )}
 
+        {!embedded && (
         <button type="submit" className="btn-primary w-full" disabled={loading}>
           {loading ? (
             <>
@@ -451,6 +476,7 @@ export default function BirthForm({
             </>
           )}
         </button>
+        )}
       </div>
     </form>
   );
