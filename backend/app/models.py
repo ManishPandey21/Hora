@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .engine import constants as C
 from .i18n import LANGS
@@ -153,3 +153,84 @@ class MatchRequest(BaseModel):
 class MatchExportRequest(BaseModel):
     """A computed match (as returned by /api/match) to render as a PDF."""
     match: dict
+
+
+def _iso_date(v: str) -> str:
+    from datetime import date as _d
+    if not isinstance(v, str) or len(v) != 10:
+        raise ValueError("date must be YYYY-MM-DD")
+    _d.fromisoformat(v)            # raises on an impossible date
+    return v
+
+
+class _PlaceDay(BaseModel):
+    latitude: float = Field(ge=-66, le=66)     # sunrise is undefined near the poles
+    longitude: float = Field(ge=-180, le=180)
+    tz_offset_hours: float = Field(ge=-14, le=14)
+    place_label: str = Field(default="", max_length=240)
+    ayanamsa: str = Field(default="lahiri")
+    lang: str = Field(default="en")
+
+    @field_validator("lang")
+    @classmethod
+    def _valid_lang(cls, v: str) -> str:
+        if v not in LANGS:
+            raise ValueError(f"lang must be one of {', '.join(LANGS)}")
+        return v
+
+    @field_validator("ayanamsa")
+    @classmethod
+    def _valid_ayanamsa(cls, v: str) -> str:
+        if v not in C.AYANAMSA_MODES:
+            raise ValueError("unknown ayanamsa")
+        return v
+
+
+class PanchangRequest(_PlaceDay):
+    """One civil date at a place (no personal data)."""
+    date: str
+
+    @field_validator("date")
+    @classmethod
+    def _date(cls, v: str) -> str:
+        return _iso_date(v)
+
+
+class MuhurtaRequest(_PlaceDay):
+    """Activity search; only the natal Moon's nakshatra and sign index are accepted."""
+    activity: str
+    start_date: str
+    days: int = Field(default=30, ge=1, le=90)
+    direction: Optional[str] = None
+    natal_nakshatra_index: Optional[int] = Field(default=None, ge=0, le=26)
+    natal_moon_sign_index: Optional[int] = Field(default=None, ge=0, le=11)
+
+    @field_validator("start_date")
+    @classmethod
+    def _start(cls, v: str) -> str:
+        return _iso_date(v)
+
+    @field_validator("activity")
+    @classmethod
+    def _activity(cls, v: str) -> str:
+        from .engine.muhurta import ACTIVITIES
+        if v not in ACTIVITIES:
+            raise ValueError("unknown activity")
+        return v
+
+    @field_validator("direction")
+    @classmethod
+    def _direction(cls, v):
+        if v is not None and v not in ("east", "west", "north", "south"):
+            raise ValueError("direction must be east, west, north or south")
+        return v
+
+    @model_validator(mode="after")
+    def _natal_pair(self):
+        if (self.natal_nakshatra_index is None) != (self.natal_moon_sign_index is None):
+            raise ValueError("give both natal_nakshatra_index and natal_moon_sign_index, or neither")
+        return self
+
+
+class PanchangExportRequest(BaseModel):
+    panchang: dict

@@ -15,16 +15,20 @@ from fastapi.middleware.cors import CORSMiddleware
 from .i18n import LANGS, set_lang
 from urllib.parse import quote
 
-from .models import (KundaliRequest, RectifyRequest, ExportRequest, MatchRequest,
+from .models import (PanchangRequest, MuhurtaRequest, PanchangExportRequest,
+                     KundaliRequest, RectifyRequest, ExportRequest, MatchRequest,
                      MatchExportRequest, EVENT_TYPES)
 from .engine import kundali as kundali_engine
 from .engine import predictions as prediction_engine
 from .engine import remedies as remedies_engine
 from .engine import rectify as rectify_engine
 from .engine import matching as matching_engine
+from .engine import panchang as panchang_engine
+from .engine import muhurta as muhurta_engine
 from .engine import constants as C
 from . import report as report_builder
 from . import report_match
+from . import report_panchang
 from . import pdf as pdf_render
 from .benchmark import audit as bench_audit
 from .benchmark import blind as bench_blind
@@ -179,6 +183,61 @@ def export_match_pdf(req: MatchExportRequest) -> Response:
     stem = "_".join(n.strip().replace(" ", "_") for n in names if n.strip()) or "kundali"
     return Response(content=pdf_bytes, media_type="application/pdf",
                     headers={"Content-Disposition": _pdf_disposition(f"{stem}_matching.pdf", "matching_report.pdf")})
+
+
+@app.post("/api/panchang")
+def panchang(req: PanchangRequest) -> dict:
+    """Panchang for one civil date at a place (sunrise to next sunrise)."""
+    from datetime import date as _date
+
+    set_lang(req.lang)
+    try:
+        p = panchang_engine.compute_panchang(_date.fromisoformat(req.date), req.latitude, req.longitude,
+                                             req.tz_offset_hours, req.ayanamsa)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"panchang error: {exc}") from exc
+    p["meta"] = {"lang": req.lang, "place": req.place_label}
+    return p
+
+
+@app.post("/api/muhurta")
+def muhurta(req: MuhurtaRequest) -> dict:
+    """Ranked muhurta windows for an activity; personalised with the natal Moon only."""
+    from datetime import date as _date
+
+    set_lang(req.lang)
+    natal = None
+    if req.natal_nakshatra_index is not None:
+        natal = {"nakshatra_index": req.natal_nakshatra_index, "moon_sign_index": req.natal_moon_sign_index}
+    try:
+        m = muhurta_engine.find_muhurta(req.activity, _date.fromisoformat(req.start_date), req.days,
+                                        req.latitude, req.longitude, req.tz_offset_hours,
+                                        natal=natal, direction=req.direction, ayanamsa=req.ayanamsa)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"muhurta error: {exc}") from exc
+    m["meta"] = {"lang": req.lang, "place": req.place_label}
+    return m
+
+
+@app.post("/api/export-panchang-pdf")
+def export_panchang_pdf(req: PanchangExportRequest) -> Response:
+    """Render a computed Panchang day as a PDF (nothing is recomputed)."""
+    lang = (req.panchang.get("meta") or {}).get("lang", "en")
+    set_lang(lang if lang in LANGS else "en")
+    try:
+        page = report_panchang.build_panchang_html(req.panchang)
+    except (KeyError, TypeError, AttributeError, ValueError, IndexError) as exc:
+        raise HTTPException(status_code=422, detail=f"not a panchang result: {exc}") from exc
+    try:
+        pdf_bytes = pdf_render.render_pdf(page)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"pdf render error: {exc}") from exc
+    place = str((req.panchang.get("meta") or {}).get("place") or "").split(",")[0].strip().replace(" ", "_")
+    stem = "_".join(x for x in ("panchang", str(req.panchang.get("date", "")), place) if x)
+    return Response(content=pdf_bytes, media_type="application/pdf",
+                    headers={"Content-Disposition": _pdf_disposition(f"{stem}.pdf", "panchang.pdf")})
 
 
 # ----------------------------------------------------------------------------- #
