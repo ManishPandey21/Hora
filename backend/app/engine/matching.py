@@ -21,7 +21,7 @@ from datetime import datetime
 
 from . import constants as C
 from . import core, dignity, yogas
-from ..i18n import get_lang, month, ordinal, t, term_label
+from ..i18n import get_lang, month, ordinal, t, term, term_label
 
 # --------------------------------------------------------------------------- #
 # Tables
@@ -399,7 +399,7 @@ def _mangal_summary(m: dict) -> dict:
 def _place(pos, name: str, panch) -> tuple[str, str, str]:
     p = pos[name]
     dig = dignity.sign_dignity(name, p, panch)["status"]
-    return term_label("sign", p.sign), ordinal(p.house), term_label("dignity", dig)
+    return term_label("sign", p.sign), ordinal(p.house), term("dignity", dig)
 
 
 def _seventh(pos, asc) -> list[str]:
