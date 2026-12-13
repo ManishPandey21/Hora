@@ -39,6 +39,11 @@ export const form = {
   "form.errorPlaceRequired": "Please search and select the place of birth.",
   "form.casting": "Casting the chart…",
   "form.generate": "Generate Kundali",
+  "form.saveDetails": "Save details",
+  "form.loadDetails": "Load details",
+  "form.loadError": "This file is not a valid birth-details file. Nothing was changed.",
+  "form.loaded": "Details loaded. Review them and press “Generate Kundali”.",
+  "form.errorTime": "Please enter a valid time of birth.",
 
   // RectifyModal
   "form.rectifyTitle": "Rectify Birth Time",

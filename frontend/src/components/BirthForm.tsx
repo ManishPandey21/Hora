@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MapPin, ChevronDown, Settings2, Sparkles, Loader2, Search } from "lucide-react";
+import { MapPin, ChevronDown, Settings2, Sparkles, Loader2, Search, Download, Upload } from "lucide-react";
 import type { BirthInput } from "@/lib/types";
 import { offsetHoursFor, formatOffset } from "@/lib/timezone";
 import { useT } from "@/i18n";
+import { buildBirthFile, parseBirthFile, birthFileName } from "@/lib/birthFile";
 
 interface GeoResult {
   label: string;
@@ -52,6 +53,8 @@ export default function BirthForm({
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const fileInput = useRef<HTMLInputElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Debounced geocode search
@@ -107,9 +110,70 @@ export default function BirthForm({
     setTzTouched(false);
   }
 
+  function saveDetails() {
+    setError("");
+    setNotice("");
+    if (!date) return setError(T.t("form.errorDateRequired"));
+    if (!place) return setError(T.t("form.errorPlaceRequired"));
+    const h = to24h();
+    const mi = Number(minute || "0");
+    const se = Number(second || "0");
+    if (!(h >= 0 && h <= 23 && mi >= 0 && mi <= 59 && se >= 0 && se <= 59))
+      return setError(T.t("form.errorTime"));
+    const file = buildBirthFile({
+      name: name.trim(),
+      date,
+      hour: h,
+      minute: mi,
+      second: se,
+      place: { label: place.label, latitude: place.latitude, longitude: place.longitude, timezone: place.timezone || "" },
+      tz_offset_hours: tzOffset,
+      tz_manual: tzTouched,
+      ayanamsa,
+      node_type: nodeType,
+      chart_style: chartStyle,
+    });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = birthFileName(file.name);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function loadDetails(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    e.target.value = ""; // allow loading the same file again
+    if (!f) return;
+    setError("");
+    setNotice("");
+    const data = f.size <= 100_000 ? parseBirthFile(await f.text()) : null;
+    if (!data) return setError(T.t("form.loadError"));
+    const pad = (n: number) => String(n).padStart(2, "0");
+    setName(data.name);
+    setDate(data.date);
+    setUse24h(true);
+    setHour(pad(data.hour));
+    setMinute(pad(data.minute));
+    setSecond(pad(data.second));
+    setPlace(data.place);
+    setPlaceQuery(data.place.label);
+    setResults([]);
+    setShowResults(false);
+    setTzOffset(data.tz_offset_hours);
+    setTzTouched(data.tz_manual);
+    setAyanamsa(data.ayanamsa);
+    setNodeType(data.node_type);
+    setChartStyle(data.chart_style);
+    setNotice(T.t("form.loaded"));
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setNotice("");
     if (!date) return setError(T.t("form.errorDateRequired"));
     if (!place) return setError(T.t("form.errorPlaceRequired"));
     const [y, mo, d] = date.split("-").map(Number);
@@ -137,7 +201,33 @@ export default function BirthForm({
 
   return (
     <form onSubmit={submit} className="card p-6 md:p-7">
-      <h2 className="mb-1 font-serif text-xl text-indigo-night">{T.t("form.title")}</h2>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-serif text-xl text-indigo-night">{T.t("form.title")}</h2>
+        <div className="flex gap-3">
+          <button
+            type="button"
+            onClick={saveDetails}
+            className="inline-flex items-center gap-1 text-xs font-medium text-gold hover:underline"
+          >
+            <Download size={13} /> {T.t("form.saveDetails")}
+          </button>
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            className="inline-flex items-center gap-1 text-xs font-medium text-gold hover:underline"
+          >
+            <Upload size={13} /> {T.t("form.loadDetails")}
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept=".json,application/json"
+            className="hidden"
+            onChange={loadDetails}
+            data-testid="load-details-input"
+          />
+        </div>
+      </div>
       <p className="mb-5 text-sm text-indigo-ink/60">
         {T.t("form.intro")}
       </p>
@@ -337,6 +427,12 @@ export default function BirthForm({
             </div>
           )}
         </div>
+
+        {notice && !error && (
+          <p className="rounded-lg border border-gold-pale bg-ivory-100 px-3 py-2 text-sm text-indigo-ink">
+            {notice}
+          </p>
+        )}
 
         {error && (
           <p className="rounded-lg border border-saffron/30 bg-saffron/10 px-3 py-2 text-sm text-saffron">
