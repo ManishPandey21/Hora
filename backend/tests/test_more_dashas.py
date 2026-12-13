@@ -76,11 +76,6 @@ def test_ashtottari_groups(lon, lord):
     assert ashtottari.compute_ashtottari(lon, BIRTH, ASOF, 0, {"Mars": 0, "Rahu": 0})["start_lord"] == lord
 
 
-def test_ashtottari_saturn_group_is_a_40_degree_arc():
-    # Saturn's group runs Purva Ashadha 253°20' to Shravana's end 293°20' (Abhijit inside).
-    lon = 270.0
-    a = ashtottari.compute_ashtottari(lon, BIRTH, ASOF, 0, {"Mars": 0, "Rahu": 0})
-    assert a["balance_years"] == pytest.approx((293 + 1 / 3 - lon) / 40 * 10, abs=1e-3)
 
 
 def test_ashtottari_applicability():
@@ -128,16 +123,69 @@ def test_chara_exaltation_and_own_sign():
     assert leo["years"] == 5
 
 
-def test_chara_antardashas_end_with_md_sign():
+def test_chara_antardashas_follow_the_9th_from_each_md_sign():
     occ = _occ_reference()
     lon = {p: s * 30 + 10 for p, s in occ.items()}
     c = chara.compute_chara(occ, lon, 7, BIRTH, ASOF)
-    md = c["mahadashas"][1]                                     # Libra, odd-footed -> forward
-    ads = [a["lord"] for a in md["antardashas"]]
+    by = {m["lord"]: m for m in c["mahadashas"] if m["cycle"] == 1}
+    # Libra: 9th = Gemini (odd-footed) -> forward, Scorpio first, Libra last.
+    ads = [a["lord"] for a in by["Libra"]["antardashas"]]
     assert ads[0] == "Scorpio" and ads[-1] == "Libra" and len(ads) == 12
-    md2 = c["mahadashas"][2]                                    # Virgo, even-footed -> backward
-    assert [a["lord"] for a in md2["antardashas"]][:2] == ["Leo", "Cancer"]
-    assert md2["antardashas"][-1]["lord"] == "Virgo"
+    # Virgo: 9th = Taurus (odd-footed) -> forward even though Virgo itself is even-footed.
+    assert [a["lord"] for a in by["Virgo"]["antardashas"]][:2] == ["Libra", "Scorpio"]
+    # Taurus: 9th = Capricorn (even-footed) -> backward although Taurus is odd-footed.
+    assert [a["lord"] for a in by["Taurus"]["antardashas"]][:2] == ["Aries", "Pisces"]
+    assert by["Taurus"]["antardashas"][-1]["lord"] == "Taurus"
+
+
+def test_chara_system_meta_documents_the_rules():
+    occ = _occ_reference()
+    lon = {p: s * 30 + 10 for p, s in occ.items()}
+    meta = chara.compute_chara(occ, lon, 7, BIRTH, ASOF)["system_meta"]
+    assert meta["tradition"] == "K.N. Rao (Bharatiya Vidya Bhavan)"
+    assert "9th from the Mahadasha sign" in meta["antardasha_rule"]
+    assert "last" in meta["antardasha_rule"]
+    assert "9th from the Lagna" in meta["direction_rule"]
+
+
+ABHIJIT = (276 + 40 / 60, 280 + 53 / 60 + 20 / 3600)
+
+
+@pytest.mark.parametrize("lon,balance", [
+    (ABHIJIT[0], 5.0),                     # start of Abhijit: Abhijit + Shravana remain
+    (ABHIJIT[1], 2.5),                     # start of Shravana's remaining span
+    ((ABHIJIT[0] + ABHIJIT[1]) / 2, 3.75), # half of Abhijit left + Shravana
+    (253 + 1 / 3, 10.0),                   # start of Purva Ashadha: the whole group
+    (266 + 2 / 3 + 5, 2.5 * 0.5 + 5.0),    # middle of U.Ashadha's 10° (first 3 padas)
+])
+def test_ashtottari_abhijit_span_per_nakshatra(lon, balance):
+    a = ashtottari.compute_ashtottari(lon, BIRTH, ASOF, 0, {"Mars": 0, "Rahu": 0})
+    assert a["start_lord"] == "Saturn"
+    assert a["balance_years"] == pytest.approx(balance, abs=1e-3)
+
+
+def test_ashtottari_other_groups_unchanged():
+    # Mercury group (Anuradha, Jyeshtha, Mula): equal spans, so per-nakshatra = arc method.
+    a = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, 7, {"Mars": 7, "Rahu": 4})
+    assert a["balance_years"] == pytest.approx((19 * 40 / 3 - MOON) / 40 * 17, abs=1e-3)
+
+
+def test_ashtottari_applicable_flag_and_meta():
+    from app.i18n import set_lang
+    ok = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, 7, {"Mars": 7, "Rahu": 3})
+    assert ok["applicable"] is True and "9th" in ok["applicable_reason"]
+    bad = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, 7, {"Mars": 3, "Rahu": 7})
+    assert bad["applicable"] is False and "not met" in bad["applicable_reason"]
+    meta = ok["system_meta"]
+    assert meta["abhijit_span"] == {"from": "276°40′00″", "to": "280°53′20″",
+                                    "definition": "4th pada of Uttara Ashadha + first 1/15 of Shravana"}
+    assert "BPHS" in meta["source"] and "Jagannatha Hora" in meta["source"]
+    set_lang("hi")
+    try:
+        hi = ashtottari.compute_ashtottari(MOON, BIRTH, ASOF, 7, {"Mars": 7, "Rahu": 3})
+        assert "राहु" in hi["applicable_reason"]
+    finally:
+        set_lang("en")
 
 
 def test_kundali_carries_the_new_systems():

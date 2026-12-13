@@ -228,6 +228,10 @@ export interface OtherDasha {
   moon_nakshatra?: string;
   direction?: "forward" | "backward";
   applicability?: { rahu_house_from_lagna_lord: number; rahu_in_lagna: boolean; met: boolean };
+  applicable?: boolean;
+  applicable_reason?: string;
+  /** How the system is computed (tradition, Abhijit span, antardasha rule …). */
+  system_meta?: Record<string, unknown>;
   mahadashas: DashaNode[];
   active: { mahadasha: string | null; antardasha: string | null };
 }
