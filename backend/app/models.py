@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import ConfigDict, BaseModel, Field, field_validator, model_validator
 
 from .engine import constants as C
 from .i18n import LANGS
@@ -259,3 +259,24 @@ class MuhurtaRequest(_PlaceDay):
 
 class PanchangExportRequest(BaseModel):
     panchang: dict
+
+
+class PrashnaRequest(_PlaceDay):
+    """A horary chart: the moment (UTC, default now) and place only. The question text is
+    never sent to the engine, so unknown fields (e.g. a question) are refused."""
+    model_config = ConfigDict(extra="forbid")
+    at_utc: Optional[str] = Field(default=None, max_length=20)
+
+    @field_validator("at_utc")
+    @classmethod
+    def _at(cls, v):
+        if v is None:
+            return None
+        import re
+        from datetime import datetime as _dt
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z", v):
+            raise ValueError("at_utc must be UTC ISO time, e.g. 2026-12-14T06:30:00Z")
+        t = _dt.fromisoformat(v[:-1])
+        if not 1800 <= t.year <= 2399:
+            raise ValueError("year must be between 1800 and 2399")
+        return v

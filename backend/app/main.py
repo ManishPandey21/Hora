@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .i18n import LANGS, set_lang
 from urllib.parse import quote
 
-from .models import (PanchangRequest, MuhurtaRequest, PanchangExportRequest,
+from .models import (PanchangRequest, MuhurtaRequest, PanchangExportRequest, PrashnaRequest,
                      KundaliRequest, RectifyRequest, ExportRequest, MatchRequest,
                      MatchExportRequest, EVENT_TYPES)
 from .engine import kundali as kundali_engine
@@ -25,6 +25,7 @@ from .engine import rectify as rectify_engine
 from .engine import matching as matching_engine
 from .engine import panchang as panchang_engine
 from .engine import muhurta as muhurta_engine
+from .engine import prashna as prashna_engine
 from .engine import constants as C
 from . import report as report_builder
 from . import report_match
@@ -222,6 +223,24 @@ def muhurta(req: MuhurtaRequest) -> dict:
         raise HTTPException(status_code=500, detail=f"muhurta error: {exc}") from exc
     m["meta"] = {"lang": req.lang, "place": req.place_label}
     return m
+
+
+@app.post("/api/prashna")
+def prashna(req: PrashnaRequest) -> dict:
+    """Horary chart for the moment (default now) and place; no birth data, no question text."""
+    from datetime import datetime as _dt, timezone as _tz
+
+    set_lang(req.lang)
+    at = _dt.fromisoformat(req.at_utc[:-1]) if req.at_utc else _dt.now(_tz.utc).replace(tzinfo=None)
+    try:
+        q = prashna_engine.compute_prashna(at_utc=at, lat=req.latitude, lon=req.longitude,
+                                           tz=req.tz_offset_hours, ayanamsa=req.ayanamsa)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"prashna error: {exc}") from exc
+    q["meta"] = {**q.get("meta", {}), "lang": req.lang, "place": req.place_label}
+    return q
 
 
 @app.post("/api/export-panchang-pdf")
