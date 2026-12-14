@@ -102,3 +102,13 @@ def test_bnn_page_in_every_language(k, lang):
         assert t("pdf.sp.bnn.title") in build_report_html(k, sections=["bnn"])
     finally:
         set_lang("en")
+
+
+def test_bnn_page_marks_retrograde_returns_and_hides_empty_transits(k):
+    from app.report import _bnn
+    set_lang("en")
+    h = _bnn(k["bnn"])
+    row = h[h.index("24 Jan 2027"):][:300]
+    assert t("pdf.sp.bnn.retro") in row                     # Jupiter moving back into Cancer
+    empty = dict(k["bnn"], transits={"current": [], "upcoming": []})
+    assert t("pdf.sp.bnn.transits") not in _bnn(empty)

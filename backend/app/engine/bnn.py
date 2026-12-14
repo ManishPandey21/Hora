@@ -41,7 +41,9 @@ SYSTEM_META = {
     "karakas": "Nadi karakas: Jupiter = the native, Saturn = career, Venus = spouse (wife), "
                "Mars = husband, brothers and property, Mercury = education and business.",
     "transits": "Transiting Jupiter and Saturn activate natal planets in the same sign, in trine "
-                "and in the 7th from the transit sign.",
+                "and in the 7th from the transit sign, by sign only: the retrograde rule is not applied "
+                "to transits. An upcoming row marked retrograde is a planet moving back into the "
+                "previous sign, not a new forward ingress.",
 }
 
 
@@ -70,13 +72,14 @@ def links_of(p: dict, others: list[dict]) -> list[dict]:
                 rel = relation(sa, sb)
                 if rel is None:
                     continue
-                cand = (_PRIORITY[rel], ra or rb, rel)
+                # A direct link always beats one found only through retrogression.
+                cand = (ra or rb, _PRIORITY[rel], rel)
                 if best is None or cand[:2] < best[:2]:
                     best = cand
         if best is None:
             continue
-        link = {"planet": q["name"], "relation": best[2], "via_retrograde": best[1]}
-        if best[2] == "conjunction" and not best[1]:
+        link = {"planet": q["name"], "relation": best[2], "via_retrograde": best[0]}
+        if best[2] == "conjunction" and not best[0] and q["degree"] != p["degree"]:
             link["position"] = "ahead" if q["degree"] > p["degree"] else "behind"
         out.append(link)
     return sorted(out, key=lambda x: _PRIORITY[x["relation"]])       # stable: natal order within a rank
@@ -133,9 +136,17 @@ def compute_bnn(*, planets: list[dict], transits_now: list[dict], upcoming: list
             current.append({"planet": t["planet"], "sign": C.SIGNS[t["sign_index"]],
                             "retrograde": bool(t.get("retrograde")),
                             "activates": activations(t["sign_index"], natal)})
-    coming = [{"planet": u["planet"], "date": u["date"], "sign": u["sign"],
-               "activates": activations(C.SIGNS.index(u["sign"]), natal)}
-              for u in upcoming if u["planet"] in ("Jupiter", "Saturn")]
+    last = {t["planet"]: t["sign_index"] for t in transits_now}
+    coming = []
+    for u in upcoming:
+        if u["planet"] not in ("Jupiter", "Saturn"):
+            continue
+        sign = C.SIGNS.index(u["sign"])
+        prev = last.get(u["planet"])
+        coming.append({"planet": u["planet"], "date": u["date"], "sign": u["sign"],
+                       "retrograde": prev is not None and sign == (prev - 1) % 12,
+                       "activates": activations(sign, natal)})
+        last[u["planet"]] = sign
 
     return {
         "directions": directions,

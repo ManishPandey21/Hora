@@ -835,7 +835,7 @@ export interface Bnn {
   exchanges: { planets: [string, string]; signs: [string, string] }[];
   transits: {
     current: { planet: string; sign: string; retrograde: boolean; activates: BnnActivation[] }[];
-    upcoming: { planet: string; date: string; sign: string; activates: BnnActivation[] }[];
+    upcoming: { planet: string; date: string; sign: string; retrograde: boolean; activates: BnnActivation[] }[];
   };
   system_meta: Record<string, string>;
 }

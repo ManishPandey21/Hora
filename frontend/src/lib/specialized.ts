@@ -95,14 +95,16 @@ export function curateBnn(k: Kundali) {
   return {
     method: "Bhrigu Nandi Nadi",
     rules: b.system_meta,
-    directions: b.directions,
+    // No degrees: together they would give away the birth date and time; ahead/behind
+    // inside a sign is already in each link's "position".
+    directions: b.directions.map((d) => ({ direction: d.direction, signs: d.signs, planets: d.planets.map((p) => p.planet) })),
     karakas: b.karakas.map((c) => ({
-      planet: c.planet, signifies: c.signifies, sign: c.sign, degree: c.degree,
+      planet: c.planet, signifies: c.signifies, sign: c.sign,
       retrograde: c.retrograde, direction: c.direction, links: c.links,
     })),
     other_planets: b.planets
       .filter((p) => !b.karakas.some((c) => c.planet === p.planet))
-      .map((p) => ({ planet: p.planet, sign: p.sign, degree: p.degree, retrograde: p.retrograde, links: p.links })),
+      .map((p) => ({ planet: p.planet, sign: p.sign, retrograde: p.retrograde, links: p.links })),
     exchanges: b.exchanges,
     transits: b.transits,
   };
@@ -194,7 +196,7 @@ NADI GUARDRAIL — follow strictly:
   Sun = father and authority, Moon = mother and mind, Rahu/Ketu = the karmic pulls on whatever they link with.
 - Never use houses, house lords, house lordships or the Lagna, never count houses, and never mention them; the JSON deliberately has none.
 - Use only the links given (same sign, trine, 2nd/ahead, 12th/behind, 7th/opposite, and "through retrogression"), the sign exchanges and the transits. A planet ahead (2nd) shows what follows or supports; behind (12th) shows the past or what the karaka leaves behind.
-- Quote only the transit dates given in the JSON.
+- Quote only the transit dates given in the JSON. An upcoming row with "retrograde": true is the planet moving back into the previous sign by retrogression, not a new ingress; say so.
 
 Structure (Markdown, headings exactly as numbered):
 ## 1. The native (Jupiter)

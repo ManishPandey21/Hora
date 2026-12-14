@@ -88,7 +88,7 @@ def test_reference_transits(k):
     assert {"planet": "Venus", "relation": "trine"} in sat["activates"]
     assert {"planet": "Saturn", "relation": "7th"} in sat["activates"]
     first = t["upcoming"][0]
-    assert first == {"planet": "Jupiter", "date": "2027-01-24", "sign": "Cancer",
+    assert first == {"planet": "Jupiter", "date": "2027-01-24", "sign": "Cancer", "retrograde": True,
                      "activates": [{"planet": "Sun", "relation": "trine"}, {"planet": "Moon", "relation": "trine"},
                                    {"planet": "Mercury", "relation": "trine"}, {"planet": "Venus", "relation": "trine"}]}
     assert all(u["planet"] in ("Jupiter", "Saturn") for u in t["upcoming"])
@@ -103,3 +103,27 @@ def test_no_houses_anywhere(k):
 def test_without_transits_the_natal_part_still_works():
     b = B.compute_bnn(planets=[P("Sun", 7), P("Mars", 4)], transits_now=[], upcoming=[])
     assert b["transits"] == {"current": [], "upcoming": []} and b["exchanges"]
+
+
+def test_direct_link_beats_a_retrograde_only_conjunction():
+    # Mercury retrograde in Aries also acts from Pisces, where Venus is; but directly Venus is
+    # the 12th from Mercury, and a direct link must win over one found through retrogression.
+    assert B.links_of(P("Mercury", 0, retro=True), [P("Venus", 11)]) == [
+        {"planet": "Venus", "relation": "12th", "via_retrograde": False}]
+    assert B.links_of(P("Venus", 11), [P("Mercury", 0, retro=True)]) == [
+        {"planet": "Mercury", "relation": "2nd", "via_retrograde": False}]
+
+
+def test_equal_degrees_give_no_ahead_or_behind():
+    assert "position" not in B.links_of(P("Sun", 3, 10.0), [P("Moon", 3, 10.0)])[0]
+
+
+def test_upcoming_rows_mark_a_retrograde_return():
+    b = B.compute_bnn(planets=[P("Sun", 3)], transits_now=[{"planet": "Jupiter", "sign_index": 4, "retrograde": True}],
+                      upcoming=[{"planet": "Jupiter", "date": "2027-01-24", "sign": "Cancer"},
+                                {"planet": "Jupiter", "date": "2027-06-25", "sign": "Leo"}])
+    assert [u["retrograde"] for u in b["transits"]["upcoming"]] == [True, False]
+
+
+def test_transit_rule_is_stated():
+    assert "retrograde rule" in B.SYSTEM_META["transits"]

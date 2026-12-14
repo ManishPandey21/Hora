@@ -903,7 +903,8 @@ def _bnn(b: dict | None) -> str:
         f'{retro if c["retrograde"] else ""}: {_bnn_acts(c["activates"])}</p>'
         for c in b["transits"]["current"])
     urows = "".join(
-        f'<tr><td>{_e(_fmt_date(u["date"]))}</td><td>{_e(_P(u["planet"]))}</td><td>{_e(_S(u["sign"]))}</td>'
+        f'<tr><td>{_e(_fmt_date(u["date"]))}</td><td>{_e(_P(u["planet"]))}{retro if u.get("retrograde") else ""}</td>'
+        f'<td>{_e(_S(u["sign"]))}</td>'
         f'<td>{_bnn_acts(u["activates"])}</td></tr>'
         for u in b["transits"]["upcoming"])
     upcoming = (f'<table class="data"><thead><tr><th>{L("sp.bnn.date")}</th>{_th("planet", "sign")}'
@@ -917,7 +918,9 @@ def _bnn(b: dict | None) -> str:
             f'<table class="data md"><thead><tr><th>{L("sp.bnn.karaka")}</th><th>{L("sp.bnn.placement")}</th>'
             f'<th>{L("sp.bnn.links")}</th></tr></thead><tbody>{krows}</tbody></table>'
             f'<p><strong>{L("sp.bnn.exchanges")}:</strong> {ex}</p>'
-            f'<h3>{L("sp.bnn.transits")}</h3><p class="small">{L("sp.bnn.transits_note")}</p>{cur}{upcoming}</div>')
+            + (f'<h3>{L("sp.bnn.transits")}</h3><p class="small">{L("sp.bnn.transits_note")}</p>{cur}{upcoming}'
+               if cur or upcoming else "")
+            + '</div>')
 
 
 SECTION_IDS: dict[str, list[str]] = {

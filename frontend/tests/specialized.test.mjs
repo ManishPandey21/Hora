@@ -148,6 +148,8 @@ test("BNN payload: karakas, links and transits, with no houses, dates of birth o
   assert.ok(!/house|lagna|lord/i.test(s.replace(c.rules ? JSON.stringify(c.rules) : "", "")));
   assert.deepEqual(leaks(c).filter((x) => x !== "2027-11"), []);
   assert.equal(curateBnn({ ...k, bnn: undefined }), null);
+  // natal degrees together would give away the birth date and time
+  assert.ok(!/degree/.test(JSON.stringify(c)), "no degrees in the BNN payload");
 });
 
 test("BNN prompt carries the Nadi karaka guardrail", () => {
@@ -158,4 +160,5 @@ test("BNN prompt carries the Nadi karaka guardrail", () => {
   assert.match(p, /Mars[^\n]*husband/);
   assert.match(p, /Mercury[^\n]*education/);
   assert.match(p, /never[^\n]*house lord/i);
+  assert.match(p, /retrograde[^\n]*moving back/i);
 });

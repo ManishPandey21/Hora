@@ -61,7 +61,9 @@ export default function SpecializedTab(props: Props) {
       {props.k.specialized
         ? <BcpSudarshana {...props} />
         : <div className="card p-6 text-sm text-indigo-ink/60">{T.t("sp.unavailable")}</div>}
-      {props.k.bnn && <BnnSection {...props} />}
+      {props.k.bnn
+        ? <BnnSection {...props} />
+        : props.k.specialized && <div className="card p-6 text-sm text-indigo-ink/60">{T.t("sp.unavailable")}</div>}
     </div>
   );
 }
@@ -269,7 +271,9 @@ function BnnSection(props: Props) {
               ? b.exchanges.map((x) => T.t("sp.bnn.exchangeLine", { a: P(x.planets[0]), sa: T.term("sign", x.signs[0]), b: P(x.planets[1]), sb: T.term("sign", x.signs[1]) })).join("; ")
               : T.t("sp.none")}
           </p>
+          {(b.transits.current.length > 0 || b.transits.upcoming.length > 0) && (
           <h4 className="text-xs font-semibold uppercase tracking-wide text-indigo-ink/55">{T.t("sp.bnn.transits")}</h4>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             {b.transits.current.map((c) => (
               <Fact key={c.planet} label={T.t("sp.bnn.nowLine", { planet: P(c.planet), sign: T.term("sign", c.sign) }) + (c.retrograde ? ` ${RETRO_MARK}` : "")}>
@@ -282,7 +286,7 @@ function BnnSection(props: Props) {
               {b.transits.upcoming.map((u) => (
                 <tr key={`${u.planet}-${u.date}`} className={row}>
                   <td className={td}>{T.date(u.date, { utc: true })}</td>
-                  <td className={td}>{P(u.planet)}</td>
+                  <td className={td}>{P(u.planet)}{u.retrograde ? ` ${RETRO_MARK}` : ""}</td>
                   <td className={td}>{T.term("sign", u.sign)}</td>
                   <td className={`${td} whitespace-normal`}>{acts(u.activates)}</td>
                 </tr>
