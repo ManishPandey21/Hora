@@ -40,9 +40,13 @@ SYSTEM_META = {
               "the lord of its cusp sign. Rahu and Ketu own the houses of the lord of the sign they occupy.",
     "significators": "Significators of a house, strongest first: A planets in the star of an "
                      "occupant, B occupants, C planets in the star of the owner, D the owner.",
-    "promise": "An event is judged from the sub-lord of its cusp: the houses that sub-lord's star "
-               "lord occupies or owns. 'promised' = some event houses and no negating houses; "
-               "'mixed' = both; 'not_promised' = otherwise.",
+    "promise": "An event is judged from the sub-lord of its cusp: the houses that sub-lord occupies "
+               "or owns, together with the houses its star lord occupies or owns. 'promised' = some "
+               "event houses and no negating houses; 'mixed' = both (indicated, with obstacles or "
+               "delays); 'not_promised' = otherwise.",
+    "notes": "'children_without_marriage': children are indicated while marriage is not promised. "
+             "Each event is judged from its own cusp, but children normally follow marriage, so "
+             "this pair is inconsistent; a KP astrologer would recheck the birth time.",
     "timing": "Windows are Vimshottari Mahadasha-Antardasha periods (from the KP Moon) in the next "
               "20 years where the Mahadasha lord signifies an event house at any level and the "
               "Antardasha lord is a strong significator (level A or B), or any significator when the "
@@ -118,6 +122,14 @@ def significations(planets: dict, cusp_signs: list[int]) -> dict:
 def house_significators(sig: dict) -> list[dict]:
     return [{"house": h, **{lv: [p for p, s in sig.items() if h in s[lv]] for lv in "ABCD"}}
             for h in range(1, 13)]
+
+
+def consistency_notes(verdicts: dict) -> list[str]:
+    """Cross-checks between events that KP judges independently, one cusp each."""
+    notes = []
+    if verdicts.get("marriage") == "not_promised" and verdicts.get("children") not in (None, "not_promised"):
+        notes.append("children_without_marriage")
+    return notes
 
 
 def verdict(houses: list[int], event: dict) -> str:
@@ -234,12 +246,14 @@ def _compute(*, jd: float, lat: float, lon: float, birth_dt_utc: datetime, asof_
     for ev in EVENTS:
         sub = cusps[ev["cusp"] - 1]["sub_lord"]
         star = planets[sub]["star_lord"]
-        houses = sorted(set(sig[star]["B"] + sig[star]["D"]))
+        own = lambda n: sorted(set(sig[n]["B"] + sig[n]["D"]))
+        houses = sorted(set(own(sub)) | set(own(star)))
         v = verdict(houses, ev)
         sigs = [p for p in GRAHAS if any(h in ev["group"] for lv in "ABCD" for h in sig[p][lv])]
         strong = [p for p in GRAHAS if any(h in ev["group"] for lv in "AB" for h in sig[p][lv])]
         basis = "strong" if strong else "any"
-        events.append({**ev, "sub_lord": sub, "sub_lord_star_lord": star, "star_lord_houses": houses,
+        events.append({**ev, "sub_lord": sub, "sub_lord_star_lord": star,
+                       "sub_lord_houses": own(sub), "star_lord_houses": own(star), "houses": houses,
                        "verdict": v, "significators": sigs, "strong_significators": strong,
                        "windows_basis": basis,
                        "windows": _windows(vim, sigs, strong or sigs, rp["planets"], asof_utc, birth_dt_utc)
@@ -252,6 +266,7 @@ def _compute(*, jd: float, lat: float, lon: float, birth_dt_utc: datetime, asof_
         "planets": [planets[n] for n in GRAHAS],
         "house_significators": house_significators(sig),
         "events": events,
+        "notes": consistency_notes({e["id"]: e["verdict"] for e in events}),
         "ruling_planets": {"at": asof_utc.replace(microsecond=0).isoformat() + "Z", **rp},
         "dasha_now": vim["active"],
         "system_meta": SYSTEM_META,

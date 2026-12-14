@@ -140,3 +140,15 @@ def test_kp_page_in_every_language(k, lang):
         assert t("pdf.sp.kp.title") in build_report_html(k, sections=["kp"])
     finally:
         set_lang("en")
+
+
+def test_kp_page_shows_both_house_lists_and_the_consistency_note(k):
+    from app.report import _kp
+    set_lang("en")
+    h = _kp(k["kp"])
+    m = next(e for e in k["kp"]["events"] if e["id"] == "marriage")
+    assert f'Mars ({", ".join(map(str, m["sub_lord_houses"]))}) → Ketu ({", ".join(map(str, m["star_lord_houses"]))})' in h
+    # 06:51 denies marriage but promises children, so the note shows; without notes it does not.
+    assert t("pdf.sp.kp.note.children_without_marriage") in h
+    assert t("pdf.sp.kp.note.children_without_marriage") not in _kp(dict(k["kp"], notes=[]))
+    assert "bogus" not in _kp(dict(k["kp"], notes=["bogus"]))

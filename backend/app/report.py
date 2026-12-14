@@ -923,6 +923,9 @@ def _bnn(b: dict | None) -> str:
             + '</div>')
 
 
+KP_NOTES = ("children_without_marriage",)
+
+
 def _kp_lords(c: dict) -> str:
     return " → ".join(_e(_P(c[k])) for k in ("sign_lord", "star_lord", "sub_lord"))
 
@@ -953,7 +956,7 @@ def _kp(kp: dict | None) -> str:
     erow = "".join(
         f'<tr><td><strong>{L("sp.kp.ev." + e["id"])}</strong><br><span class="small">{L("sp.kp.cusp")} {int(e["cusp"])}</span></td>'
         f'<td>{hs(e["group"])} <span class="muted">({hs(e["negating"])})</span></td>'
-        f'<td>{_e(_P(e["sub_lord"]))} → {_e(_P(e["sub_lord_star_lord"]))} → {hs(e["star_lord_houses"])}</td>'
+        f'<td>{_e(_P(e["sub_lord"]))} ({hs(e.get("sub_lord_houses", []))}) → {_e(_P(e["sub_lord_star_lord"]))} ({hs(e["star_lord_houses"])})</td>'
         f'<td><strong>{L("sp.kp.v." + e["verdict"])}</strong></td>'
         f'<td class="small">{"<br>".join(window(w) for w in e["windows"]) or ("—" if e["verdict"] == "not_promised" else L("sp.kp.no_windows"))}</td></tr>'
         for e in kp["events"])
@@ -971,7 +974,9 @@ def _kp(kp: dict | None) -> str:
             f'<table class="data md"><thead><tr><th>{L("sp.kp.event")}</th><th>{L("sp.kp.houses")}</th>'
             f'<th>{L("sp.kp.chain")}</th><th>{L("sp.kp.verdict")}</th><th>{L("sp.kp.windows")}</th></tr></thead>'
             f'<tbody>{erow}</tbody></table>'
-            f'<h3>{L("sp.kp.ruling")}</h3><p class="small">{L("sp.kp.ruling_note", date=_e(_fmt_date(rp["at"])))}</p>'
+            + "".join(f'<p class="small"><strong>⚠</strong> {L("sp.kp.note." + n)}</p>'
+                      for n in kp.get("notes", []) if n in KP_NOTES)
+            + f'<h3>{L("sp.kp.ruling")}</h3><p class="small">{L("sp.kp.ruling_note", date=_e(_fmt_date(rp["at"])))}</p>'
             f'<p>{L("sp.kp.day_lord")}: {_e(_P(rp["day_lord"]))} · {L("sp.kp.asc")}: {_kp_lords(rp["asc"])} · '
             f'{L("sp.kp.moon")}: {_kp_lords(rp["moon"])}'
             + (f' · {L("sp.kp.nodes")}: {", ".join(_e(_P(n)) for n in rp["nodes"])}' if rp["nodes"] else "")

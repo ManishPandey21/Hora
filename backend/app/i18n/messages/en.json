@@ -656,10 +656,10 @@
  "pdf.sp.kp.bhava": "Bhava",
  "pdf.sp.kp.levels_note": "A: the bhava of the planet's star lord. B: the planet's own bhava. C: the houses its star lord owns. D: the houses it owns. A and B are the stronger links. Rahu and Ketu own the houses of the lord of the sign they occupy.",
  "pdf.sp.kp.events": "Event promise and timing",
- "pdf.sp.kp.events_note": "An event is promised when the star lord of its cusp's sub-lord occupies or owns one of the event's houses and none of the houses against it. Periods are Mahadasha–Antardasha spans in the next 20 years whose lords signify the event's houses; ★ marks a lord that is also a current Ruling Planet.",
+ "pdf.sp.kp.events_note": "An event is promised when its cusp's sub-lord and that sub-lord's star lord, between them, occupy or own one of the event's houses and none of the houses against it; it is mixed (indicated, with obstacles or delays) when they touch both. Periods are Mahadasha–Antardasha spans in the next 20 years whose lords signify the event's houses; ★ marks a lord that is also a current Ruling Planet.",
  "pdf.sp.kp.event": "Event",
  "pdf.sp.kp.houses": "Houses (against)",
- "pdf.sp.kp.chain": "Sub-lord → its star lord → houses",
+ "pdf.sp.kp.chain": "Sub-lord (houses) → star lord (houses)",
  "pdf.sp.kp.verdict": "Verdict",
  "pdf.sp.kp.windows": "Likely periods",
  "pdf.sp.kp.no_windows": "none in the next 20 years",
@@ -679,5 +679,6 @@
  "pdf.sp.kp.moon": "Moon",
  "pdf.sp.kp.nodes": "Rahu/Ketu",
  "pdf.sp.kp.all": "All",
- "pdf.sp.kp.unavailable": "KP needs Placidus house cusps, which cannot be computed this close to the poles (beyond 66° latitude)."
+ "pdf.sp.kp.unavailable": "KP needs Placidus house cusps, which cannot be computed this close to the poles (beyond 66° latitude).",
+ "pdf.sp.kp.note.children_without_marriage": "Children are indicated although marriage is not promised. KP judges each event from its own cusp, but children normally follow marriage, so this pair is inconsistent; it often means the birth time needs checking."
 }

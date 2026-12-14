@@ -234,3 +234,40 @@ def test_ruling_request_keeps_node_type():
     assert r["planets"]
     with pytest.raises(Exception):
         KpRulingRequest(latitude=10, longitude=10, node_type="x")
+
+
+# --- softer promise rule and the children/marriage consistency note ------------------------
+
+def test_promise_uses_sub_lord_and_star_lord_houses(ref):
+    kp = ref["kp"]
+    by = {p["planet"]: p["signifies"] for p in kp["planets"]}
+    own = lambda n: sorted(set(by[n]["B"] + by[n]["D"]))
+    ev = {e["id"]: e for e in K.EVENTS}
+    for e in kp["events"]:
+        assert e["sub_lord_houses"] == own(e["sub_lord"])
+        assert e["star_lord_houses"] == own(e["sub_lord_star_lord"])
+        assert e["houses"] == sorted(set(e["sub_lord_houses"]) | set(e["star_lord_houses"]))
+        assert e["verdict"] == K.verdict(e["houses"], ev[e["id"]])
+
+
+def test_softer_rule_at_the_rectified_time():
+    # 06:47:30 IST: the strict rule denied property; with the sub-lord's own houses it is mixed.
+    k = build_kundali(**{**REF, "birth_dt_utc": datetime(1979, 11, 21, 1, 17, 30)})
+    v = {e["id"]: e["verdict"] for e in k["kp"]["events"]}
+    assert v == {"marriage": "mixed", "job": "mixed", "property": "mixed", "children": "promised",
+                 "foreign_travel": "mixed", "health_issue": "mixed"}
+    assert k["kp"]["notes"] == []
+
+
+def test_children_without_marriage_note():
+    # 06:50 IST: the 7th cusp sub-lord Mars denies marriage while the 5th promises children.
+    k = build_kundali(**{**REF, "birth_dt_utc": datetime(1979, 11, 21, 1, 20)})
+    v = {e["id"]: e["verdict"] for e in k["kp"]["events"]}
+    assert v["marriage"] == "not_promised" and v["children"] != "not_promised"
+    assert k["kp"]["notes"] == ["children_without_marriage"]
+
+
+def test_notes_rule():
+    assert K.consistency_notes({"marriage": "not_promised", "children": "mixed"}) == ["children_without_marriage"]
+    assert K.consistency_notes({"marriage": "mixed", "children": "promised"}) == []
+    assert K.consistency_notes({"marriage": "not_promised", "children": "not_promised"}) == []
