@@ -67,7 +67,24 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
     return Array.from({ length: 12 }, (_, h) => bySign[houseSign(h)]);
   };
 
-  const pr = av.bav[prastara];
+  const lagnaRow = (): number[] | null => {
+    const b = av.lagna_bav;
+    if (!b) return null;
+    const bySign = mode === "raw" ? b.by_sign : mode === "trikona" ? b.trikona_shodhita : b.ekadhipatya_shodhita;
+    return Array.from({ length: 12 }, (_, h) => bySign[houseSign(h)]);
+  };
+  // The SAV row follows the view: raw, or the sum of the seven reduced BAVs.
+  const savRow: { byHouse: number[]; total: number } | null =
+    mode === "raw"
+      ? { byHouse: av.sav.by_house, total: av.sav.total }
+      : mode === "trikona" && av.sav.trikona_by_house
+        ? { byHouse: av.sav.trikona_by_house, total: av.sav.trikona_total ?? 0 }
+        : mode === "ekadhipatya" && av.sav.ekadhipatya_by_house
+          ? { byHouse: av.sav.ekadhipatya_by_house, total: av.sav.ekadhipatya_total ?? 0 }
+          : null;
+  const lr = lagnaRow();
+
+  const pr = prastara === "Lagna" && av.lagna_bav ? av.lagna_bav : av.bav[prastara];
 
   return (
     <div className="space-y-6">
@@ -122,13 +139,22 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
                   </tr>
                 );
               })}
-              {mode === "raw" && (
-                <tr className="border-t-2 border-gold-pale bg-ivory-50">
-                  <td className="px-2 py-2 font-semibold text-indigo-night">{T.t("yogas.sav")}</td>
-                  {av.sav.by_house.map((n, h) => (
-                    <td key={h} className={`${td} ${savTone(n)}`}>{n}</td>
+              {lr && (
+                <tr className="border-b border-gold-pale/40 italic" data-testid="av-lagna-row">
+                  <td className="px-2 py-1.5"><PlanetName p="Lagna" /></td>
+                  {lr.map((n, h) => (
+                    <td key={h} className={`${td} ${bavTone(n, mode)}`}>{n}</td>
                   ))}
-                  <td className={`${td} font-bold text-indigo-night`}>{av.sav.total}</td>
+                  <td className={`${td} font-semibold text-indigo-night`}>{lr.reduce((a, b) => a + b, 0)}</td>
+                </tr>
+              )}
+              {savRow && (
+                <tr className="border-t-2 border-gold-pale bg-ivory-50" data-testid="av-sav-row">
+                  <td className="px-2 py-2 font-semibold text-indigo-night">{T.t("yogas.sav")}</td>
+                  {savRow.byHouse.map((n, h) => (
+                    <td key={h} className={`${td} ${mode === "raw" ? savTone(n) : ""}`}>{n}</td>
+                  ))}
+                  <td className={`${td} font-bold text-indigo-night`}>{savRow.total}</td>
                 </tr>
               )}
             </tbody>
@@ -140,6 +166,8 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
             : mode === "trikona"
               ? T.t("yogas.avLegendTrikona")
               : T.t("yogas.avLegendEkadhipatya")}
+          {mode !== "raw" && savRow && <> {T.t("yogas.avLegendSavReduced")}</>}
+          {lr && <> {T.t("yogas.avLagnaNote")}</>}
         </p>
       </div>
 
@@ -191,6 +219,7 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
             className="rounded-lg border border-gold-pale bg-white px-2 py-1 text-xs"
           >
             {SEVEN.map((p) => <option key={p} value={p}>{T.t("yogas.prastaraOption", { planet: T.term("planet", p) })}</option>)}
+            {av.lagna_bav && <option value="Lagna">{T.t("yogas.prastaraOption", { planet: T.term("term", "Lagna") })}</option>}
           </select>
         </div>
         <div className="overflow-x-auto rounded-lg border border-gold-pale/70">

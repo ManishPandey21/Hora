@@ -20,6 +20,14 @@ Also computed, on each BAV:
     smaller value.
 - Shodhya Pinda = Rasi Pinda (reduced bindus x sign multipliers)
   + Graha Pinda (reduced bindus in each graha's sign x graha multipliers).
+
+Lagnashtakavarga: the Lagna's own BAV (BPHS 66.66-68, the "sthana" list),
+49 bindus, with both reductions (BPHS 67.1 reduces "the ashtakavarga of the
+planets together with the ascendant"). It has no Shodhya Pinda (BPHS gives no
+Lagna multiplier) and is not part of the SAV, which is the seven grahas' 337.
+
+Reduced Sarvashtakavarga: for each stage, the sum of the seven grahas'
+reduced BAVs (BPHS 67 reduces each Ashtakavarga, not the combined chart).
 """
 
 from __future__ import annotations
@@ -76,6 +84,27 @@ BAV_TABLE: dict[str, dict[str, tuple[int, ...]]] = {
     },
 }
 
+# The Lagna's own Ashtakavarga (BPHS 66.66-68); "all" in those verses includes the Lagna.
+LAGNA_BAV_TABLE: dict[str, tuple[int, ...]] = {
+    "Sun": (3, 4, 6, 10, 11, 12), "Moon": (3, 6, 10, 11, 12), "Mars": (1, 3, 6, 10, 11),
+    "Mercury": (1, 2, 4, 6, 8, 10, 11), "Jupiter": (1, 2, 4, 5, 6, 7, 9, 10, 11),
+    "Venus": (1, 2, 3, 4, 5, 8, 9), "Saturn": (1, 3, 4, 6, 10, 11), "Lagna": (3, 6, 10, 11),
+}
+LAGNA_BAV_TOTAL = 49
+
+SYSTEM_META = {
+    "lagna_bav_source": "BPHS 66.66-68 (sthana, the favourable places), counted from each contributor; "
+                        "'all' in those verses includes the Lagna. Total 49.",
+    "lagna_bav_reductions": "Trikona then Ekadhipatya Shodhana, as for the grahas (BPHS 67.1: the "
+                            "ashtakavarga of the planets together with the ascendant). No Shodhya Pinda: "
+                            "BPHS gives no multiplier for the Lagna.",
+    "sav_scope": "The SAV is the sum of the seven grahas' BAVs (337); the Lagna's own BAV (49) is shown "
+                 "separately and not added.",
+    "sav_reduction_rule": "Reduced SAV = for each stage, the sum of the seven grahas' reduced BAVs "
+                          "(BPHS 67 reduces each Ashtakavarga, not the combined chart).",
+    "ekadhipatya_occupants": "Only the seven grahas count as occupants of a sign.",
+}
+
 BAV_TOTALS = {"Sun": 48, "Moon": 49, "Mars": 39, "Mercury": 54,
               "Jupiter": 56, "Venus": 52, "Saturn": 39}
 SAV_TOTAL = 337
@@ -121,6 +150,17 @@ def ekadhipatya_shodhana(vals: list[int], occupied: set[int]) -> list[int]:
     return out
 
 
+def _build(table: dict[str, tuple[int, ...]], signs: dict[str, int]) -> tuple[list[int], dict[str, list[int]]]:
+    by_sign = [0] * 12
+    prastara = {c: [0] * 12 for c in CONTRIBUTORS}
+    for c in CONTRIBUTORS:
+        for h in table[c]:
+            s = (signs[c] + h - 1) % 12
+            by_sign[s] += 1
+            prastara[c][s] = 1
+    return by_sign, prastara
+
+
 def compute_ashtakavarga(positions: dict[str, PlanetPosition], lagna_sign: int) -> dict:
     signs = {p: positions[p].sign_index for p in SEVEN}
     signs["Lagna"] = lagna_sign
@@ -130,13 +170,7 @@ def compute_ashtakavarga(positions: dict[str, PlanetPosition], lagna_sign: int) 
     bav: dict[str, dict] = {}
     sav = [0] * 12
     for p in SEVEN:
-        by_sign = [0] * 12
-        prastara = {c: [0] * 12 for c in CONTRIBUTORS}
-        for c in CONTRIBUTORS:
-            for h in BAV_TABLE[p][c]:
-                s = (signs[c] + h - 1) % 12
-                by_sign[s] += 1
-                prastara[c][s] = 1
+        by_sign, prastara = _build(BAV_TABLE[p], signs)
         sav = [x + y for x, y in zip(sav, by_sign)]
 
         tri = trikona_shodhana(by_sign)
@@ -158,12 +192,34 @@ def compute_ashtakavarga(positions: dict[str, PlanetPosition], lagna_sign: int) 
             "shodhya_pinda": rasi_pinda + graha_pinda,
         }
 
+    lb_sign, lb_prastara = _build(LAGNA_BAV_TABLE, signs)
+    lb_tri = trikona_shodhana(lb_sign)
+    lb_eka = ekadhipatya_shodhana(lb_tri, occupied)
+    lagna_bav = {
+        "by_sign": lb_sign,
+        "by_house": to_house(lb_sign),
+        "total": sum(lb_sign),
+        "bindus_in_own_sign": lb_sign[lagna_sign],
+        "prastara": lb_prastara,
+        "trikona_shodhita": lb_tri,
+        "ekadhipatya_shodhita": lb_eka,
+        "ekadhipatya_by_house": to_house(lb_eka),
+    }
+
     sav_house = to_house(sav)
+    reduced = {}
+    for stage, short in (("trikona_shodhita", "trikona"), ("ekadhipatya_shodhita", "ekadhipatya")):
+        vals = [sum(bav[p][stage][i] for p in SEVEN) for i in range(12)]
+        reduced[stage] = vals
+        reduced[f"{short}_by_house"] = to_house(vals)
+        reduced[f"{short}_total"] = sum(vals)
     return {
         "signs": list(C.SIGNS),
         "lagna_sign": lagna_sign,
         "bav": bav,
-        "sav": {"by_sign": sav, "by_house": sav_house, "total": sum(sav)},
+        "lagna_bav": lagna_bav,
+        "sav": {"by_sign": sav, "by_house": sav_house, "total": sum(sav), **reduced},
+        "system_meta": SYSTEM_META,
         "analysis": analyse(bav, sav_house, signs, lagna_sign),
     }
 

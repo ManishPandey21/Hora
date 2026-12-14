@@ -579,5 +579,10 @@
  "pdf.pc.q.bad": "Avoid",
  "pdf.pc.hora": "Hora",
  "pdf.pc.lord": "Lord",
- "pdf.pc.note": "Times are local (UTC{tz}). The day runs from sunrise to the next sunrise; sunrise is taken at the Sun's upper limb with refraction. Sidereal positions use the {ayanamsa} ayanamsa."
+ "pdf.pc.note": "Times are local (UTC{tz}). The day runs from sunrise to the next sunrise; sunrise is taken at the Sun's upper limb with refraction. Sidereal positions use the {ayanamsa} ayanamsa.",
+ "pdf.av.lagna_note": "Lagna row: the Ascendant&rsquo;s own Ashtakavarga (49 bindus, BPHS 66.66&ndash;68), shown for reference and not part of the SAV.",
+ "pdf.av.reduced": "Reduced Sarvashtakavarga",
+ "pdf.av.trikona_row": "After Trikona Shodhana",
+ "pdf.av.ekadhipatya_row": "After Ekadhipatya Shodhana",
+ "pdf.av.reduced_note": "Each row is the sum of the seven planets&rsquo; reduced Ashtakavargas (BPHS 67). The Ekadhipatya row is the basis of the Shodhya Pinda."
 }

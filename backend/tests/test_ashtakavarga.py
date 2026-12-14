@@ -89,7 +89,13 @@ def test_pdf_section(k):
     from app.report import _ashtakavarga
     html = _ashtakavarga(k)
     assert "<h2>Ashtakavarga</h2>" in html and "Shodhya Pinda" in html
-    assert ">337<" in html and html.count("<tr>") == 1 + 8 + 1 + 7
+    # BAV grid: head + 7 grahas + Lagna + SAV; reduced SAV: head + 2 rows; pinda: head + 7.
+    assert ">337<" in html and html.count("<tr>") == (1 + 7 + 1 + 1) + (1 + 2) + (1 + 7)
+    av = k["ashtakavarga"]
+    assert f"<strong>{av['lagna_bav']['total']}</strong>" in html
+    assert "Reduced Sarvashtakavarga" in html
+    assert f"<strong>{av['sav']['ekadhipatya_total']}</strong>" in html
+    assert f"<strong>{av['sav']['trikona_total']}</strong>" in html
 
 
 def test_analysis(k):
@@ -99,3 +105,58 @@ def test_analysis(k):
     assert a["checks"]["11th_exceeds_10th"] and a["checks"]["1st_exceeds_12th"]
     assert a["planets"]["Jupiter"]["bindus_in_own_sign"] == 7
     assert a["planets"]["Jupiter"]["grade"] == "strong"
+
+
+# ---------------------------------------------------------- Lagnashtakavarga
+def test_lagna_table_is_bphs_66_66_to_68():
+    assert A.LAGNA_BAV_TABLE == {
+        "Sun": (3, 4, 6, 10, 11, 12), "Moon": (3, 6, 10, 11, 12), "Mars": (1, 3, 6, 10, 11),
+        "Mercury": (1, 2, 4, 6, 8, 10, 11), "Jupiter": (1, 2, 4, 5, 6, 7, 9, 10, 11),
+        "Venus": (1, 2, 3, 4, 5, 8, 9), "Saturn": (1, 3, 4, 6, 10, 11), "Lagna": (3, 6, 10, 11),
+    }
+    assert sum(len(v) for v in A.LAGNA_BAV_TABLE.values()) == A.LAGNA_BAV_TOTAL == 49
+
+
+@pytest.mark.parametrize("dt,lat,lon", CHARTS)
+def test_lagna_bav_every_chart(dt, lat, lon):
+    av = build_kundali(name="t", birth_dt_utc=dt, lat=lat, lon=lon,
+                       tz_offset_hours=0, place_label="p")["ashtakavarga"]
+    lb = av["lagna_bav"]
+    assert lb["total"] == 49 and sum(lb["by_sign"]) == 49
+    assert [sum(col) for col in zip(*lb["prastara"].values())] == lb["by_sign"]
+    assert lb["by_house"][0] == lb["by_sign"][av["lagna_sign"]] == lb["bindus_in_own_sign"]
+    assert lb["trikona_shodhita"] == A.trikona_shodhana(lb["by_sign"])
+    # Kept out of the SAV, which is the seven grahas' 337.
+    assert av["sav"]["total"] == 337
+
+
+def test_lagna_bav_hand_checked(k):
+    # Scorpio Lagna (7). Sun in Scorpio gives the 3rd = Capricorn (9); the Lagna gives its
+    # 3rd too; Moon in Scorpio also gives the 3rd: Capricorn gets those plus any others.
+    lb = k["ashtakavarga"]["lagna_bav"]
+    pr = lb["prastara"]
+    assert pr["Lagna"][9] == 1 and pr["Lagna"][7] == 0   # Lagna gives 3rd, not 1st
+    assert pr["Lagna"][(7 + 5) % 12] == 1 and pr["Lagna"][(7 + 9) % 12] == 1 and pr["Lagna"][(7 + 10) % 12] == 1
+
+
+# -------------------------------------------------- Sarvashtakavarga reductions
+@pytest.mark.parametrize("dt,lat,lon", CHARTS)
+def test_reduced_sav_is_sum_of_reduced_bavs(dt, lat, lon):
+    k = build_kundali(name="t", birth_dt_utc=dt, lat=lat, lon=lon, tz_offset_hours=0, place_label="p")
+    av = k["ashtakavarga"]
+    sav = av["sav"]
+    for stage in ("trikona_shodhita", "ekadhipatya_shodhita"):
+        want = [sum(av["bav"][p][stage][i] for p in A.SEVEN) for i in range(12)]
+        assert sav[stage] == want
+        assert sav[stage.replace("shodhita", "total")] == sum(want)
+        lag = av["lagna_sign"]
+        assert sav[stage.replace("shodhita", "by_house")] == [want[(lag + h) % 12] for h in range(12)]
+    assert all(r <= t for r, t in zip(sav["ekadhipatya_shodhita"], sav["trikona_shodhita"]))
+    assert all(t <= s for t, s in zip(sav["trikona_shodhita"], sav["by_sign"]))
+
+
+def test_system_meta_documents_the_rules(k):
+    m = k["ashtakavarga"]["system_meta"]
+    assert "66.66" in m["lagna_bav_source"]
+    assert "sum" in m["sav_reduction_rule"] and "seven" in m["sav_reduction_rule"]
+    assert "337" in m["sav_scope"]

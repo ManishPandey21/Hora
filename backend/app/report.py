@@ -456,11 +456,23 @@ def _ashtakavarga(k: dict) -> str:
     rows = "".join(
         f"<tr><td>{_P(p)}</td>{''.join(cell(n) for n in av['bav'][p]['by_house'])}"
         f"<td><strong>{av['bav'][p]['total']}</strong></td></tr>" for p in _SEVEN)
+    lb = av.get("lagna_bav")
+    lagna = (f"<tr><td><em>{html.escape(term_label('term', 'Lagna'))}</em></td>{''.join(cell(n) for n in lb['by_house'])}"
+             f"<td><strong>{lb['total']}</strong></td></tr>") if lb else ""
     sav = (f"<tr><td><strong>{L('sav')}</strong></td>{''.join(cell(n, True) for n in av['sav']['by_house'])}"
            f"<td><strong>{av['sav']['total']}</strong></td></tr>")
     grid = (f'<table class="data"><thead><tr>{_th("planet")}{head}{_th("total")}</tr></thead>'
-            f'<tbody>{rows}{sav}</tbody></table>'
-            f'<p class="small">{L("av.note")}</p>')
+            f'<tbody>{rows}{lagna}{sav}</tbody></table>'
+            f'<p class="small">{L("av.note")}</p>'
+            + (f'<p class="small">{L("av.lagna_note")}</p>' if lb else ""))
+    reduced = ""
+    if "ekadhipatya_by_house" in av["sav"]:
+        rrows = "".join(
+            f"<tr><td>{L(label)}</td>{''.join(f'<td>{n}</td>' for n in av['sav'][key + '_by_house'])}"
+            f"<td><strong>{av['sav'][key + '_total']}</strong></td></tr>"
+            for key, label in (("trikona", "av.trikona_row"), ("ekadhipatya", "av.ekadhipatya_row")))
+        reduced = (f'<h3>{L("av.reduced")}</h3><table class="data"><thead><tr><th></th>{head}{_th("total")}'
+                   f'</tr></thead><tbody>{rrows}</tbody></table><p class="small">{L("av.reduced_note")}</p>')
     prow = "".join(
         f"<tr><td>{_P(p)}</td><td>{v['total']}</td><td>{v['bindus_in_own_sign']}</td><td>{v['rasi_pinda']}</td>"
         f"<td>{v['graha_pinda']}</td><td><strong>{v['shodhya_pinda']}</strong></td></tr>"
@@ -470,7 +482,7 @@ def _ashtakavarga(k: dict) -> str:
              f'</tr></thead><tbody>{prow}</tbody></table>'
              f'<p class="small">{L("av.pinda_note")}</p>')
     return (f'<div class="section page-break"><h2>{L("av.title")}</h2>'
-            f'<h3>{L("av.subtitle")}</h3>{grid}{pinda}</div>')
+            f'<h3>{L("av.subtitle")}</h3>{grid}{reduced}{pinda}</div>')
 
 
 def _varshaphal(k: dict) -> str:

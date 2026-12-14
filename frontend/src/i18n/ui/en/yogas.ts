@@ -73,6 +73,8 @@ export const yogas = {
   "yogas.sav": "SAV",
   "yogas.avLegendRaw": "Green: BAV 5+ bindus / SAV 28+ (favourable). Orange: BAV 0–2 / SAV below 25 (weak). Transits through favourable signs give better results.",
   "yogas.avLegendTrikona": "Trikona Shodhana: the smallest value in each trine (Ari-Leo-Sag, Tau-Vir-Cap, Gem-Lib-Aqu, Can-Sco-Pis) is subtracted from all three.",
+  "yogas.avLegendSavReduced": "The SAV row here is the sum of the seven planets' reduced tables.",
+  "yogas.avLagnaNote": "The Lagna row is the Ascendant's own Ashtakavarga (49 bindus, BPHS 66.66–68), shown for reference and not part of the SAV.",
   "yogas.avLegendEkadhipatya": "Ekadhipatya Shodhana: applied after Trikona Shodhana to the pairs of signs owned by one planet, based on which of them are occupied. These values feed the Shodhya Pinda.",
   "yogas.shodhyaTitle": "Shodhya Pinda",
   "yogas.shodhyaIntro": "From the Ekadhipatya-reduced BAV: Rasi Pinda (bindus × sign multipliers) + Graha Pinda (bindus in the signs holding planets × planet multipliers). Used in classical longevity and transit timing work.",

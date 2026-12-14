@@ -161,11 +161,21 @@ export interface Gochar {
   conventions: string;
 }
 
+/** The Lagna's own Ashtakavarga (BPHS 66.66-68): no Shodhya Pinda. */
+export type LagnaBav = Omit<BavEntry, "rasi_pinda" | "graha_pinda" | "shodhya_pinda">;
+
 export interface Ashtakavarga {
   signs: string[];
   lagna_sign: number;
   bav: Record<string, BavEntry>;
-  sav: { by_sign: number[]; by_house: number[]; total: number };
+  lagna_bav?: LagnaBav;
+  sav: {
+    by_sign: number[]; by_house: number[]; total: number;
+    /** Sums of the seven planets' reduced BAVs, per stage. */
+    trikona_shodhita?: number[]; trikona_by_house?: number[]; trikona_total?: number;
+    ekadhipatya_shodhita?: number[]; ekadhipatya_by_house?: number[]; ekadhipatya_total?: number;
+  };
+  system_meta?: Record<string, string>;
   analysis?: AshtakavargaAnalysis;
 }
 

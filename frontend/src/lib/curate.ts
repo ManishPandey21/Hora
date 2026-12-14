@@ -202,8 +202,10 @@ export function curateChart(k: Kundali) {
     })),
     ashtakavarga: k.ashtakavarga
       ? {
-          note: "Arrays are by house 1..12 counted from the Lagna. BAV max 8 per house; SAV total 337, average 28. Grades are pre-judged: SAV 28+ favourable, 25-27 average, below 25 weak; a planet's own BAV bindus in the sign it occupies: 5+ strong, 4 average, 3 or less weak.",
+          note: "Arrays are by house 1..12 counted from the Lagna. BAV max 8 per house; SAV total 337, average 28. Grades are pre-judged: SAV 28+ favourable, 25-27 average, below 25 weak; a planet's own BAV bindus in the sign it occupies: 5+ strong, 4 average, 3 or less weak. lagna_bav_by_house is the Ascendant's own Ashtakavarga (49 bindus, not part of the SAV). sav_reduced_by_house is the SAV after Trikona and Ekadhipatya Shodhana (sum of the seven reduced BAVs).",
           sav_by_house: k.ashtakavarga.sav.by_house,
+          lagna_bav_by_house: k.ashtakavarga.lagna_bav?.by_house,
+          sav_reduced_by_house: k.ashtakavarga.sav.ekadhipatya_by_house,
           bav_by_house: Object.fromEntries(
             Object.entries(k.ashtakavarga.bav).map(([n, b]) => [n, b.by_house]),
           ),
