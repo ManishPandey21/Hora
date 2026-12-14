@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 from . import constants as C
 from . import specialized
-from . import core, dignity, vargas, dasha, yogini, ashtottari, chara, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
+from . import bnn, core, dignity, vargas, dasha, yogini, ashtottari, chara, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
 
 
 def build_kundali(
@@ -170,6 +170,9 @@ def build_kundali(
     }
     out["yoga_assessment"] = yoga_assess.assess(out)
     tz_shift = timedelta(hours=tz_offset_hours)
+    out["bnn"] = bnn.compute_bnn(planets=planets_json,
+                                 transits_now=transits["planets"] if transits else [],
+                                 upcoming=transits["upcoming_ingresses"] if transits else [])
     out["specialized"] = specialized.compute_specialized(
         birth_local=(birth_dt_utc + tz_shift).date(), asof_local=(as_of + tz_shift).date(),
         lagna_sign=ascendant.sign_index, planets=planets_json, house_lords=house_lords,
