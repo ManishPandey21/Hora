@@ -271,3 +271,27 @@ def test_notes_rule():
     assert K.consistency_notes({"marriage": "not_promised", "children": "mixed"}) == ["children_without_marriage"]
     assert K.consistency_notes({"marriage": "mixed", "children": "promised"}) == []
     assert K.consistency_notes({"marriage": "not_promised", "children": "not_promised"}) == []
+
+
+# --- nodes act for the planets in their sign ----------------------------------------------
+
+def test_node_acts_for_planets_in_its_sign():
+    # Rahu in Leo with Mars (bhava 9, owns 1 and 6) and Jupiter (bhava 9, owns 2 and 5):
+    # besides the Sun's houses (Leo's lord owns 5), Rahu takes on their bhavas and owned houses.
+    cusp_signs = list(range(12))            # cusp n in sign n-1
+    planets = {"Rahu": _pl("Rahu", 130.0, 9), "Mars": _pl("Mars", 127.0, 9),
+               "Jupiter": _pl("Jupiter", 135.0, 9), "Venus": _pl("Venus", 200.0, 7),
+               "Moon": _pl("Moon", 132.0, 9)}
+    sig = K.significations(planets, cusp_signs)
+    # Sun owns 5 (Leo); Mars owns 1, 8; Jupiter owns 9, 12; Moon owns 4; their bhava is 9.
+    assert sig["Rahu"]["D"] == [1, 4, 5, 8, 9, 12]
+    # a planet in Rahu's star gets the same houses at level C
+    star_of_rahu = {"Sat": {**_pl("Saturn", 190.0, 7), "star_lord": "Rahu"}}
+    assert K.significations({**planets, **star_of_rahu}, cusp_signs)["Sat"]["C"] == [1, 4, 5, 8, 9, 12]
+
+
+def test_reference_rahu_signifies_disease_through_mars():
+    # Rahu in Leo with Mars (owner of the 6th) and Jupiter (owner of 2 and 5), Leo's lord the Sun owns 10.
+    k = build_kundali(**{**REF, "birth_dt_utc": datetime(1979, 11, 21, 1, 17, 30)})
+    rahu = next(p for p in k["kp"]["planets"] if p["planet"] == "Rahu")
+    assert rahu["signifies"]["D"] == [1, 2, 5, 6, 9, 10]

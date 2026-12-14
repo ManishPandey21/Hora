@@ -37,7 +37,8 @@ EVENTS = [
 SYSTEM_META = {
     "ayanamsa": "Krishnamurti (KP) ayanamsa; house cusps by Placidus.",
     "houses": "A planet is in the bhava from its cusp up to the next cusp. A house is owned by "
-              "the lord of its cusp sign. Rahu and Ketu own the houses of the lord of the sign they occupy.",
+              "the lord of its cusp sign. Rahu and Ketu act for the lord of the sign they occupy and for "
+              "every planet in the same sign (its bhava and the houses it owns).",
     "significators": "Significators of a house, strongest first: A planets in the star of an "
                      "occupant, B occupants, C planets in the star of the owner, D the owner.",
     "promise": "An event is judged from the sub-lord of its cusp: the houses that sub-lord occupies "
@@ -97,12 +98,24 @@ def bhava_of(lon: float, cusps: list[float]) -> int:
     return 12
 
 
+def _lord_of(planet: str, cusp_signs: list[int]) -> set[int]:
+    return {h + 1 for h, s in enumerate(cusp_signs) if C.SIGN_LORD[s] == planet}
+
+
 def _owned(planet: str, planets: dict, cusp_signs: list[int]) -> list[int]:
-    if planet in NODES:
-        planet = planets[planet]["sign_lord"] if planet in planets else planet
-        if planet in NODES:
-            return []
-    return [h + 1 for h, s in enumerate(cusp_signs) if C.SIGN_LORD[s] == planet]
+    """Houses a planet owns. Rahu and Ketu own no sign: they act for the lord of their sign and
+    for every planet in the same sign (that planet's bhava and the houses it owns)."""
+    if planet not in NODES:
+        return sorted(_lord_of(planet, cusp_signs))
+    node = planets.get(planet)
+    if node is None:
+        return []
+    out = _lord_of(node["sign_lord"], cusp_signs) if node["sign_lord"] not in NODES else set()
+    sign = int(node["longitude"] // 30.0)
+    for name, p in planets.items():
+        if name not in NODES and int(p["longitude"] // 30.0) == sign:
+            out |= {p["house"]} | _lord_of(name, cusp_signs)
+    return sorted(out)
 
 
 def significations(planets: dict, cusp_signs: list[int]) -> dict:

@@ -26,7 +26,9 @@ verdicts and windows; the AI only explains them.
 - **Owner of a house:** the sign lord of its cusp; a planet owns every house whose cusp sign it rules.
 - **Significators of a house** (strongest first): A planets in the star of an occupant;
   B occupants; C planets in the star of the owner; D the owner. Rahu/Ketu own no sign, so they
-  are treated as owning the houses of the lord of the sign they occupy (at C and D).
+  act for the lord of the sign they occupy and for every planet in the same sign, taking that
+  planet's bhava and owned houses (at C and D). Added after the user's childhood illness in a
+  Mercury–Rahu period fitted only with Rahu acting for Mars, owner of the 6th.
 - **Houses a planet signifies:** A houses its star lord occupies, B the house it occupies,
   C houses its star lord owns, D houses it owns.
 - **Promise of an event (softer rule, chosen by the user after testing the strict one against
