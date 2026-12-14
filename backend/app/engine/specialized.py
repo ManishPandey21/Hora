@@ -79,7 +79,8 @@ def bcp(*, year: dict, birth: date, lagna_sign: int, planets: list[dict], house_
         "lord": lord,
         "lord_house": lord_p["house"] if lord_p else None,
         "lord_sign": lord_p["sign"] if lord_p else None,
-        "lord_house_lordships": [r["house"] for r in house_lords if r["lord"] == lord],
+        # The other houses the lord rules (the activated house itself left out).
+        "lord_house_lordships": [r["house"] for r in house_lords if r["lord"] == lord and r["house"] != h],
         "aspected_by": sorted(p for p, a in aspects.get("by_planet", {}).items()
                               if h in a.get("aspects_houses", [])),
         "sav": sav_by_house[h - 1] if sav_by_house else None,
@@ -126,7 +127,9 @@ def sudarshana(*, lagna_sign: int, moon_sign: int, sun_sign: int, year: dict,
 
 
 def compute_specialized(*, birth_local: date, asof_local: date, lagna_sign: int, planets: list[dict],
-                        house_lords: list[dict], aspects: dict, sav_by_house: list[int] | None) -> dict:
+                        house_lords: list[dict], aspects: dict, sav_by_house: list[int] | None) -> dict | None:
+    if asof_local < birth_local:
+        return None                                  # no year of life has begun yet
     year = running_year(birth_local, asof_local)
     sign_of = {p["name"]: p["sign_index"] for p in planets}
     return {

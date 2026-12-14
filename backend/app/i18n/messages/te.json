@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} రాశి {rings} వలయాల్లో సక్రియమైంది",
  "pdf.sp.sud.no_confluence": "ఈ సంవత్సరం లేదు: ప్రతి వలయం వేరే రాశిని సక్రియం చేస్తుంది",
  "pdf.sp.sud.months": "మాసవారీ పురోగతి",
- "pdf.sp.sud.month": "మాసం"
+ "pdf.sp.sud.month": "మాసం",
+ "pdf.sp.bcp.lord_only": "{lord}, {house} భావంలో ({sign}) ఉన్నాడు"
 }

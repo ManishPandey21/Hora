@@ -188,7 +188,9 @@ export default function Home() {
             </div>
           )}
           <Dashboard
-            key={kundali.meta.lang ?? "en"}
+            // A new chart (another person, a rectified time or another language) remounts the
+            // dashboard, so no AI reading of the previous chart survives under the new one.
+            key={`${kundali.meta.birth_utc}|${kundali.meta.latitude}|${kundali.meta.longitude}|${kundali.meta.ayanamsa}|${!!kundali.rectified}|${kundali.meta.lang ?? "en"}`}
             k={kundali}
             initialStyle={style}
             base={lastInput!}

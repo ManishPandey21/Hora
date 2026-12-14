@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} ರಾಶಿ {rings} ಉಂಗುರಗಳಲ್ಲಿ ಸಕ್ರಿಯವಾಗಿದೆ",
  "pdf.sp.sud.no_confluence": "ಈ ವರ್ಷ ಇಲ್ಲ: ಪ್ರತಿ ಉಂಗುರವೂ ಬೇರೆ ಬೇರೆ ರಾಶಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುತ್ತದೆ",
  "pdf.sp.sud.months": "ಮಾಸಿಕ ಪ್ರಗತಿ",
- "pdf.sp.sud.month": "ತಿಂಗಳು"
+ "pdf.sp.sud.month": "ತಿಂಗಳು",
+ "pdf.sp.bcp.lord_only": "{lord}, {house} ಭಾವದಲ್ಲಿ ({sign}) ಸ್ಥಿತ"
 }

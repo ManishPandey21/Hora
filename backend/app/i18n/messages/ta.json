@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} ராசி {rings} வளையங்களில் தூண்டப்படுகிறது",
  "pdf.sp.sud.no_confluence": "இந்த ஆண்டு இல்லை: ஒவ்வொரு வளையமும் வெவ்வேறு ராசியைத் தூண்டுகிறது",
  "pdf.sp.sud.months": "மாதவாரி நகர்வு",
- "pdf.sp.sud.month": "மாதம்"
+ "pdf.sp.sud.month": "மாதம்",
+ "pdf.sp.bcp.lord_only": "{lord}, {house}ஆம் பாவத்தில் ({sign}) உள்ளார்"
 }

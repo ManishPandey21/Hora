@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { llmComplete, hasLLM } from "@/lib/llm";
 import { languageRule, tokenBudget } from "@/lib/curate";
-import { curateBcp, curatePrashna, curateSudarshana, isAiMethod, SYSTEM_PROMPTS } from "@/lib/specialized";
+import { curateBcp, curatePrashna, curateSudarshana, isAiMethod, PRASHNA_VERDICT_RULE, SYSTEM_PROMPTS } from "@/lib/specialized";
 import type { Kundali, Prashna } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -26,12 +26,20 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ met
     if (!body.prashna) return NextResponse.json({ error: "missing prashna chart" }, { status: 400 });
     const question = (body.question ?? "").trim();
     if (!question) return NextResponse.json({ error: "missing question" }, { status: 400 });
-    payload = curatePrashna(body.prashna, question);
+    try {
+      payload = curatePrashna(body.prashna, question);
+    } catch {
+      return NextResponse.json({ error: "malformed prashna chart" }, { status: 400 });
+    }
     lang = body.lang;
   } else {
     if (!body.kundali) return NextResponse.json({ error: "missing kundali" }, { status: 400 });
-    payload = method === "bcp" ? curateBcp(body.kundali) : curateSudarshana(body.kundali);
-    lang = body.kundali.meta.lang;
+    try {
+      payload = method === "bcp" ? curateBcp(body.kundali) : curateSudarshana(body.kundali);
+    } catch {
+      return NextResponse.json({ error: "malformed kundali" }, { status: 400 });
+    }
+    lang = body.kundali.meta?.lang;
     if (!payload) {
       return NextResponse.json({ available: false, reason: "This chart has no specialized-systems data; recalculate it." });
     }
@@ -45,7 +53,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ met
     JSON.stringify(payload, null, 2) +
     "\n```";
   try {
-    const markdown = await llmComplete(SYSTEM_PROMPTS[method] + languageRule(lang), user, tokenBudget(3000, lang));
+    const markdown = await llmComplete(SYSTEM_PROMPTS[method] + languageRule(lang) + (method === "prashna" && languageRule(lang) ? PRASHNA_VERDICT_RULE : ""), user, tokenBudget(3000, lang));
     return NextResponse.json({ available: true, markdown });
   } catch (e) {
     return NextResponse.json({ available: false, reason: "LLM request failed", detail: String(e) });

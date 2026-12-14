@@ -79,3 +79,14 @@ def test_sudarshana_rings_differ_when_references_differ():
 def test_system_meta_names_the_convention(k):
     meta = k["specialized"]["system_meta"]
     assert "running year" in meta["age"]
+
+
+def test_lordships_leave_out_the_activated_house(k):
+    b = k["specialized"]["bcp"]                     # 12th house Libra, lord Venus owns 7 and 12
+    assert b["lord_house_lordships"] == [7]
+
+
+def test_before_birth_there_is_no_running_year():
+    k = build_kundali(name="t", birth_dt_utc=datetime(2030, 5, 1, 6), lat=18.67, lon=81.19,
+                      tz_offset_hours=5.5, place_label="p", asof_utc=datetime(2026, 12, 14, 6))
+    assert k["specialized"] is None

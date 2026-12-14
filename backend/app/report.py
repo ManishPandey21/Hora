@@ -764,7 +764,9 @@ def _bcp(b: dict | None) -> str:
         (L("sp.occupants"), _plist(b["occupants"])),
         (L("th.lord"), L("sp.bcp.lord_line", lord=_e(_P(b["lord"])), house=ordinal(b["lord_house"]),
                          sign=_e(_S(b["lord_sign"])),
-                         owns=", ".join(ordinal(h) for h in b["lord_house_lordships"]))),
+                         owns=", ".join(ordinal(h) for h in b["lord_house_lordships"]))
+         if b["lord_house_lordships"] else
+         L("sp.bcp.lord_only", lord=_e(_P(b["lord"])), house=ordinal(b["lord_house"]), sign=_e(_S(b["lord_sign"])))),
         (L("sp.bcp.aspected_by"), _plist(b["aspected_by"])),
     ]
     if b.get("sav") is not None:

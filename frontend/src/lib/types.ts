@@ -772,6 +772,7 @@ export interface MoonAspect {
   orb: number;
   allowed_orb: number;
   state: "ithasala" | "isharafa";
+  hours_to_exact: number | null;
 }
 
 export interface Prashna {

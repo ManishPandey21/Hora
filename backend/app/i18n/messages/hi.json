@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} {rings} वलयों में सक्रिय है",
  "pdf.sp.sud.no_confluence": "इस वर्ष कोई नहीं: प्रत्येक वलय अलग राशि सक्रिय करता है",
  "pdf.sp.sud.months": "मासिक प्रगति",
- "pdf.sp.sud.month": "मास"
+ "pdf.sp.sud.month": "मास",
+ "pdf.sp.bcp.lord_only": "{lord}, {house} भाव में स्थित ({sign})"
 }

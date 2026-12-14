@@ -592,7 +592,7 @@
  "pdf.sp.bcp.title": "Bhrigu Chakra Paddhati (BCP)",
  "pdf.sp.bcp.intro": "In Bhrigu Chakra Paddhati each year of life activates one house, counted from the Lagna: the 1st year activates the 1st house, the 12th year the 12th house, and the cycle repeats every 12 years. The activated house, its occupants, its lord and the planets aspecting it colour the year.",
  "pdf.sp.bcp.active": "Activated house",
- "pdf.sp.bcp.lord_line": "{lord}, placed in the {house} house ({sign}); lord of the {owns} house(s)",
+ "pdf.sp.bcp.lord_line": "{lord}, placed in the {house} house ({sign}); also lord of the {owns} house(s)",
  "pdf.sp.bcp.aspected_by": "Aspected by",
  "pdf.sp.bcp.sav": "Sarvashtakavarga bindus",
  "pdf.sp.bcp.upcoming": "The next 12 years",
@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} is activated in the {rings} rings",
  "pdf.sp.sud.no_confluence": "none this year: each ring activates a different sign",
  "pdf.sp.sud.months": "Monthly progression",
- "pdf.sp.sud.month": "Month"
+ "pdf.sp.sud.month": "Month",
+ "pdf.sp.bcp.lord_only": "{lord}, placed in the {house} house ({sign})"
 }

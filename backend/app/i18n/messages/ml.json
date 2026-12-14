@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} രാശി {rings} വലയങ്ങളിൽ സജീവമാണ്",
  "pdf.sp.sud.no_confluence": "ഈ വർഷം ഇല്ല: ഓരോ വലയവും വ്യത്യസ്ത രാശിയെ സജീവമാക്കുന്നു",
  "pdf.sp.sud.months": "മാസംതോറുമുള്ള പുരോഗതി",
- "pdf.sp.sud.month": "മാസം"
+ "pdf.sp.sud.month": "മാസം",
+ "pdf.sp.bcp.lord_only": "{lord}, {house}-ാം ഭാവത്തിൽ ({sign}) നിൽക്കുന്നു"
 }

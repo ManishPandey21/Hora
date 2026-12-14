@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} {rings} વલયમાં સક્રિય છે",
  "pdf.sp.sud.no_confluence": "આ વર્ષે કોઈ નહીં: દરેક વલય જુદી રાશિને સક્રિય કરે છે",
  "pdf.sp.sud.months": "માસિક પ્રગતિ",
- "pdf.sp.sud.month": "માસ"
+ "pdf.sp.sud.month": "માસ",
+ "pdf.sp.bcp.lord_only": "{lord}, {house} ભાવમાં ({sign}) સ્થિત"
 }

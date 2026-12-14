@@ -90,7 +90,10 @@ test("Prashna payload has the question and chart but no coordinates or place", (
     vargas: { D9: { lagna_sign_name: "Pisces" } },
     arudha_lagna: { sign: "Aries", sign_index: 0, house: 3 },
     moon: { sign: "Capricorn", house: 12, nakshatra: "Dhanishta", aspects: [], next_sign_change: { at: "2026-12-14T22:35:59" } },
-    panchang: { weekday: "Monday" }, system_meta: {}, meta: { place: "Delhi" },
+    panchang: { date: "2026-12-14", weekday: "Monday", sunrise: "2026-12-14T07:05:12", sunset: "2026-12-14T17:26:08",
+                tithi: { name: "Panchami" }, nakshatra: null, yoga: null, karana: null, hora_lord: "Venus",
+                choghadiya: { name: "Rog", quality: "bad", start: "x", end: "y" } },
+    system_meta: {}, meta: { place: "Delhi" },
   };
   const c = curatePrashna(p, "  Will I get the job?  ");
   assert.equal(c.question, "Will I get the job?");
@@ -98,6 +101,10 @@ test("Prashna payload has the question and chart but no coordinates or place", (
   const s = JSON.stringify(c);
   assert.ok(!s.includes("28.61") && !s.includes("77.21") && !s.includes("Delhi"));
   assert.equal(curatePrashna(p, "x".repeat(900)).question.length, 500);
+  // sunrise/sunset on a date would pin down the place
+  assert.ok(!s.includes("07:05") && !s.includes("17:26"));
+  assert.equal(c.panchang.hora_lord, "Venus");
+  assert.equal(c.panchang.choghadiya.name, "Rog");
 });
 
 test("parseVerdict reads the verdict line in its common shapes", () => {
@@ -110,4 +117,6 @@ test("parseVerdict reads the verdict line in its common shapes", () => {
 test("stripVerdict removes only the verdict line", () => {
   assert.equal(stripVerdict("VERDICT: Yes\n## 1. House\ntext"), "## 1. House\ntext");
   assert.equal(stripVerdict("## 1. House"), "## 1. House");
+  // a verdict written in another language is not recognised, so it must stay visible
+  assert.equal(stripVerdict("VERDICT: हाँ\n## 1."), "VERDICT: हाँ\n## 1.");
 });

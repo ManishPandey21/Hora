@@ -30,7 +30,10 @@ SYSTEM_META = {
                     "from the Lagna, take the 10th from it.",
     "moon_aspects": "Tajika aspects 0, 60, 90, 120, 180 degrees by longitude; allowed orb = mean of the two "
                     "deeptamshas (Sun 15, Moon 12, Mars 8, Mercury 7, Jupiter 9, Venus 7, Saturn 9). "
-                    "Ithasala = applying (gap to exact closing at current speeds), Isharafa = separating.",
+                    "Ithasala = applying (gap to exact closing at current speeds), Isharafa = separating. "
+                    "Measured by full longitude, not by sign-to-sign count, so near a sign boundary it can "
+                    "differ from the sign-based Neelakanthi reading. hours_to_exact = time to the exact "
+                    "aspect at current speeds (applying aspects only).",
     "panchang": "Limbs, hora and choghadiya running at the moment; the Vedic day starts at sunrise.",
 }
 
@@ -53,8 +56,12 @@ def moon_aspects(moon: dict, others: list[dict]) -> list[dict]:
         rate = p["speed"] - moon["speed"]                         # d/dt of d
         state = "ithasala" if off * rate < 0 else "isharafa"
         base = {360: 0, 240: 120, 270: 90, 300: 60}.get(angle, angle)
+        # Time to the exact aspect at the current speeds (applying aspects only), so no
+        # reader has to work it out from the orb.
+        hours = round(abs(off) / abs(rate) * 24, 1) if state == "ithasala" and rate else None
         out.append({"planet": p["name"], "aspect": ASPECTS[base], "angle": base,
-                    "orb": round(abs(off), 2), "allowed_orb": allowed, "state": state})
+                    "orb": round(abs(off), 2), "allowed_orb": allowed, "state": state,
+                    "hours_to_exact": hours})
     return sorted(out, key=lambda a: a["orb"])
 
 

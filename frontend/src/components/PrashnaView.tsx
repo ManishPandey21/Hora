@@ -8,6 +8,7 @@ import KundaliChart from "@/components/charts/KundaliChart";
 import AiReading, { fetchReading, type AiState } from "@/components/AiReading";
 import { vargaModel } from "@/lib/chart";
 import { placeNow, hm } from "@/lib/panchang";
+import { offsetAtInstant } from "@/lib/timezone";
 import { parseVerdict, stripVerdict } from "@/lib/specialized";
 import type { Kundali, Prashna } from "@/lib/types";
 import { useT } from "@/i18n";
@@ -65,7 +66,10 @@ export default function PrashnaView({ kundali, onBusy }: { kundali: Kundali | nu
     setChart(null);
     setAi({ status: "idle" });
     const now = new Date();
-    const tz = offsetFor(place, placeNow(place.fallbackTz ?? 0, now).date);
+    // The offset in force right now at the place (DST included); without a zone, the
+    // date-based estimate.
+    const tz = (place.timezone ? offsetAtInstant(place.timezone, now) : null)
+      ?? offsetFor(place, placeNow(place.fallbackTz ?? 0, now).date);
     try {
       const res = await fetch("/api/prashna", {
         method: "POST",
@@ -208,6 +212,7 @@ export default function PrashnaView({ kundali, onBusy }: { kundali: Kundali | nu
                         {T.t(a.state === "ithasala" ? "sp.pr.applying" : "sp.pr.separating")}
                       </span>{" "}
                       · {T.t("sp.pr.orb", { orb: a.orb.toFixed(1) })}
+                      {a.hours_to_exact != null && ` · ${T.t("sp.pr.exactIn", { h: a.hours_to_exact })}`}
                     </li>
                   ))}
                 </ul>

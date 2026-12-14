@@ -37,3 +37,18 @@ export function formatOffset(hours: number): string {
   const mm = Math.round((abs - hh) * 60);
   return `UTC${sign}${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
 }
+
+/** UTC offset (hours) in force in an IANA zone at one instant, or null if the zone is unknown. */
+export function offsetAtInstant(timeZone: string, at: Date): number | null {
+  try {
+    const name = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longOffset" })
+      .formatToParts(at).find((p) => p.type === "timeZoneName")?.value ?? "";
+    if (name === "GMT") return 0;
+    const m = /^GMT([+-])(\d{1,2})(?::(\d{2}))?$/.exec(name);
+    if (!m) return null;
+    const h = Number(m[2]) + Number(m[3] ?? 0) / 60;
+    return m[1] === "-" ? -h : h;
+  } catch {
+    return null;
+  }
+}

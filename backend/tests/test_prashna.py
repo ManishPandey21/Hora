@@ -20,7 +20,12 @@ def test_applying_sextile_is_ithasala():
     # Moon 10°, Saturn 72°: 62° apart; the faster Moon closes the 2° gap to an exact sextile.
     a = Q.moon_aspects(P("Moon", 10, 13.2), [P("Saturn", 72, 0.03)])
     assert a == [{"planet": "Saturn", "aspect": "sextile", "angle": 60, "orb": 2.0, "allowed_orb": 10.5,
-                  "state": "ithasala"}]
+                  "state": "ithasala", "hours_to_exact": 3.6}]          # 2° at 13.17°/day
+
+
+def test_separating_aspect_has_no_time_to_exact():
+    a = Q.moon_aspects(P("Moon", 10, 13.2), [P("Jupiter", 66, 0.1)])
+    assert a[0]["hours_to_exact"] is None
 
 
 def test_separating_sextile_is_isharafa():

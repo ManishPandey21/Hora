@@ -69,3 +69,17 @@ def test_export_request_checks_sections():
         ExportRequest(kundali={}, sections=["bcp", "tarot"])
     assert ExportRequest(kundali={}, sections=["bcp"]).sections == ["bcp"]
     assert ExportRequest(kundali={}).sections is None
+
+
+def test_bcp_lord_ruling_only_the_activated_house(k):
+    from app.report import _bcp
+    set_lang("en")
+    b = dict(k["specialized"]["bcp"], lord="Sun", lord_house=10, lord_sign="Leo", lord_house_lordships=[])
+    h = _bcp(b)
+    assert "Sun, placed in the 10th house (Leo)" in h and "also lord of" not in h
+
+
+def test_no_specialized_block_renders_no_pages(k):
+    set_lang("en")
+    h = build_report_html(dict(k, specialized=None), sections=["bcp", "sudarshana"])
+    assert t("pdf.sp.bcp.title") not in h

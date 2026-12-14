@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{rings} বলয়ে {sign} সক্রিয়",
  "pdf.sp.sud.no_confluence": "এই বছর নেই: প্রতিটি বলয় ভিন্ন রাশি সক্রিয় করে",
  "pdf.sp.sud.months": "মাসিক অগ্রগতি",
- "pdf.sp.sud.month": "মাস"
+ "pdf.sp.sud.month": "মাস",
+ "pdf.sp.bcp.lord_only": "{lord}, {house} ভাবে ({sign}) অবস্থিত"
 }

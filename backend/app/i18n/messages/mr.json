@@ -607,5 +607,6 @@
  "pdf.sp.sud.confluence_line": "{sign} ही राशी {rings} वलयांत सक्रिय आहे",
  "pdf.sp.sud.no_confluence": "या वर्षी नाही: प्रत्येक वलय वेगळी राशी सक्रिय करते",
  "pdf.sp.sud.months": "मासिक प्रगती",
- "pdf.sp.sud.month": "महिना"
+ "pdf.sp.sud.month": "महिना",
+ "pdf.sp.bcp.lord_only": "{lord}, {house} स्थानी ({sign})"
 }

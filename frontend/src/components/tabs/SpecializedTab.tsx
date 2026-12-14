@@ -102,10 +102,12 @@ export default function SpecializedTab({
               </Fact>
               <Fact label={T.t("sp.occupants")}>{plist(b.occupants)}</Fact>
               <Fact label={T.t("sp.lord")}>
-                {T.t("sp.bcp.lordLine", {
-                  lord: T.term("planet", b.lord), house: T.ordinal(b.lord_house), sign: T.term("sign", b.lord_sign),
-                  owns: b.lord_house_lordships.map((h) => T.ordinal(h)).join(", "),
-                })}
+                {b.lord_house_lordships.length
+                  ? T.t("sp.bcp.lordLine", {
+                      lord: T.term("planet", b.lord), house: T.ordinal(b.lord_house), sign: T.term("sign", b.lord_sign),
+                      owns: b.lord_house_lordships.map((h) => T.ordinal(h)).join(", "),
+                    })
+                  : T.t("sp.bcp.lordOnly", { lord: T.term("planet", b.lord), house: T.ordinal(b.lord_house), sign: T.term("sign", b.lord_sign) })}
               </Fact>
               <Fact label={T.t("sp.bcp.aspectedBy")}>
                 {plist(b.aspected_by)}

@@ -107,7 +107,16 @@ export function curatePrashna(p: Prashna, question: string) {
       sign: p.moon.sign, house: p.moon.house, nakshatra: p.moon.nakshatra,
       aspects: p.moon.aspects, leaves_sign_at: p.moon.next_sign_change.at,
     },
-    panchang: p.panchang,
+    // Sunrise and sunset are left out: with the date they would pin down the place.
+    panchang: {
+      weekday: p.panchang.weekday,
+      tithi: p.panchang.tithi && { name: p.panchang.tithi.name, paksha: p.panchang.tithi.paksha },
+      nakshatra: p.panchang.nakshatra?.name ?? null,
+      yoga: p.panchang.yoga?.name ?? null,
+      karana: p.panchang.karana?.name ?? null,
+      hora_lord: p.panchang.hora_lord,
+      choghadiya: p.panchang.choghadiya && { name: p.panchang.choghadiya.name, quality: p.panchang.choghadiya.quality },
+    },
     rules: p.system_meta,
   };
 }
@@ -120,6 +129,7 @@ export function parseVerdict(markdown: string): "yes" | "no" | "mixed" | null {
 
 /** The markdown without its verdict line (the UI shows the verdict as a badge). */
 export function stripVerdict(markdown: string): string {
+  if (!parseVerdict(markdown)) return markdown.trim();
   return markdown.replace(/^\s*\**\s*VERDICT\s*\**\s*[:：].*$\n?/im, "").trim();
 }
 
@@ -165,9 +175,14 @@ Then (Markdown, headings exactly as numbered):
 ## 2. Key factors
 A bulleted list, each bullet naming a factor and whether it supports or opposes.
 ## 3. Timing
-Only if the Moon's applying aspects or its sign change give a clear indication; otherwise say timing is unclear.
+Quote only the computed times: each applying aspect's hours_to_exact and the Moon's leaves_sign_at. Do not derive any other time span from orbs or degrees; if those give no clear indication, say timing is unclear.
 ## 4. Advice
 If the question is not a yes/no question, answer it directly and use "VERDICT: Mixed".`;
+
+/** Restated after the output-language rule, which would otherwise translate the verdict line. */
+export const PRASHNA_VERDICT_RULE = `
+
+EXCEPTION to the language rule: the first line stays in English exactly as "VERDICT: Yes", "VERDICT: No" or "VERDICT: Mixed".`;
 
 export const SYSTEM_PROMPTS: Record<AiMethod, string> = {
   bcp: BCP_SYSTEM_PROMPT,
