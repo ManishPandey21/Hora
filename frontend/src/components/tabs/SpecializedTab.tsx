@@ -1,7 +1,8 @@
 "use client";
 
 import { BookOpen, Sparkles } from "lucide-react";
-import type { Kundali } from "@/lib/types";
+import type { BnnLink, Kundali } from "@/lib/types";
+import type { UiKey } from "@/i18n/ui/en";
 import AiReading, { fetchReading, type AiState } from "@/components/AiReading";
 import SudarshanaWheel from "@/components/SudarshanaWheel";
 import { useT } from "@/i18n";
@@ -32,7 +33,38 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-export type SpecializedAi = { bcp: AiState; sudarshana: AiState };
+export type SpecializedAi = { bcp: AiState; sudarshana: AiState; bnn: AiState };
+export type SpecializedView = { bcp: boolean; sudarshana: boolean; bnn: boolean };
+
+type Props = {
+  k: Kundali;
+  ai: SpecializedAi;
+  setAi: (m: keyof SpecializedAi, s: AiState) => void;
+  view: SpecializedView;
+  setView: (m: keyof SpecializedAi, on: boolean) => void;
+};
+
+/** Run (or reuse) one system's AI reading and switch that system to its reading view. */
+function useRunAi({ k, ai, setAi, setView }: Props) {
+  return async (m: keyof SpecializedAi) => {
+    setView(m, true);
+    if (ai[m].status === "done" || ai[m].status === "loading") return;
+    setAi(m, { status: "loading" });
+    setAi(m, await fetchReading(`/api/predictions/${m}`, { kundali: k }));
+  };
+}
+
+export default function SpecializedTab(props: Props) {
+  const T = useT();
+  return (
+    <div className="space-y-6">
+      {props.k.specialized
+        ? <BcpSudarshana {...props} />
+        : <div className="card p-6 text-sm text-indigo-ink/60">{T.t("sp.unavailable")}</div>}
+      {props.k.bnn && <BnnSection {...props} />}
+    </div>
+  );
+}
 
 /** Toggle between the computed factors and the AI reading for one system. */
 function Switch({ ai, onAi, onChart, testId }: { ai: boolean; onAi: () => void; onChart: () => void; testId: string }) {
@@ -49,34 +81,17 @@ function Switch({ ai, onAi, onChart, testId }: { ai: boolean; onAi: () => void; 
   );
 }
 
-export default function SpecializedTab({
-  k,
-  ai,
-  setAi,
-  view,
-  setView,
-}: {
-  k: Kundali;
-  ai: SpecializedAi;
-  setAi: (m: keyof SpecializedAi, s: AiState) => void;
-  view: { bcp: boolean; sudarshana: boolean };
-  setView: (m: keyof SpecializedAi, on: boolean) => void;
-}) {
+function BcpSudarshana(props: Props) {
+  const { k, ai, view, setView } = props;
   const T = useT();
-  const sp = k.specialized;
-  if (!sp) return <div className="card p-6 text-sm text-indigo-ink/60">{T.t("sp.unavailable")}</div>;
+  const sp = k.specialized!;
   const b = sp.bcp;
   const s = sp.sudarshana;
   const d = (iso: string) => T.date(iso, { utc: true });
   const ringName = (r: string) => (r === "Lagna" ? T.termLabel("term", "Lagna") : T.termLabel("planet", r));
   const plist = (xs: string[]) => (xs.length ? xs.map((x) => T.term("planet", x)).join(", ") : T.t("sp.none"));
 
-  const runAi = async (m: keyof SpecializedAi) => {
-    setView(m, true);
-    if (ai[m].status === "done" || ai[m].status === "loading") return;
-    setAi(m, { status: "loading" });
-    setAi(m, await fetchReading(`/api/predictions/${m}`, { kundali: k }));
-  };
+  const runAi = useRunAi(props);
 
   return (
     <div className="space-y-6">
@@ -194,6 +209,88 @@ export default function SpecializedTab({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+const RETRO_MARK = "℞";
+
+/** Bhrigu Nandi Nadi: directional trines, karaka links, sign exchanges and transits. */
+function BnnSection(props: Props) {
+  const { k, ai, view, setView } = props;
+  const T = useT();
+  const b = k.bnn!;
+  const runAi = useRunAi(props);
+  const P = (x: string) => T.term("planet", x);
+  const rel = (r: string) => T.t(`sp.bnn.rel.${r}` as UiKey);
+  const link = (l: BnnLink) =>
+    `${P(l.planet)} (${[rel(l.relation), l.position && rel(l.position), l.via_retrograde && rel("via_retrograde")].filter(Boolean).join(", ")})`;
+  const acts = (a: { planet: string; relation: string }[]) =>
+    a.length ? a.map((x) => `${P(x.planet)} (${rel(x.relation)})`).join(", ") : T.t("sp.none");
+
+  return (
+    <div className="card space-y-4 p-5" data-testid="sp-bnn">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h3 className="font-serif text-lg text-indigo-night">{T.t("sp.bnn.title")}</h3>
+          <p className="mt-1 text-xs text-indigo-ink/55">{T.t("sp.bnn.intro")}</p>
+        </div>
+        <Switch ai={view.bnn} onAi={() => runAi("bnn")} onChart={() => setView("bnn", false)} testId="sp-bnn-ai" />
+      </div>
+      {view.bnn ? (
+        <AiReading state={ai.bnn} testId="sp-bnn-reading" />
+      ) : (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" data-testid="sp-bnn-directions">
+            {b.directions.map((d) => (
+              <Fact key={d.direction} label={`${T.t(`sp.bnn.dir.${d.direction}` as UiKey)} · ${d.signs.map((x) => T.term("sign", x)).join(", ")}`}>
+                {d.planets.length
+                  ? d.planets.map((p) => `${P(p.planet)} ${p.degree.toFixed(1)}°`).join(", ")
+                  : <span className="text-indigo-ink/50">{T.t("sp.none")}</span>}
+              </Fact>
+            ))}
+          </div>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-indigo-ink/55">{T.t("sp.bnn.karakas")}</h4>
+          <Table head={[T.t("sp.bnn.karaka"), T.t("sp.bnn.placement"), T.t("sp.bnn.links")]} testId="sp-bnn-karakas">
+            {b.karakas.map((c) => (
+              <tr key={c.planet} className={row}>
+                <td className={`${td} align-top`}>
+                  <div className="font-medium text-indigo-night">{T.termLabel("planet", c.planet)}</div>
+                  <div className="text-[11px] text-indigo-ink/55">{T.t(`sp.bnn.kar.${c.planet}` as UiKey)}</div>
+                </td>
+                <td className={`${td} align-top`}>{T.term("sign", c.sign)} {c.degree.toFixed(1)}°{c.retrograde ? ` ${RETRO_MARK}` : ""}</td>
+                <td className={`${td} align-top whitespace-normal`}>{c.links.length ? c.links.map(link).join("; ") : T.t("sp.none")}</td>
+              </tr>
+            ))}
+          </Table>
+          <p className="text-sm text-indigo-night" data-testid="sp-bnn-exchanges">
+            <span className="font-semibold">{T.t("sp.bnn.exchanges")}: </span>
+            {b.exchanges.length
+              ? b.exchanges.map((x) => T.t("sp.bnn.exchangeLine", { a: P(x.planets[0]), sa: T.term("sign", x.signs[0]), b: P(x.planets[1]), sb: T.term("sign", x.signs[1]) })).join("; ")
+              : T.t("sp.none")}
+          </p>
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-indigo-ink/55">{T.t("sp.bnn.transits")}</h4>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {b.transits.current.map((c) => (
+              <Fact key={c.planet} label={T.t("sp.bnn.nowLine", { planet: P(c.planet), sign: T.term("sign", c.sign) }) + (c.retrograde ? ` ${RETRO_MARK}` : "")}>
+                {acts(c.activates)}
+              </Fact>
+            ))}
+          </div>
+          {b.transits.upcoming.length > 0 && (
+            <Table head={[T.t("sp.bnn.date"), T.t("sp.bnn.planet"), T.t("sp.sign"), T.t("sp.bnn.activates")]} testId="sp-bnn-upcoming">
+              {b.transits.upcoming.map((u) => (
+                <tr key={`${u.planet}-${u.date}`} className={row}>
+                  <td className={td}>{T.date(u.date, { utc: true })}</td>
+                  <td className={td}>{P(u.planet)}</td>
+                  <td className={td}>{T.term("sign", u.sign)}</td>
+                  <td className={`${td} whitespace-normal`}>{acts(u.activates)}</td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </>
+      )}
     </div>
   );
 }

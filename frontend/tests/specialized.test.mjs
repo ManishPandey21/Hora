@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   SECTION_GROUPS, ALL_SECTIONS, orderedSections, aiNeeds, isAiMethod,
-  curateBcp, curateSudarshana, curatePrashna, parseVerdict, stripVerdict,
+  curateBcp, curateSudarshana, curatePrashna, curateBnn, parseVerdict, stripVerdict, SYSTEM_PROMPTS,
 } from "../src/lib/specialized.ts";
 
 const planets = [
@@ -43,9 +43,9 @@ const leaks = (o) => {
 
 test("section groups mirror the backend ids and keep report order", () => {
   assert.equal(SECTION_GROUPS.core.length, 11);
-  assert.deepEqual(SECTION_GROUPS.specialized, ["bcp", "sudarshana"]);
+  assert.deepEqual(SECTION_GROUPS.specialized, ["bcp", "sudarshana", "bnn"]);
   assert.deepEqual(orderedSections(["sudarshana", "vimshottari", "bcp"]), ["vimshottari", "bcp", "sudarshana"]);
-  assert.equal(ALL_SECTIONS.length, 13);
+  assert.equal(ALL_SECTIONS.length, 14);
 });
 
 test("aiNeeds only asks for readings the chosen sections print", () => {
@@ -54,7 +54,7 @@ test("aiNeeds only asks for readings the chosen sections print", () => {
 });
 
 test("isAiMethod accepts only the Phase 1 methods", () => {
-  assert.ok(isAiMethod("bcp") && isAiMethod("sudarshana") && isAiMethod("prashna"));
+  assert.ok(isAiMethod("bcp") && isAiMethod("sudarshana") && isAiMethod("prashna") && isAiMethod("bnn"));
   assert.ok(!isAiMethod("kp") && !isAiMethod("__proto__"));
 });
 
@@ -119,4 +119,43 @@ test("stripVerdict removes only the verdict line", () => {
   assert.equal(stripVerdict("## 1. House"), "## 1. House");
   // a verdict written in another language is not recognised, so it must stay visible
   assert.equal(stripVerdict("VERDICT: हाँ\n## 1."), "VERDICT: हाँ\n## 1.");
+});
+
+
+const bnnK = {
+  ...k,
+  bnn: {
+    directions: [{ direction: "East", signs: ["Aries", "Leo", "Sagittarius"], planets: [{ planet: "Mars", sign: "Leo", degree: 6.94 }] }],
+    planets: [],
+    karakas: [{ planet: "Jupiter", signifies: "native", sign: "Leo", sign_index: 4, degree: 14.72, retrograde: false,
+                direction: "East", links: [{ planet: "Mars", relation: "conjunction", via_retrograde: false, position: "behind" }] }],
+    exchanges: [{ planets: ["Sun", "Mars"], signs: ["Scorpio", "Leo"] }],
+    transits: {
+      current: [{ planet: "Saturn", sign: "Pisces", retrograde: false, activates: [{ planet: "Venus", relation: "trine" }] }],
+      upcoming: [{ planet: "Jupiter", date: "2027-01-24", sign: "Cancer", activates: [{ planet: "Sun", relation: "trine" }] }],
+    },
+    system_meta: { links: "rule" },
+  },
+};
+
+test("BNN payload: karakas, links and transits, with no houses, dates of birth or names", () => {
+  const c = curateBnn(bnnK);
+  assert.equal(c.karakas[0].planet, "Jupiter");
+  assert.equal(c.karakas[0].links[0].planet, "Mars");
+  assert.deepEqual(c.exchanges, [{ planets: ["Sun", "Mars"], signs: ["Scorpio", "Leo"] }]);
+  assert.equal(c.transits.upcoming[0].date, "2027-01-24");      // a future transit date, not a birth date
+  const s = JSON.stringify(c);
+  assert.ok(!/house|lagna|lord/i.test(s.replace(c.rules ? JSON.stringify(c.rules) : "", "")));
+  assert.deepEqual(leaks(c).filter((x) => x !== "2027-11"), []);
+  assert.equal(curateBnn({ ...k, bnn: undefined }), null);
+});
+
+test("BNN prompt carries the Nadi karaka guardrail", () => {
+  const p = SYSTEM_PROMPTS.bnn;
+  assert.match(p, /Jupiter[^\n]*native/);
+  assert.match(p, /Saturn[^\n]*career/);
+  assert.match(p, /Venus[^\n]*spouse/);
+  assert.match(p, /Mars[^\n]*husband/);
+  assert.match(p, /Mercury[^\n]*education/);
+  assert.match(p, /never[^\n]*house lord/i);
 });

@@ -69,8 +69,8 @@ export default function Dashboard({
   const [aiRemedies, setAiRemedies] = useState<string | null>(null);
   const [aiVarsha, setAiVarsha] = useState<string | null>(null);
   const [showPdf, setShowPdf] = useState(false);
-  const [spAi, setSpAiState] = useState<SpecializedAi>({ bcp: { status: "idle" }, sudarshana: { status: "idle" } });
-  const [spView, setSpViewState] = useState({ bcp: false, sudarshana: false });
+  const [spAi, setSpAiState] = useState<SpecializedAi>({ bcp: { status: "idle" }, sudarshana: { status: "idle" }, bnn: { status: "idle" } });
+  const [spView, setSpViewState] = useState({ bcp: false, sudarshana: false, bnn: false });
   const setSpAi = (m: keyof SpecializedAi, st: AiState) => setSpAiState((cur) => ({ ...cur, [m]: st }));
   const setSpView = (m: keyof SpecializedAi, on: boolean) => setSpViewState((cur) => ({ ...cur, [m]: on }));
 

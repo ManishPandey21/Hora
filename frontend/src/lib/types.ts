@@ -425,6 +425,7 @@ export interface Kundali {
   ashtakavarga?: Ashtakavarga;
   varshaphal?: Varshaphal;
   specialized?: Specialized;
+  bnn?: Bnn;
   gochar?: Gochar | null;
   jaimini?: Jaimini;
   yoga_assessment?: YogaAssessment;
@@ -803,4 +804,38 @@ export interface Prashna {
   };
   system_meta: Record<string, string>;
   meta: { engine: string; lang?: string; place?: string };
+}
+
+// ------------------------------------------------------- Bhrigu Nandi Nadi
+export type BnnRelation = "conjunction" | "trine" | "2nd" | "12th" | "7th";
+
+export interface BnnLink {
+  planet: string;
+  relation: BnnRelation;
+  via_retrograde: boolean;
+  position?: "ahead" | "behind";
+}
+
+export interface BnnPlanet {
+  planet: string;
+  sign: string;
+  sign_index: number;
+  degree: number;
+  retrograde: boolean;
+  direction: "East" | "South" | "West" | "North";
+  links: BnnLink[];
+}
+
+export interface BnnActivation { planet: string; relation: BnnRelation }
+
+export interface Bnn {
+  directions: { direction: BnnPlanet["direction"]; signs: string[]; planets: { planet: string; sign: string; degree: number }[] }[];
+  planets: BnnPlanet[];
+  karakas: (BnnPlanet & { signifies: string })[];
+  exchanges: { planets: [string, string]; signs: [string, string] }[];
+  transits: {
+    current: { planet: string; sign: string; retrograde: boolean; activates: BnnActivation[] }[];
+    upcoming: { planet: string; date: string; sign: string; activates: BnnActivation[] }[];
+  };
+  system_meta: Record<string, string>;
 }

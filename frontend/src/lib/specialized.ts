@@ -6,7 +6,7 @@ import type { Kundali, Prashna } from "./types";
 export const SECTION_GROUPS = {
   core: ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
          "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
-  specialized: ["bcp", "sudarshana"],
+  specialized: ["bcp", "sudarshana", "bnn"],
 } as const;
 
 export type SectionId = (typeof SECTION_GROUPS)["core"][number] | (typeof SECTION_GROUPS)["specialized"][number];
@@ -25,7 +25,7 @@ export function aiNeeds(chosen: Iterable<SectionId>): { predictions: boolean; va
   return { predictions: set.has("predictions"), varshaphal: set.has("varshaphal") };
 }
 
-export const AI_METHODS = ["bcp", "sudarshana", "prashna"] as const;
+export const AI_METHODS = ["bcp", "sudarshana", "bnn", "prashna"] as const;
 export type AiMethod = (typeof AI_METHODS)[number];
 
 export function isAiMethod(m: string): m is AiMethod {
@@ -84,6 +84,27 @@ export function curateSudarshana(k: Kundali) {
     })),
     confluence: s.confluence,
     months: s.months.map((m) => ({ month: m.month, signs: m.signs, current: m.current })),
+  };
+}
+
+/** BNN payload: signs, degrees, links and transits only. No houses, lordships or Lagna, so
+ *  the reading cannot drift into Parashari house logic; no name, birth date or place. */
+export function curateBnn(k: Kundali) {
+  const b = k.bnn;
+  if (!b) return null;
+  return {
+    method: "Bhrigu Nandi Nadi",
+    rules: b.system_meta,
+    directions: b.directions,
+    karakas: b.karakas.map((c) => ({
+      planet: c.planet, signifies: c.signifies, sign: c.sign, degree: c.degree,
+      retrograde: c.retrograde, direction: c.direction, links: c.links,
+    })),
+    other_planets: b.planets
+      .filter((p) => !b.karakas.some((c) => c.planet === p.planet))
+      .map((p) => ({ planet: p.planet, sign: p.sign, degree: p.degree, retrograde: p.retrograde, links: p.links })),
+    exchanges: b.exchanges,
+    transits: b.transits,
   };
 }
 
@@ -164,6 +185,27 @@ If the confluence list is non-empty, stress that a sign activated in two or thre
 A table with the 12 months (month number, the Lagna-ring sign and a one-line focus); mark the current month.
 ## 5. Guidance`;
 
+export const BNN_SYSTEM_PROMPT = `Act as a Nadi astrologer trained in Bhrigu Nandi Nadi (BNN), the Nadi system taught from the Bhrigu Nandi Nadi manuscripts.
+${COMMON}
+
+NADI GUARDRAIL — follow strictly:
+- Judge every life area from its natural Nadi karaka and the planets linked to it in the JSON:
+  Jupiter = the native (jiva) himself or herself; Saturn = career and work (karma); Venus = spouse (wife), comforts; Mars = husband, brothers, land and property; Mercury = education, intellect and business.
+  Sun = father and authority, Moon = mother and mind, Rahu/Ketu = the karmic pulls on whatever they link with.
+- Never use houses, house lords, house lordships or the Lagna, never count houses, and never mention them; the JSON deliberately has none.
+- Use only the links given (same sign, trine, 2nd/ahead, 12th/behind, 7th/opposite, and "through retrogression"), the sign exchanges and the transits. A planet ahead (2nd) shows what follows or supports; behind (12th) shows the past or what the karaka leaves behind.
+- Quote only the transit dates given in the JSON.
+
+Structure (Markdown, headings exactly as numbered):
+## 1. The native (Jupiter)
+## 2. Career (Saturn)
+## 3. Marriage and spouse (Venus and Mars)
+## 4. Property and siblings (Mars)
+## 5. Education and business (Mercury)
+## 6. Timing: Jupiter and Saturn transits
+What the current transits switch on, then the upcoming sign changes as a short dated list.
+## 7. Guidance`;
+
 export const PRASHNA_SYSTEM_PROMPT = `Act as a Vedic horary (Prashna) astrologer following Prashna Marga and Tajika horary rules. The chart is cast for the moment the question was asked.
 ${COMMON}
 
@@ -187,5 +229,6 @@ EXCEPTION to the language rule: the first line stays in English exactly as "VERD
 export const SYSTEM_PROMPTS: Record<AiMethod, string> = {
   bcp: BCP_SYSTEM_PROMPT,
   sudarshana: SUDARSHANA_SYSTEM_PROMPT,
+  bnn: BNN_SYSTEM_PROMPT,
   prashna: PRASHNA_SYSTEM_PROMPT,
 };

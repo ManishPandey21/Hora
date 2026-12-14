@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { llmComplete, hasLLM } from "@/lib/llm";
 import { languageRule, tokenBudget } from "@/lib/curate";
-import { curateBcp, curatePrashna, curateSudarshana, isAiMethod, PRASHNA_VERDICT_RULE, SYSTEM_PROMPTS } from "@/lib/specialized";
+import { curateBcp, curateBnn, curatePrashna, curateSudarshana, isAiMethod, PRASHNA_VERDICT_RULE, SYSTEM_PROMPTS } from "@/lib/specialized";
 import type { Kundali, Prashna } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -35,7 +35,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ met
   } else {
     if (!body.kundali) return NextResponse.json({ error: "missing kundali" }, { status: 400 });
     try {
-      payload = method === "bcp" ? curateBcp(body.kundali) : curateSudarshana(body.kundali);
+      payload = method === "bcp" ? curateBcp(body.kundali)
+        : method === "bnn" ? curateBnn(body.kundali)
+        : curateSudarshana(body.kundali);
     } catch {
       return NextResponse.json({ error: "malformed kundali" }, { status: 400 });
     }
