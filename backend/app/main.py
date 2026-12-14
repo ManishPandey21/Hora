@@ -134,6 +134,7 @@ def export_pdf(req: ExportRequest) -> Response:
             predictions_markdown=req.predictions_markdown,
             remedies_markdown=req.remedies_markdown,
             varshaphal_markdown=req.varshaphal_markdown,
+            sections=req.sections,
         )
         pdf_bytes = pdf_render.render_pdf(html_str)
     except Exception as exc:  # noqa: BLE001

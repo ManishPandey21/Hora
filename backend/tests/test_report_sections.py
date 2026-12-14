@@ -1,0 +1,71 @@
+"""PDF export: selectable sections and the Specialized Systems (BCP, Sudarshana) pages."""
+from datetime import datetime
+
+import pytest
+from pydantic import ValidationError
+
+from app.engine.kundali import build_kundali
+from app.i18n import LANGS, set_lang, t, term
+from app.models import ExportRequest
+from app.report import SECTION_IDS, build_report_html
+
+
+@pytest.fixture(scope="module")
+def k():
+    return build_kundali(name="t", birth_dt_utc=datetime(1979, 11, 21, 1, 21), lat=18.671384,
+                         lon=81.193991, tz_offset_hours=5.5, place_label="p",
+                         asof_utc=datetime(2026, 12, 14, 6, 0))
+
+
+def test_section_ids():
+    assert SECTION_IDS["core"] == ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+                                   "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"]
+    assert SECTION_IDS["specialized"] == ["bcp", "sudarshana"]
+
+
+def test_default_is_everything(k):
+    set_lang("en")
+    h = build_report_html(k)
+    for key in ("pdf.sp.bcp.title", "pdf.sp.sud.title", "pdf.av.title"):
+        assert t(key) in h
+    assert h == build_report_html(k, sections=SECTION_IDS["core"] + SECTION_IDS["specialized"])
+
+
+def test_only_chosen_sections(k):
+    set_lang("en")
+    h = build_report_html(k, sections=["bcp"])
+    assert t("pdf.sp.bcp.title") in h and t("pdf.sp.sud.title") not in h
+    assert t("pdf.av.title") not in h
+    assert "Libra" in h and "2026" in h                       # the active BCP sign and year dates
+
+
+def test_chara_only_among_secondary_dashas(k):
+    set_lang("en")
+    h = build_report_html(k, sections=["chara"])
+    def head(key):
+        return t("pdf.dashas.system", system=term("dasha_system", k["dashas"][key]["system"]))
+    assert head("chara") in h and head("yogini") not in h and head("ashtottari") not in h
+
+
+def test_sudarshana_page(k):
+    set_lang("en")
+    h = build_report_html(k, sections=["sudarshana"])
+    assert "<svg" in h and t("pdf.sp.sud.months") in h
+    assert h.count("sud-active") == 3                         # one highlighted sector per ring
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_specialized_pages_in_every_language(k, lang):
+    set_lang(lang)
+    try:
+        h = build_report_html(k, sections=["bcp", "sudarshana"])
+        assert t("pdf.sp.bcp.title") in h and t("pdf.sp.sud.title") in h
+    finally:
+        set_lang("en")
+
+
+def test_export_request_checks_sections():
+    with pytest.raises(ValidationError):
+        ExportRequest(kundali={}, sections=["bcp", "tarot"])
+    assert ExportRequest(kundali={}, sections=["bcp"]).sections == ["bcp"]
+    assert ExportRequest(kundali={}).sections is None

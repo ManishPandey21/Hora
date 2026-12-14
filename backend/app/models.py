@@ -134,6 +134,19 @@ class ExportRequest(BaseModel):
     predictions_markdown: Optional[str] = None
     remedies_markdown: Optional[str] = None
     varshaphal_markdown: Optional[str] = None
+    # Which optional report sections to include (ids from report.SECTION_IDS);
+    # None means all of them.
+    sections: Optional[list[str]] = None
+
+    @field_validator("sections")
+    @classmethod
+    def _known_sections(cls, v: Optional[list[str]]) -> Optional[list[str]]:
+        from .report import ALL_SECTIONS
+        if v is not None:
+            bad = [x for x in v if x not in ALL_SECTIONS]
+            if bad:
+                raise ValueError(f"unknown report sections: {bad}")
+        return v
 
 
 class MatchRequest(BaseModel):

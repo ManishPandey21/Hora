@@ -264,7 +264,7 @@ def _dasha_table(k: dict) -> str:
     <table class="data"><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
-def _more_dashas(k: dict) -> str:
+def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "chara")) -> str:
     ds = k.get("dashas")
     if not ds:
         return ""
@@ -281,7 +281,7 @@ def _more_dashas(k: dict) -> str:
         return html.escape(str(x))
 
     blocks = []
-    for key in ("yogini", "ashtottari", "chara"):
+    for key in systems:
         d = ds.get(key)
         if not d:
             continue
@@ -314,6 +314,8 @@ def _more_dashas(k: dict) -> str:
             + (f'<p class="small"><strong>{L("dashas.running", path=path)}</strong></p>' if path else "")
             + f'<table class="data"><thead><tr>{_th("mahadasha", "from", "to", "years")}</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table>')
+    if not blocks:
+        return ""
     return f'<div class="section page-break"><h2>{L("dashas.title")}</h2>{"".join(blocks)}</div>'
 
 
@@ -745,32 +747,165 @@ def _remedies(k: dict, md: str | None) -> str:
     </div>"""
 
 
+# ---------------------------------------------------------------- specialized systems
+def _e(x) -> str:
+    return html.escape(str(x))
+
+
+def _plist(names: list[str]) -> str:
+    return ", ".join(_e(_P(n)) for n in names) if names else L("sp.none")
+
+
+def _bcp(b: dict | None) -> str:
+    if not b:
+        return ""
+    facts = [
+        (L("sp.bcp.active"), f'{ordinal(b["house"])} · {_e(_S(b["sign"]))}'),
+        (L("sp.occupants"), _plist(b["occupants"])),
+        (L("th.lord"), L("sp.bcp.lord_line", lord=_e(_P(b["lord"])), house=ordinal(b["lord_house"]),
+                         sign=_e(_S(b["lord_sign"])),
+                         owns=", ".join(ordinal(h) for h in b["lord_house_lordships"]))),
+        (L("sp.bcp.aspected_by"), _plist(b["aspected_by"])),
+    ]
+    if b.get("sav") is not None:
+        facts.append((L("sp.bcp.sav"), _e(b["sav"])))
+    card = "".join(f"<tr><td><strong>{k}</strong></td><td>{v}</td></tr>" for k, v in facts)
+    rows = []
+    for u in b["upcoming"]:
+        cur = u["running_year"] == b["running_year"]
+        star = " &#9733;" if cur else ""
+        rows.append(f'<tr><td>{_e(u["running_year"])}{star}</td><td>{ordinal(u["house"])}</td>'
+                    f'<td>{_e(_S(u["sign"]))}</td><td>{_e(_fmt_date(u["start"]))}</td>'
+                    f'<td>{_e(_fmt_date(u["end"]))}</td></tr>')
+    return (f'<div class="section page-break"><h2>{L("sp.bcp.title")}</h2>'
+            f'<p class="small">{L("sp.bcp.intro")}</p>'
+            f'<p><strong>{L("sp.running", n=_e(b["running_year"]), start=_e(_fmt_date(b["year_start"])), end=_e(_fmt_date(b["year_end"])))}</strong></p>'
+            f'<div class="card"><table class="data"><tbody>{card}</tbody></table></div>'
+            f'<h3>{L("sp.bcp.upcoming")}</h3>'
+            f'<table class="data"><thead><tr><th>{L("sp.th.year")}</th>{_th("house", "sign", "from", "to")}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></div>')
+
+
+def _ring_name(ring: str) -> str:
+    return _e(term_label("term", "Lagna") if ring == "Lagna" else _P(ring))
+
+
+def _sudarshana_svg(rings: list[dict]) -> str:
+    """Three concentric rings (inner Lagna, middle Moon, outer Sun), twelve fixed
+    sign sectors clockwise from Aries at the top. Each sector carries its house
+    number counted from that ring's base sign; the year's sign is shaded."""
+    import math
+    cx = cy = 150
+    radii = [(38, 70), (70, 102), (102, 134)]
+    out = []
+
+    def pt(r: float, deg: float) -> tuple[float, float]:
+        a = math.radians(deg - 90)
+        return cx + r * math.cos(a), cy + r * math.sin(a)
+
+    for (r0, r1), ring in zip(radii, rings):
+        for i in range(12):
+            a0, a1 = i * 30, (i + 1) * 30
+            x0, y0 = pt(r1, a0); x1, y1 = pt(r1, a1); x2, y2 = pt(r0, a1); x3, y3 = pt(r0, a0)
+            active = i == ring["sign_index"]
+            cls = ' class="sud-active"' if active else ""
+            fill = "#e9c46a" if active else "#fbf7ec"
+            out.append(f'<path{cls} d="M{x0:.1f},{y0:.1f} A{r1},{r1} 0 0,1 {x1:.1f},{y1:.1f} '
+                       f'L{x2:.1f},{y2:.1f} A{r0},{r0} 0 0,0 {x3:.1f},{y3:.1f} Z" '
+                       f'fill="{fill}" stroke="#c9a86a" stroke-width="0.8"/>')
+            hx, hy = pt((r0 + r1) / 2, a0 + 15)
+            house = (i - ring["base_sign_index"]) % 12 + 1
+            weight = "bold" if house == 1 else "normal"
+            out.append(f'<text x="{hx:.1f}" y="{hy + 3:.1f}" font-size="8" font-weight="{weight}" '
+                       f'text-anchor="middle" fill="#3b3561">{house}</text>')
+    for i in range(12):
+        lx, ly = pt(144, i * 30 + 15)
+        out.append(f'<text x="{lx:.1f}" y="{ly + 3:.1f}" font-size="7.5" text-anchor="middle" '
+                   f'fill="#6b6690">{i + 1}</text>')
+    labels = "".join(f'<text x="{cx}" y="{cy - 22 + 12 * n:.1f}" font-size="7.5" text-anchor="middle" '
+                     f'fill="#3b3561">{_ring_name(r["ring"])}</text>' for n, r in enumerate(rings))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">'
+            f'{"".join(out)}{labels}</svg>')
+
+
+def _sudarshana(sd: dict | None) -> str:
+    if not sd:
+        return ""
+    rings = sd["rings"]
+    rrows = "".join(
+        f'<tr><td>{_ring_name(r["ring"])}</td><td>{_e(_S(r["base_sign"]))}</td><td>{_e(_S(r["sign"]))}</td>'
+        f'<td>{_e(_P(r["lord"]))}</td><td>{ordinal(r["house_from_lagna"])}</td><td>{_plist(r["occupants"])}</td></tr>'
+        for r in rings)
+    if sd["confluence"]:
+        conf = "; ".join(L("sp.sud.confluence_line", sign=_e(_S(c["sign"])),
+                           rings=", ".join(_ring_name(x) for x in c["rings"])) for c in sd["confluence"])
+    else:
+        conf = L("sp.sud.no_confluence")
+    mrows = []
+    for m in sd["months"]:
+        star = " &#9733;" if m["current"] else ""
+        cells = "".join(f'<td>{_e(_S(m["signs"][r["ring"]]))}</td>' for r in rings)
+        mrows.append(f'<tr><td>{_e(m["month"])}{star}</td><td>{_e(_fmt_date(m["start"]))}</td>'
+                     f'<td>{_e(_fmt_date(m["end"]))}</td>{cells}</tr>')
+    ring_heads = "".join(f"<th>{_ring_name(r['ring'])}</th>" for r in rings)
+    return (f'<div class="section page-break"><h2>{L("sp.sud.title")}</h2>'
+            f'<p class="small">{L("sp.sud.intro")}</p>'
+            f'<p><strong>{L("sp.running", n=_e(sd["running_year"]), start=_e(_fmt_date(sd["year_start"])), end=_e(_fmt_date(sd["year_end"])))}</strong></p>'
+            f'<div style="text-align:center">{_sudarshana_svg(rings)}</div>'
+            f'<p class="small" style="text-align:center">{L("sp.sud.legend")}</p>'
+            f'<table class="data"><thead><tr><th>{L("sp.sud.ring")}</th><th>{L("sp.sud.base")}</th>'
+            f'<th>{L("sp.sud.year_sign")}</th>{_th("lord")}<th>{L("sp.sud.from_lagna")}</th>'
+            f'<th>{L("sp.occupants")}</th></tr></thead><tbody>{rrows}</tbody></table>'
+            f'<p><strong>{L("sp.sud.confluence")}:</strong> {conf}</p>'
+            f'<h3>{L("sp.sud.months")}</h3>'
+            f'<table class="data"><thead><tr><th>{L("sp.sud.month")}</th>{_th("from", "to")}{ring_heads}</tr></thead>'
+            f'<tbody>{"".join(mrows)}</tbody></table></div>')
+
+
+SECTION_IDS: dict[str, list[str]] = {
+    "core": ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+             "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
+    "specialized": ["bcp", "sudarshana"],
+}
+ALL_SECTIONS = frozenset(SECTION_IDS["core"] + SECTION_IDS["specialized"])
+
+
 def build_report_html(
     kundali: dict, chart_style: str = "north", rectified: bool = False,
     predictions_markdown: str | None = None, remedies_markdown: str | None = None,
-    varshaphal_markdown: str | None = None,
+    varshaphal_markdown: str | None = None, sections: list[str] | None = None,
 ) -> str:
+    """Render the report. ``sections`` (ids from SECTION_IDS) picks the optional
+    sections; None means all of them. Cover, charts and planets always appear."""
     style = chart_style if chart_style in ("north", "south") else "north"
-    sections = [
+    want = ALL_SECTIONS if sections is None else frozenset(sections)
+
+    def on(sid: str, build) -> str:
+        return build() if sid in want else ""
+
+    secondary = tuple(x for x in ("yogini", "ashtottari", "chara") if x in want)
+    sp = kundali.get("specialized") or {}
+    parts = [
         _cover(kundali, rectified),
         _charts(kundali, style),
         _planet_table(kundali),
-        _dasha_table(kundali),
-        _more_dashas(kundali),
-        _yogas(kundali),
-        _strength(kundali),
-        _ashtakavarga(kundali),
-        _varshaphal(kundali),
-        _varshaphal_ai(varshaphal_markdown),
-        _gochar(kundali),
-        _jaimini(kundali),
-        _predictions(kundali, predictions_markdown),
-        # The AI horoscope report carries its own functionally-filtered
-        # Remedies section (8), so a separate remedies section would duplicate it.
-        "" if predictions_markdown else _remedies(kundali, remedies_markdown),
+        on("vimshottari", lambda: _dasha_table(kundali)),
+        _more_dashas(kundali, secondary) if secondary else "",
+        on("yogas", lambda: _yogas(kundali)),
+        on("strength", lambda: _strength(kundali)),
+        on("ashtakavarga", lambda: _ashtakavarga(kundali)),
+        on("varshaphal", lambda: _varshaphal(kundali) + _varshaphal_ai(varshaphal_markdown)),
+        on("gochar", lambda: _gochar(kundali)),
+        on("jaimini", lambda: _jaimini(kundali)),
+        on("predictions", lambda: _predictions(kundali, predictions_markdown)
+           # The AI horoscope report carries its own functionally-filtered
+           # Remedies section (8), so a separate remedies section would duplicate it.
+           + ("" if predictions_markdown else _remedies(kundali, remedies_markdown))),
+        on("bcp", lambda: _bcp(sp.get("bcp"))),
+        on("sudarshana", lambda: _sudarshana(sp.get("sudarshana"))),
     ]
     disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'
                   f'{L("disclaimer")}</p>')
     css = _CSS.replace("__FOOTER__", f'"{L("footer.prefix")}" counter(page) "{L("footer.of")}" counter(pages)')
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{css}</style></head>
-    <body>{''.join(sections)}{disclaimer}</body></html>"""
+    <body>{''.join(parts)}{disclaimer}</body></html>"""
