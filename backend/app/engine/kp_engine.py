@@ -44,7 +44,8 @@ SYSTEM_META = {
                "'mixed' = both; 'not_promised' = otherwise.",
     "timing": "Windows are Vimshottari Mahadasha-Antardasha periods (from the KP Moon) in the next "
               "20 years where the Mahadasha lord signifies an event house at any level and the "
-              "Antardasha lord is a strong significator (level A or B); given only for promised or "
+              "Antardasha lord is a strong significator (level A or B), or any significator when the "
+              "event has no strong one (windows_basis 'any'); given only for promised or "
               "mixed events. 'ruling' lists window lords that are also current Ruling Planets.",
     "ruling_planets": "Ruling Planets at the moment given: day lord (the day starts at local "
                       "sunrise), Ascendant and Moon sign, star and sub lords; Rahu or Ketu is "
@@ -221,9 +222,12 @@ def compute_kp(*, jd: float, lat: float, lon: float, birth_dt_utc: datetime, aso
         v = verdict(houses, ev)
         sigs = [p for p in GRAHAS if any(h in ev["group"] for lv in "ABCD" for h in sig[p][lv])]
         strong = [p for p in GRAHAS if any(h in ev["group"] for lv in "AB" for h in sig[p][lv])]
+        basis = "strong" if strong else "any"
         events.append({**ev, "sub_lord": sub, "sub_lord_star_lord": star, "star_lord_houses": houses,
                        "verdict": v, "significators": sigs, "strong_significators": strong,
-                       "windows": _windows(vim, sigs, strong, rp["planets"], asof_utc) if v != "not_promised" else []})
+                       "windows_basis": basis,
+                       "windows": _windows(vim, sigs, strong or sigs, rp["planets"], asof_utc)
+                       if v != "not_promised" else []})
 
     return {
         "available": True,

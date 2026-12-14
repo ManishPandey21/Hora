@@ -44,7 +44,8 @@ verdicts and windows; the AI only explains them.
 - **Timing:** Vimshottari from the KP Moon. From the as-of date, the next 20 years of
   Mahadasha–Antardasha periods in which the Mahadasha lord signifies a group house at any
   level and the Antardasha lord is a strong significator (level A or B: occupation, which KP
-  ranks above ownership); up to 6 windows per event. A window's lord that is also a current Ruling Planet is flagged.
+  ranks above ownership), falling back to any significator when the event has none at A/B
+  (`windows_basis` "any"); up to 6 windows per event. A window's lord that is also a current Ruling Planet is flagged.
   Windows are only given for events that are promised or mixed.
 - **Ruling Planets** for "now" at the chart's place: day lord (weekday changes at local sunrise),
   Ascendant sign / star / sub lord, Moon sign / star / sub lord; Rahu or Ketu is added when it

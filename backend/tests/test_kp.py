@@ -131,7 +131,8 @@ def test_events_and_windows(ref):
             assert e["windows"] == []
         assert len(e["windows"]) <= 6
         for w in e["windows"]:
-            assert w["mahadasha"] in e["significators"] and w["antardasha"] in e["strong_significators"]
+            assert w["mahadasha"] in e["significators"]
+            assert w["antardasha"] in (e["strong_significators"] or e["significators"])
             assert w["end"] > "2026-12-14" and w["start"] < "2046-12-14"
         assert set(e["strong_significators"]) <= set(e["significators"])
 
@@ -144,6 +145,16 @@ def test_strong_significators_are_the_occupation_levels(ref):
     # Reference chart: only the Sun (star lord Saturn in the 10th) and Saturn (in the 10th) are strong.
     assert job["strong_significators"] == ["Sun", "Saturn"]
     assert all(w["antardasha"] in ("Sun", "Saturn") for w in job["windows"])
+
+
+def test_windows_fall_back_to_all_significators_when_none_is_strong(ref):
+    kp = ref["kp"]
+    ch = next(e for e in kp["events"] if e["id"] == "children")
+    assert ch["strong_significators"] == [] and ch["verdict"] == "promised"
+    assert ch["windows_basis"] == "any" and ch["windows"]
+    assert all(w["antardasha"] in ch["significators"] for w in ch["windows"])
+    job = next(e for e in kp["events"] if e["id"] == "job")
+    assert job["windows_basis"] == "strong"
 
 
 def test_ruling_planets_shape(ref):

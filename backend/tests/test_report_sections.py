@@ -20,13 +20,13 @@ def k():
 def test_section_ids():
     assert SECTION_IDS["core"] == ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
                                    "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"]
-    assert SECTION_IDS["specialized"] == ["bcp", "sudarshana", "bnn"]
+    assert SECTION_IDS["specialized"] == ["bcp", "sudarshana", "bnn", "kp"]
 
 
 def test_default_is_everything(k):
     set_lang("en")
     h = build_report_html(k)
-    for key in ("pdf.sp.bcp.title", "pdf.sp.sud.title", "pdf.sp.bnn.title", "pdf.av.title"):
+    for key in ("pdf.sp.bcp.title", "pdf.sp.sud.title", "pdf.sp.bnn.title", "pdf.sp.kp.title", "pdf.av.title"):
         assert t(key) in h
     assert h == build_report_html(k, sections=SECTION_IDS["core"] + SECTION_IDS["specialized"])
 
@@ -112,3 +112,31 @@ def test_bnn_page_marks_retrograde_returns_and_hides_empty_transits(k):
     assert t("pdf.sp.bnn.retro") in row                     # Jupiter moving back into Cancer
     empty = dict(k["bnn"], transits={"current": [], "upcoming": []})
     assert t("pdf.sp.bnn.transits") not in _bnn(empty)
+
+
+def test_kp_page(k):
+    set_lang("en")
+    h = build_report_html(k, sections=["kp"])
+    assert t("pdf.sp.kp.title") in h and t("pdf.sp.bnn.title") not in h
+    for key in ("pdf.sp.kp.cusps", "pdf.sp.kp.planets", "pdf.sp.kp.events", "pdf.sp.kp.ruling",
+                "pdf.sp.kp.ev.marriage", "pdf.sp.kp.ev.health_issue", "pdf.sp.kp.v.not_promised",
+                "pdf.sp.kp.v.promised"):
+        assert t(key) in h
+    assert "Scorpio" in h and "2027" in h                      # KP Lagna and a dasha window date
+
+
+def test_kp_page_when_unavailable_or_missing(k):
+    from app.report import _kp
+    set_lang("en")
+    assert t("pdf.sp.kp.unavailable") in _kp({"available": False, "reason": "latitude"})
+    assert _kp(None) == ""
+    assert t("pdf.sp.kp.title") not in build_report_html({**k, "kp": None}, sections=["kp"])
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_kp_page_in_every_language(k, lang):
+    set_lang(lang)
+    try:
+        assert t("pdf.sp.kp.title") in build_report_html(k, sections=["kp"])
+    finally:
+        set_lang("en")

@@ -923,10 +923,65 @@ def _bnn(b: dict | None) -> str:
             + '</div>')
 
 
+def _kp_lords(c: dict) -> str:
+    return " → ".join(_e(_P(c[k])) for k in ("sign_lord", "star_lord", "sub_lord"))
+
+
+def _kp(kp: dict | None) -> str:
+    if not kp:
+        return ""
+    head = f'<div class="section page-break"><h2>{L("sp.kp.title")}</h2>'
+    if not kp.get("available"):
+        return head + f'<p>{L("sp.kp.unavailable")}</p></div>'
+    hs = lambda xs: ", ".join(str(x) for x in xs) or "—"
+    crow = "".join(
+        f'<tr><td><strong>{c["house"]}</strong></td><td>{_e(_S(c["sign"]))} {format(c["degree"], ".2f")}°</td>'
+        f'<td>{_e(_P(c["sign_lord"]))}</td><td>{_e(_P(c["star_lord"]))}</td><td>{_e(_P(c["sub_lord"]))}</td></tr>'
+        for c in kp["cusps"])
+    prow = "".join(
+        f'<tr><td><strong>{_e(_P(p["planet"]))}</strong>{" " + L("retro_abbr") if p["retrograde"] and p["planet"] not in ("Rahu", "Ketu") else ""}</td>'
+        f'<td>{_e(_S(p["sign"]))} {format(p["degree"], ".2f")}°</td><td>{p["house"]}</td>'
+        f'<td>{_kp_lords(p)}</td>'
+        + "".join(f'<td>{hs(p["signifies"][lv])}</td>' for lv in "ABCD") + '</tr>'
+        for p in kp["planets"])
+    rp = kp["ruling_planets"]
+
+    def window(w: dict) -> str:
+        star = lambda l: _e(_P(l)) + ("★" if l in w["ruling"] else "")
+        return f'{star(w["mahadasha"])}–{star(w["antardasha"])}: {_e(_fmt_date(w["start"]))} – {_e(_fmt_date(w["end"]))}'
+
+    erow = "".join(
+        f'<tr><td><strong>{L("sp.kp.ev." + e["id"])}</strong><br><span class="small">{L("sp.kp.cusp")} {e["cusp"]}</span></td>'
+        f'<td>{hs(e["group"])} <span class="muted">({hs(e["negating"])})</span></td>'
+        f'<td>{_e(_P(e["sub_lord"]))} → {_e(_P(e["sub_lord_star_lord"]))} → {hs(e["star_lord_houses"])}</td>'
+        f'<td><strong>{L("sp.kp.v." + e["verdict"])}</strong></td>'
+        f'<td class="small">{"<br>".join(window(w) for w in e["windows"]) or ("—" if e["verdict"] == "not_promised" else L("sp.kp.no_windows"))}</td></tr>'
+        for e in kp["events"])
+    return (head + f'<p class="small">{L("sp.kp.intro")}</p>'
+            f'<h3>{L("sp.kp.cusps")}</h3>'
+            f'<table class="data"><thead><tr><th>{L("sp.kp.cusp")}</th><th>{L("sp.kp.position")}</th>'
+            f'<th>{L("sp.kp.sign_lord")}</th><th>{L("sp.kp.star_lord")}</th><th>{L("sp.kp.sub_lord")}</th></tr></thead>'
+            f'<tbody>{crow}</tbody></table>'
+            f'<h3>{L("sp.kp.planets")}</h3><p class="small">{L("sp.kp.levels_note")}</p>'
+            f'<table class="data"><thead><tr>{_th("planet")}<th>{L("sp.kp.position")}</th><th>{L("sp.kp.bhava")}</th>'
+            f'<th>{L("sp.kp.sign_lord")} → {L("sp.kp.star_lord")} → {L("sp.kp.sub_lord")}</th>'
+            '<th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>'
+            f'<tbody>{prow}</tbody></table>'
+            f'<h3>{L("sp.kp.events")}</h3><p class="small">{L("sp.kp.events_note")}</p>'
+            f'<table class="data md"><thead><tr><th>{L("sp.kp.event")}</th><th>{L("sp.kp.houses")}</th>'
+            f'<th>{L("sp.kp.chain")}</th><th>{L("sp.kp.verdict")}</th><th>{L("sp.kp.windows")}</th></tr></thead>'
+            f'<tbody>{erow}</tbody></table>'
+            f'<h3>{L("sp.kp.ruling")}</h3><p class="small">{L("sp.kp.ruling_note", date=_e(_fmt_date(rp["at"])))}</p>'
+            f'<p>{L("sp.kp.day_lord")}: {_e(_P(rp["day_lord"]))} · {L("sp.kp.asc")}: {_kp_lords(rp["asc"])} · '
+            f'{L("sp.kp.moon")}: {_kp_lords(rp["moon"])}'
+            + (f' · {L("sp.kp.nodes")}: {", ".join(_e(_P(n)) for n in rp["nodes"])}' if rp["nodes"] else "")
+            + f'</p><p><strong>{L("sp.kp.all")}:</strong> {", ".join(_e(_P(x)) for x in rp["planets"])}</p></div>')
+
+
 SECTION_IDS: dict[str, list[str]] = {
     "core": ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
              "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
-    "specialized": ["bcp", "sudarshana", "bnn"],
+    "specialized": ["bcp", "sudarshana", "bnn", "kp"],
 }
 ALL_SECTIONS = frozenset(SECTION_IDS["core"] + SECTION_IDS["specialized"])
 
@@ -965,6 +1020,7 @@ def build_report_html(
         on("bcp", lambda: _bcp(sp.get("bcp"))),
         on("sudarshana", lambda: _sudarshana(sp.get("sudarshana"))),
         on("bnn", lambda: _bnn(kundali.get("bnn"))),
+        on("kp", lambda: _kp(kundali.get("kp"))),
     ]
     disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'
                   f'{L("disclaimer")}</p>')
