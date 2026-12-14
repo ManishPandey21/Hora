@@ -7,6 +7,7 @@ Usage (from backend/, with the venv active):
   python -m scripts.benchmark blind            # blind LLM predictions (needs API key)
   python -m scripts.benchmark evaluate         # score locked predictions
   python -m scripts.benchmark report -o out.md # write the full Markdown + HTML report
+  python -m scripts.benchmark events [f.json]   # do timing/promise rules beat chance on real lives?
   python -m scripts.benchmark all  -o out.md   # audit -> blind (if key) -> evaluate -> report
 
 The blind step requires ANTHROPIC_API_KEY or OPENAI_API_KEY (ANTHROPIC_BASE_URL /
@@ -27,6 +28,7 @@ from app.benchmark import audit as audit_mod       # noqa: E402
 from app.benchmark import blind as blind_mod        # noqa: E402
 from app.benchmark import dataset as ds             # noqa: E402
 from app.benchmark import evaluate as eval_mod      # noqa: E402
+from app.benchmark import events as events_mod     # noqa: E402
 from app.benchmark import llm                        # noqa: E402
 from app.benchmark import report as report_mod      # noqa: E402
 
@@ -99,6 +101,18 @@ def cmd_report(args):
     _write_report(audit_res, eval_res, args.out or "benchmark_report.md")
 
 
+def cmd_events(args):
+    people, log = events_mod.validate(events_mod.load(args.files or [events_mod.DEFAULT_DATASET]))
+    res = events_mod.run(people, step_days=args.step)
+    text = events_mod.report_text(res, log)
+    print(text)
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump({"result": res, "data_checks": log}, f, indent=2)
+        print(f"JSON written: {args.json}")
+    return res
+
+
 def cmd_all(args):
     audit_res = cmd_audit(args)
     cmd_blind(args)
@@ -114,6 +128,11 @@ def main():
     b = sub.add_parser("blind"); b.add_argument("--ids", default=""); b.set_defaults(fn=cmd_blind)
     sub.add_parser("evaluate").set_defaults(fn=cmd_evaluate)
     r = sub.add_parser("report"); r.add_argument("-o", "--out"); r.set_defaults(fn=cmd_report)
+    e = sub.add_parser("events", help="score timing and promise rules against dated life events")
+    e.add_argument("files", nargs="*", help="people JSON files (default: tests/famous_events.json)")
+    e.add_argument("--step", type=int, default=14, help="days between lifetime samples for the chance rate")
+    e.add_argument("--json", help="also write the result as JSON")
+    e.set_defaults(fn=cmd_events)
     a = sub.add_parser("all"); a.add_argument("-o", "--out"); a.add_argument("--ids", default=""); a.set_defaults(fn=cmd_all)
     args = ap.parse_args()
     args.fn(args)

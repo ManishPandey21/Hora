@@ -1,0 +1,5748 @@
+{
+ "schema_version": 1,
+ "description": "Public figures' birth data (Rodden AA/A) and dated life events, used by app/benchmark/events.py to test whether the engine's timing and promise rules beat chance. Compiled from user-supplied lists citing Astro-Databank; not re-checked against Astro-Databank itself.",
+ "corrections": [
+  "Time-zone offsets corrected to the historical offset in force: Al Pacino -5, Clint Eastwood -8, Janet Leigh -8, Enrique Iglesias +2, Julia Roberts -4, John F. Kennedy -5; Einstein LMT 0.6658.",
+  "Zone name removed for Bill Clinton, Judy Garland, Montgomery Clift and Warren Buffett: the IANA zone follows Chicago's city daylight time, which their birth towns did not observe; the given standard-time offset is kept.",
+  "Excluded: Leonardo DiCaprio (two birth times), Johnny Depp and George Clooney (time zone unresolved), Elon Musk (rating B).",
+  "Removed 'never married' for Jack Nicholson (married 1962-1968) and 'no children' for Oprah Winfrey (a son died in infancy).",
+  "Conflicting duplicate event dates and an adoption were dropped; 'never' facts of living people under 50 were dropped."
+ ],
+ "people": [
+  {
+   "id": "E001",
+   "name": "Albert Einstein",
+   "public_figure": true,
+   "birth": {
+    "date": "1879-03-14",
+    "time": "11:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Ulm, Germany",
+    "lat": 48.4011,
+    "lon": 9.9876,
+    "tz_offset_hours": 0.6658,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1902-06-23",
+     "precision": "day",
+     "note": "Starts work at Swiss Patent Office, Bern"
+    },
+    {
+     "type": "marriage",
+     "date": "1903-01-06",
+     "precision": "day",
+     "note": "Marries Mileva Maric"
+    },
+    {
+     "type": "child_birth",
+     "date": "1904-05-14",
+     "precision": "day",
+     "note": "Son Hans Albert"
+    },
+    {
+     "type": "divorce",
+     "date": "1919-02-14",
+     "precision": "day",
+     "note": "Divorce from Mileva Maric"
+    },
+    {
+     "type": "foreign_move",
+     "date": "1933-10-17",
+     "precision": "day",
+     "note": "Emigrates to the USA"
+    },
+    {
+     "type": "death",
+     "date": "1955-04-18",
+     "precision": "day",
+     "note": "Died in Princeton, NJ"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, birth certificate); biographies for event dates"
+  },
+  {
+   "id": "E002",
+   "name": "Donald Trump",
+   "public_figure": true,
+   "birth": {
+    "date": "1946-06-14",
+    "time": "10:54",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Jamaica Hospital, Queens, New York, USA",
+    "lat": 40.7,
+    "lon": -73.8167,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1977-04-09",
+     "precision": "day",
+     "note": "Marries Ivana Zelnickova"
+    },
+    {
+     "type": "child_birth",
+     "date": "1977-12-31",
+     "precision": "day",
+     "note": "Son Donald Jr. born"
+    },
+    {
+     "type": "divorce",
+     "date": "1992-03-22",
+     "precision": "day",
+     "note": "Divorce from Ivana Trump"
+    },
+    {
+     "type": "marriage",
+     "date": "1993-12-19",
+     "precision": "day",
+     "note": "Marries Marla Maples"
+    },
+    {
+     "type": "divorce",
+     "date": "1999-06-08",
+     "precision": "day",
+     "note": "Divorces Marla Maples"
+    },
+    {
+     "type": "marriage",
+     "date": "2005-01-22",
+     "precision": "day",
+     "note": "Marries Melania Knauss"
+    },
+    {
+     "type": "job_start",
+     "date": "2017-01-20",
+     "precision": "day",
+     "note": "Inaugurated 45th US President"
+    },
+    {
+     "type": "promotion",
+     "date": "2017-01-20",
+     "precision": "day",
+     "note": "Inaugurated 45th US President"
+    },
+    {
+     "type": "job_start",
+     "date": "2025-01-20",
+     "precision": "day",
+     "note": "Inaugurated 47th US President"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand); public records and biographies"
+  },
+  {
+   "id": "E003",
+   "name": "Barack Obama",
+   "public_figure": true,
+   "birth": {
+    "date": "1961-08-04",
+    "time": "19:24",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Honolulu, Hawaii, USA",
+    "lat": 21.3069,
+    "lon": -157.8583,
+    "tz_offset_hours": -10.0,
+    "timezone": "Pacific/Honolulu"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1992-10-03",
+     "precision": "day",
+     "note": "Marries Michelle Robinson"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "1995-11-07",
+     "precision": "day",
+     "note": "Death of mother Ann Dunham"
+    },
+    {
+     "type": "child_birth",
+     "date": "1998-07-04",
+     "precision": "day",
+     "note": "Daughter Malia born"
+    },
+    {
+     "type": "child_birth",
+     "date": "2001-06-10",
+     "precision": "day",
+     "note": "Daughter Sasha born"
+    },
+    {
+     "type": "job_start",
+     "date": "2005-01-03",
+     "precision": "day",
+     "note": "Sworn in as US Senator"
+    },
+    {
+     "type": "job_start",
+     "date": "2009-01-20",
+     "precision": "day",
+     "note": "Inaugurated 44th US President"
+    },
+    {
+     "type": "promotion",
+     "date": "2009-01-20",
+     "precision": "day",
+     "note": "Inaugurated 44th US President"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand); official biographies"
+  },
+  {
+   "id": "E004",
+   "name": "Marilyn Monroe",
+   "public_figure": true,
+   "birth": {
+    "date": "1926-06-01",
+    "time": "09:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Los Angeles, California, USA",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1942-06-19",
+     "precision": "day",
+     "note": "Marries James Dougherty"
+    },
+    {
+     "type": "divorce",
+     "date": "1946-09-13",
+     "precision": "day",
+     "note": "Divorces Dougherty"
+    },
+    {
+     "type": "marriage",
+     "date": "1954-01-14",
+     "precision": "day",
+     "note": "Marries Joe DiMaggio"
+    },
+    {
+     "type": "divorce",
+     "date": "1954-10-27",
+     "precision": "day",
+     "note": "Divorces DiMaggio"
+    },
+    {
+     "type": "marriage",
+     "date": "1956-06-29",
+     "precision": "day",
+     "note": "Marries Arthur Miller"
+    },
+    {
+     "type": "death",
+     "date": "1962-08-05",
+     "precision": "day",
+     "note": "Died in Los Angeles"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand); biographies"
+  },
+  {
+   "id": "E005",
+   "name": "Steve Jobs",
+   "public_figure": true,
+   "birth": {
+    "date": "1955-02-24",
+    "time": "19:15",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "San Francisco, California, USA",
+    "lat": 37.7749,
+    "lon": -122.4194,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1976-04-01",
+     "precision": "day",
+     "note": "Co-founds Apple Computer"
+    },
+    {
+     "type": "child_birth",
+     "date": "1978-05-17",
+     "precision": "day",
+     "note": "Daughter Lisa Brennan-Jobs born"
+    },
+    {
+     "type": "marriage",
+     "date": "1991-03-18",
+     "precision": "day",
+     "note": "Marries Laurene Powell"
+    },
+    {
+     "type": "job_start",
+     "date": "1997-09-16",
+     "precision": "day",
+     "note": "Returns to Apple as interim CEO"
+    },
+    {
+     "type": "major_illness",
+     "date": "2003-10-01",
+     "precision": "month",
+     "note": "Diagnosed with pancreatic cancer"
+    },
+    {
+     "type": "surgery",
+     "date": "2004-07-31",
+     "precision": "day",
+     "note": "Pancreatic tumor surgery"
+    },
+    {
+     "type": "death",
+     "date": "2011-10-05",
+     "precision": "day",
+     "note": "Died in Palo Alto, CA"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand); biographies including Isaacson"
+  },
+  {
+   "id": "E006",
+   "name": "Beyoncé",
+   "public_figure": true,
+   "birth": {
+    "date": "1981-09-04",
+    "time": "21:47",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Houston, Texas, USA",
+    "lat": 29.7604,
+    "lon": -95.3698,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1997-01-01",
+     "precision": "year",
+     "note": "Destiny's Child formed / major career start"
+    },
+    {
+     "type": "marriage",
+     "date": "2008-04-04",
+     "precision": "day",
+     "note": "Marries Jay-Z"
+    },
+    {
+     "type": "child_birth",
+     "date": "2012-01-07",
+     "precision": "day",
+     "note": "Daughter Blue Ivy"
+    },
+    {
+     "type": "child_birth",
+     "date": "2017-06-13",
+     "precision": "day",
+     "note": "Twins Sir and Rumi"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand from Cowboy Carter art book); public records"
+  },
+  {
+   "id": "E007",
+   "name": "Kim Kardashian",
+   "public_figure": true,
+   "birth": {
+    "date": "1980-10-21",
+    "time": "10:46",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Los Angeles, California, USA",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "tz_offset_hours": -7.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "2000-07-01",
+     "precision": "month",
+     "note": "Marries Damon Thomas (approx)"
+    },
+    {
+     "type": "divorce",
+     "date": "2004-01-01",
+     "precision": "year",
+     "note": "Divorces Damon Thomas"
+    },
+    {
+     "type": "marriage",
+     "date": "2011-08-20",
+     "precision": "day",
+     "note": "Marries Kris Humphries"
+    },
+    {
+     "type": "divorce",
+     "date": "2013-04-01",
+     "precision": "month",
+     "note": "Divorces Humphries"
+    },
+    {
+     "type": "child_birth",
+     "date": "2013-06-15",
+     "precision": "day",
+     "note": "Daughter North"
+    },
+    {
+     "type": "marriage",
+     "date": "2014-05-24",
+     "precision": "day",
+     "note": "Marries Kanye West"
+    },
+    {
+     "type": "divorce",
+     "date": "2022-03-01",
+     "precision": "month",
+     "note": "Divorces Kanye West"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank / public records (Rodden AA); biographies and news reports"
+  },
+  {
+   "id": "E008",
+   "name": "Angelina Jolie",
+   "public_figure": true,
+   "birth": {
+    "date": "1975-06-04",
+    "time": "09:09",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Los Angeles, California, USA",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "tz_offset_hours": -7.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "divorce",
+     "date": "1999-02-03",
+     "precision": "day",
+     "note": "Divorces Miller"
+    },
+    {
+     "type": "marriage",
+     "date": "2000-05-05",
+     "precision": "day",
+     "note": "Marries Billy Bob Thornton"
+    },
+    {
+     "type": "divorce",
+     "date": "2003-05-27",
+     "precision": "day",
+     "note": "Divorces Thornton"
+    },
+    {
+     "type": "child_birth",
+     "date": "2006-05-27",
+     "precision": "day",
+     "note": "Daughter Shiloh born in Namibia"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "2007-01-27",
+     "precision": "day",
+     "note": "Death of mother Marcheline Bertrand"
+    },
+    {
+     "type": "child_birth",
+     "date": "2008-07-12",
+     "precision": "day",
+     "note": "Twins Knox and Vivienne born in Nice"
+    },
+    {
+     "type": "surgery",
+     "date": "2013-02-16",
+     "precision": "day",
+     "note": "Preventive double mastectomy"
+    },
+    {
+     "type": "divorce",
+     "date": "2019-04-12",
+     "precision": "day",
+     "note": "Divorces Pitt (finalized later)"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA); public records"
+  },
+  {
+   "id": "E009",
+   "name": "Arnold Schwarzenegger",
+   "public_figure": true,
+   "birth": {
+    "date": "1947-07-30",
+    "time": "04:10",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Graz, Austria",
+    "lat": 47.0707,
+    "lon": 15.4395,
+    "tz_offset_hours": 2.0,
+    "timezone": "Europe/Vienna"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1986-04-26",
+     "precision": "day",
+     "note": "Marries Maria Shriver"
+    },
+    {
+     "type": "surgery",
+     "date": "1997-04-16",
+     "precision": "day",
+     "note": "Heart valve replacement surgery"
+    },
+    {
+     "type": "job_start",
+     "date": "2003-11-17",
+     "precision": "day",
+     "note": "Sworn in as Governor of California"
+    },
+    {
+     "type": "promotion",
+     "date": "2003-11-17",
+     "precision": "day",
+     "note": "Inaugurated Governor of California"
+    },
+    {
+     "type": "divorce",
+     "date": "2021-12-28",
+     "precision": "day",
+     "note": "Divorce from Shriver finalized"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden A); biographies"
+  },
+  {
+   "id": "E010",
+   "name": "Natalie Wood",
+   "public_figure": true,
+   "birth": {
+    "date": "1938-07-20",
+    "time": "11:16",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "San Francisco, California, USA",
+    "lat": 37.7749,
+    "lon": -122.4194,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1957-12-28",
+     "precision": "day",
+     "note": "Marries Robert Wagner"
+    },
+    {
+     "type": "divorce",
+     "date": "1962-04-27",
+     "precision": "day",
+     "note": "Divorces Wagner"
+    },
+    {
+     "type": "marriage",
+     "date": "1969-05-30",
+     "precision": "day",
+     "note": "Marries Richard Gregson"
+    },
+    {
+     "type": "child_birth",
+     "date": "1970-09-29",
+     "precision": "day",
+     "note": "Daughter Natasha"
+    },
+    {
+     "type": "divorce",
+     "date": "1972-04-12",
+     "precision": "day",
+     "note": "Divorces Gregson"
+    },
+    {
+     "type": "marriage",
+     "date": "1972-07-16",
+     "precision": "day",
+     "note": "Remarries Robert Wagner"
+    },
+    {
+     "type": "death",
+     "date": "1981-11-29",
+     "precision": "day",
+     "note": "Catalina Island, California"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand)"
+  },
+  {
+   "id": "E011",
+   "name": "Kendall Jenner",
+   "public_figure": true,
+   "birth": {
+    "date": "1995-11-03",
+    "time": "15:38",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Los Angeles Cedars-Sinai Hospital, California, USA",
+    "lat": 34.0753,
+    "lon": -118.3805,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2007-01-01",
+     "precision": "year",
+     "note": "Begins appearing on Keeping Up with the Kardashians"
+    },
+    {
+     "type": "job_start",
+     "date": "2014-01-01",
+     "precision": "year",
+     "note": "Major modeling breakthrough / Fashion Week"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand from Viktor)"
+  },
+  {
+   "id": "E012",
+   "name": "Gigi Hadid",
+   "public_figure": true,
+   "birth": {
+    "date": "1995-04-23",
+    "time": "06:26",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Los Angeles Cedars-Sinai Hospital, California, USA",
+    "lat": 34.0753,
+    "lon": -118.3805,
+    "tz_offset_hours": -7.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2011-01-01",
+     "precision": "year",
+     "note": "Signs with IMG Models"
+    },
+    {
+     "type": "child_birth",
+     "date": "2020-09-29",
+     "precision": "day",
+     "note": "Daughter Khai with Zayn Malik"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand)"
+  },
+  {
+   "id": "E013",
+   "name": "Warren Buffett",
+   "public_figure": true,
+   "birth": {
+    "date": "1930-08-30",
+    "time": "15:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Omaha, Nebraska, USA",
+    "lat": 41.2565,
+    "lon": -95.9345,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1952-04-19",
+     "precision": "day",
+     "note": "Marries Susan Thompson"
+    },
+    {
+     "type": "child_birth",
+     "date": "1953-07-15",
+     "precision": "day",
+     "note": "Daughter Susan Alice"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "1964-01-01",
+     "precision": "year",
+     "note": "Father Howard Buffett dies"
+    },
+    {
+     "type": "job_start",
+     "date": "1965-05-10",
+     "precision": "day",
+     "note": "Takes control of Berkshire Hathaway"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden A); biographies"
+  },
+  {
+   "id": "E014",
+   "name": "Ava Gardner",
+   "public_figure": true,
+   "birth": {
+    "date": "1922-12-24",
+    "time": "19:10",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Boon Hill (Grabtown), North Carolina, USA",
+    "lat": 35.4667,
+    "lon": -78.1833,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1942-01-10",
+     "precision": "day",
+     "note": "Marries Mickey Rooney"
+    },
+    {
+     "type": "divorce",
+     "date": "1943-05-21",
+     "precision": "day",
+     "note": "Divorces Rooney"
+    },
+    {
+     "type": "marriage",
+     "date": "1945-10-17",
+     "precision": "day",
+     "note": "Marries Artie Shaw"
+    },
+    {
+     "type": "divorce",
+     "date": "1946-10-25",
+     "precision": "day",
+     "note": "Divorces Shaw"
+    },
+    {
+     "type": "marriage",
+     "date": "1951-11-07",
+     "precision": "day",
+     "note": "Marries Frank Sinatra"
+    },
+    {
+     "type": "divorce",
+     "date": "1957-07-05",
+     "precision": "day",
+     "note": "Divorces Sinatra"
+    },
+    {
+     "type": "death",
+     "date": "1990-01-25",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA, quoted BC/BR)"
+  },
+  {
+   "id": "E015",
+   "name": "Billie Eilish",
+   "public_figure": true,
+   "birth": {
+    "date": "2001-12-18",
+    "time": "12:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Los Angeles, California, USA",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2015-01-01",
+     "precision": "year",
+     "note": "Releases Ocean Eyes / career start"
+    },
+    {
+     "type": "promotion",
+     "date": "2020-01-26",
+     "precision": "day",
+     "note": "Wins 5 Grammys in one night"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank / secondary sources (Rodden A range); public records"
+  },
+  {
+   "id": "E016",
+   "name": "Timothée Chalamet",
+   "public_figure": true,
+   "birth": {
+    "date": "1995-12-27",
+    "time": "16:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2014-01-01",
+     "precision": "year",
+     "note": "Early film roles"
+    },
+    {
+     "type": "promotion",
+     "date": "2017-11-01",
+     "precision": "month",
+     "note": "Call Me by Your Name breakthrough"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank secondary listings; public biographies"
+  },
+  {
+   "id": "E017",
+   "name": "Zendaya",
+   "public_figure": true,
+   "birth": {
+    "date": "1996-09-01",
+    "time": "15:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Oakland, California, USA",
+    "lat": 37.8044,
+    "lon": -122.2712,
+    "tz_offset_hours": -7.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2010-01-01",
+     "precision": "year",
+     "note": "Disney Channel career start"
+    },
+    {
+     "type": "promotion",
+     "date": "2019-06-01",
+     "precision": "month",
+     "note": "Euphoria premiere / major dramatic roles"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank secondary; public records"
+  },
+  {
+   "id": "E018",
+   "name": "LeBron James",
+   "public_figure": true,
+   "birth": {
+    "date": "1984-12-30",
+    "time": "12:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Akron, Ohio, USA",
+    "lat": 41.0814,
+    "lon": -81.519,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2003-06-26",
+     "precision": "day",
+     "note": "Drafted 1st overall by Cleveland Cavaliers"
+    },
+    {
+     "type": "child_birth",
+     "date": "2004-10-06",
+     "precision": "day",
+     "note": "Son LeBron James Jr."
+    },
+    {
+     "type": "job_change",
+     "date": "2010-07-08",
+     "precision": "day",
+     "note": "The Decision - joins Miami Heat"
+    },
+    {
+     "type": "marriage",
+     "date": "2013-09-14",
+     "precision": "day",
+     "note": "Marries Savannah Brinson"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden A); public records"
+  },
+  {
+   "id": "E019",
+   "name": "Travis Kelce",
+   "public_figure": true,
+   "birth": {
+    "date": "1989-10-05",
+    "time": "12:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Cleveland Heights, Ohio, USA",
+    "lat": 41.52,
+    "lon": -81.5562,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2013-04-27",
+     "precision": "day",
+     "note": "Drafted by Kansas City Chiefs"
+    },
+    {
+     "type": "promotion",
+     "date": "2020-02-02",
+     "precision": "day",
+     "note": "Super Bowl LIV win"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank secondary listings; public records"
+  },
+  {
+   "id": "E020",
+   "name": "Emmanuel Macron",
+   "public_figure": true,
+   "birth": {
+    "date": "1977-12-21",
+    "time": "10:40",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Amiens, France",
+    "lat": 49.8941,
+    "lon": 2.2957,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/Paris"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "2007-10-20",
+     "precision": "day",
+     "note": "Marries Brigitte Trogneux"
+    },
+    {
+     "type": "job_start",
+     "date": "2017-05-14",
+     "precision": "day",
+     "note": "Inaugurated President of France"
+    },
+    {
+     "type": "job_start",
+     "date": "2022-05-07",
+     "precision": "day",
+     "note": "Re-elected President"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA); official biographies"
+  },
+  {
+   "id": "E021",
+   "name": "Antonio Banderas",
+   "public_figure": true,
+   "birth": {
+    "date": "1960-08-10",
+    "time": "21:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Málaga, Spain",
+    "lat": 36.7213,
+    "lon": -4.4214,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/Madrid"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1987-01-01",
+     "precision": "year",
+     "note": "Marries Ana Leza"
+    },
+    {
+     "type": "divorce",
+     "date": "1996-01-01",
+     "precision": "year",
+     "note": "Divorces Ana Leza"
+    },
+    {
+     "type": "marriage",
+     "date": "1996-04-14",
+     "precision": "day",
+     "note": "Marries Melanie Griffith"
+    },
+    {
+     "type": "child_birth",
+     "date": "1996-09-22",
+     "precision": "day",
+     "note": "Daughter Stella"
+    },
+    {
+     "type": "divorce",
+     "date": "2015-12-01",
+     "precision": "month",
+     "note": "Divorces Griffith"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA); biographies"
+  },
+  {
+   "id": "E022",
+   "name": "Bernard Arnault",
+   "public_figure": true,
+   "birth": {
+    "date": "1949-03-05",
+    "time": "06:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Roubaix, France",
+    "lat": 50.6927,
+    "lon": 3.1746,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/Paris"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1973-01-01",
+     "precision": "year",
+     "note": "First marriage"
+    },
+    {
+     "type": "job_start",
+     "date": "1984-01-01",
+     "precision": "year",
+     "note": "Takes control of Boussac / LVMH foundation"
+    },
+    {
+     "type": "promotion",
+     "date": "1989-01-01",
+     "precision": "year",
+     "note": "Becomes Chairman and CEO of LVMH"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA); business biographies"
+  },
+  {
+   "id": "E023",
+   "name": "Enrique Iglesias",
+   "public_figure": true,
+   "birth": {
+    "date": "1975-05-08",
+    "time": "07:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Madrid, Spain",
+    "lat": 40.4168,
+    "lon": -3.7038,
+    "tz_offset_hours": 2.0,
+    "timezone": "Europe/Madrid"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1995-01-01",
+     "precision": "year",
+     "note": "Debut album release"
+    },
+    {
+     "type": "child_birth",
+     "date": "2017-12-16",
+     "precision": "day",
+     "note": "Twins with Anna Kournikova"
+    },
+    {
+     "type": "child_birth",
+     "date": "2020-01-30",
+     "precision": "day",
+     "note": "Third child"
+    }
+   ],
+   "never": [
+    "never_married"
+   ],
+   "source": "Astro-Databank (Rodden AA); public records"
+  },
+  {
+   "id": "E024",
+   "name": "Gavin Newsom",
+   "public_figure": true,
+   "birth": {
+    "date": "1967-10-10",
+    "time": "07:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "San Francisco, California, USA",
+    "lat": 37.7749,
+    "lon": -122.4194,
+    "tz_offset_hours": -7.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "2001-12-08",
+     "precision": "day",
+     "note": "Marries Kimberly Guilfoyle"
+    },
+    {
+     "type": "divorce",
+     "date": "2006-01-01",
+     "precision": "year",
+     "note": "Divorces Guilfoyle"
+    },
+    {
+     "type": "marriage",
+     "date": "2008-07-26",
+     "precision": "day",
+     "note": "Marries Jennifer Siebel"
+    },
+    {
+     "type": "job_start",
+     "date": "2019-01-07",
+     "precision": "day",
+     "note": "Sworn in as Governor of California"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA); public records"
+  },
+  {
+   "id": "E025",
+   "name": "Prince William",
+   "public_figure": true,
+   "birth": {
+    "date": "1982-06-21",
+    "time": "21:03",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "London, England, UK",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1997-08-31",
+     "precision": "day",
+     "note": "Death of mother Princess Diana"
+    },
+    {
+     "type": "marriage",
+     "date": "2011-04-29",
+     "precision": "day",
+     "note": "Marries Catherine Middleton"
+    },
+    {
+     "type": "child_birth",
+     "date": "2013-07-22",
+     "precision": "day",
+     "note": "Son Prince George born"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-05-02",
+     "precision": "day",
+     "note": "Daughter Princess Charlotte born"
+    },
+    {
+     "type": "child_birth",
+     "date": "2018-04-23",
+     "precision": "day",
+     "note": "Son Prince Louis"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank / official royal announcements (Rodden AA)"
+  },
+  {
+   "id": "E026",
+   "name": "Prince Harry",
+   "public_figure": true,
+   "birth": {
+    "date": "1984-09-15",
+    "time": "16:20",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "London, England, UK",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1997-08-31",
+     "precision": "day",
+     "note": "Death of mother Princess Diana"
+    },
+    {
+     "type": "marriage",
+     "date": "2018-05-19",
+     "precision": "day",
+     "note": "Marries Meghan Markle"
+    },
+    {
+     "type": "child_birth",
+     "date": "2019-05-06",
+     "precision": "day",
+     "note": "Son Archie born"
+    },
+    {
+     "type": "child_birth",
+     "date": "2021-06-04",
+     "precision": "day",
+     "note": "Daughter Lilibet born"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank / official announcements (Rodden AA)"
+  },
+  {
+   "id": "E027",
+   "name": "Catherine, Princess of Wales",
+   "public_figure": true,
+   "birth": {
+    "date": "1982-01-09",
+    "time": "19:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Reading, England, UK",
+    "lat": 51.4543,
+    "lon": -0.9781,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "2011-04-29",
+     "precision": "day",
+     "note": "Marries Prince William"
+    },
+    {
+     "type": "child_birth",
+     "date": "2013-07-22",
+     "precision": "day",
+     "note": "Son Prince George"
+    },
+    {
+     "type": "child_birth",
+     "date": "2015-05-02",
+     "precision": "day",
+     "note": "Daughter Princess Charlotte"
+    },
+    {
+     "type": "major_illness",
+     "date": "2024-01-01",
+     "precision": "month",
+     "note": "Cancer diagnosis announced"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank secondary; official records"
+  },
+  {
+   "id": "E028",
+   "name": "Oprah Winfrey",
+   "public_figure": true,
+   "birth": {
+    "date": "1954-01-29",
+    "time": "04:30",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Kosciusko, Mississippi, USA",
+    "lat": 33.0576,
+    "lon": -89.5895,
+    "tz_offset_hours": -6.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1984-01-02",
+     "precision": "day",
+     "note": "Takes over AM Chicago talk show"
+    },
+    {
+     "type": "job_start",
+     "date": "1986-09-08",
+     "precision": "day",
+     "note": "The Oprah Winfrey Show premieres nationally"
+    },
+    {
+     "type": "promotion",
+     "date": "1986-09-08",
+     "precision": "day",
+     "note": "National launch of The Oprah Winfrey Show"
+    },
+    {
+     "type": "property_purchase",
+     "date": "2001-01-01",
+     "precision": "year",
+     "note": "Major real estate acquisitions"
+    },
+    {
+     "type": "property_purchase",
+     "date": "2001-05-15",
+     "precision": "month",
+     "note": "Purchases Montecito estate"
+    },
+    {
+     "type": "promotion",
+     "date": "2011-01-01",
+     "precision": "year",
+     "note": "Launches OWN network"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "2018-11-22",
+     "precision": "day",
+     "note": "Death of mother Vernita Lee"
+    }
+   ],
+   "never": [
+    "never_married"
+   ],
+   "source": "Astro-Databank (Rodden A); biographies"
+  },
+  {
+   "id": "E029",
+   "name": "Tom Hanks",
+   "public_figure": true,
+   "birth": {
+    "date": "1956-07-09",
+    "time": "11:17",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Concord, California, USA",
+    "lat": 37.978,
+    "lon": -122.0311,
+    "tz_offset_hours": -7.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1978-01-01",
+     "precision": "year",
+     "note": "Marries Samantha Lewes"
+    },
+    {
+     "type": "divorce",
+     "date": "1987-01-01",
+     "precision": "year",
+     "note": "Divorces Lewes"
+    },
+    {
+     "type": "marriage",
+     "date": "1988-04-30",
+     "precision": "day",
+     "note": "Marries Rita Wilson"
+    },
+    {
+     "type": "child_birth",
+     "date": "1990-07-30",
+     "precision": "day",
+     "note": "Son Chester"
+    },
+    {
+     "type": "promotion",
+     "date": "1994-03-01",
+     "precision": "month",
+     "note": "Forrest Gump / Oscar wins period"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA); public records"
+  },
+  {
+   "id": "E030",
+   "name": "Meryl Streep",
+   "public_figure": true,
+   "birth": {
+    "date": "1949-06-22",
+    "time": "08:05",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Summit, New Jersey, USA",
+    "lat": 40.7156,
+    "lon": -74.3646,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1977-01-01",
+     "precision": "year",
+     "note": "Film career breakthrough"
+    },
+    {
+     "type": "marriage",
+     "date": "1978-09-30",
+     "precision": "day",
+     "note": "Marries Don Gummer"
+    },
+    {
+     "type": "child_birth",
+     "date": "1979-11-13",
+     "precision": "day",
+     "note": "Son Henry Wolfe born"
+    },
+    {
+     "type": "promotion",
+     "date": "1980-04-14",
+     "precision": "day",
+     "note": "Wins first Academy Award (Kramer vs. Kramer)"
+    },
+    {
+     "type": "child_birth",
+     "date": "1983-08-03",
+     "precision": "day",
+     "note": "Daughter Mamie born"
+    },
+    {
+     "type": "promotion",
+     "date": "2012-02-26",
+     "precision": "day",
+     "note": "Wins third Academy Award (The Iron Lady)"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA); biographies"
+  },
+  {
+   "id": "E031",
+   "name": "Bill Clinton",
+   "public_figure": true,
+   "birth": {
+    "date": "1946-08-19",
+    "time": "08:51",
+    "time_source": "hospital_record",
+    "rodden": "A",
+    "place": "Hope, Arkansas, USA",
+    "lat": 33.6671,
+    "lon": -93.5916,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1975-10-11",
+     "precision": "day",
+     "note": "Marries Hillary Rodham"
+    },
+    {
+     "type": "child_birth",
+     "date": "1980-02-27",
+     "precision": "day",
+     "note": "Daughter Chelsea"
+    },
+    {
+     "type": "promotion",
+     "date": "1993-01-20",
+     "precision": "day",
+     "note": "Inaugurated 42nd US President"
+    },
+    {
+     "type": "job_start",
+     "date": "1993-01-20",
+     "precision": "day",
+     "note": "Inaugurated 42nd US President"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "1994-01-06",
+     "precision": "day",
+     "note": "Death of mother Virginia Kelley"
+    },
+    {
+     "type": "job_change",
+     "date": "2001-01-20",
+     "precision": "day",
+     "note": "Leaves office"
+    },
+    {
+     "type": "surgery",
+     "date": "2004-09-06",
+     "precision": "day",
+     "note": "Quadruple heart bypass surgery"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Clinton,_Bill"
+  },
+  {
+   "id": "E032",
+   "name": "George W. Bush",
+   "public_figure": true,
+   "birth": {
+    "date": "1946-07-06",
+    "time": "07:26",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "New Haven, Connecticut, USA",
+    "lat": 41.3083,
+    "lon": -72.9279,
+    "tz_offset_hours": -4.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1977-11-05",
+     "precision": "day",
+     "note": "Marries Laura Welch"
+    },
+    {
+     "type": "child_birth",
+     "date": "1981-11-25",
+     "precision": "day",
+     "note": "Twin daughters Barbara and Jenna"
+    },
+    {
+     "type": "promotion",
+     "date": "1995-01-17",
+     "precision": "day",
+     "note": "Inaugurated Governor of Texas"
+    },
+    {
+     "type": "promotion",
+     "date": "2001-01-20",
+     "precision": "day",
+     "note": "Inaugurated 43rd US President"
+    },
+    {
+     "type": "job_start",
+     "date": "2001-01-20",
+     "precision": "day",
+     "note": "Inaugurated 43rd US President"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "2018-11-30",
+     "precision": "day",
+     "note": "Death of father George H. W. Bush"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Bush,_George_W."
+  },
+  {
+   "id": "E033",
+   "name": "Joe Biden",
+   "public_figure": true,
+   "birth": {
+    "date": "1942-11-20",
+    "time": "08:30",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Scranton, Pennsylvania, USA",
+    "lat": 41.409,
+    "lon": -75.6624,
+    "tz_offset_hours": -4.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1966-08-27",
+     "precision": "day",
+     "note": "Marries Neilia Hunter"
+    },
+    {
+     "type": "child_birth",
+     "date": "1969-02-03",
+     "precision": "day",
+     "note": "Son Beau Biden born"
+    },
+    {
+     "type": "marriage",
+     "date": "1977-06-17",
+     "precision": "day",
+     "note": "Marries Jill Jacobs"
+    },
+    {
+     "type": "surgery",
+     "date": "1988-02-12",
+     "precision": "day",
+     "note": "Brain aneurysm surgery"
+    },
+    {
+     "type": "promotion",
+     "date": "2021-01-20",
+     "precision": "day",
+     "note": "Inaugurated 46th US President"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Biden,_Joe"
+  },
+  {
+   "id": "E034",
+   "name": "Queen Elizabeth II",
+   "public_figure": true,
+   "birth": {
+    "date": "1926-04-21",
+    "time": "02:40",
+    "time_source": "hospital_record",
+    "rodden": "AA",
+    "place": "Mayfair, London, UK",
+    "lat": 51.5095,
+    "lon": -0.1456,
+    "tz_offset_hours": 1.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1947-11-20",
+     "precision": "day",
+     "note": "Marries Prince Philip"
+    },
+    {
+     "type": "child_birth",
+     "date": "1948-11-14",
+     "precision": "day",
+     "note": "Son Charles"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "1952-02-06",
+     "precision": "day",
+     "note": "Death of father King George VI; accedes to throne"
+    },
+    {
+     "type": "promotion",
+     "date": "1952-02-06",
+     "precision": "day",
+     "note": "Accession as Queen"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "2002-03-30",
+     "precision": "day",
+     "note": "Death of Queen Mother"
+    },
+    {
+     "type": "death",
+     "date": "2022-09-08",
+     "precision": "day",
+     "note": "Balmoral Castle, Scotland"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Elizabeth_II,_Queen_of_the_United_Kingdom"
+  },
+  {
+   "id": "E035",
+   "name": "King Charles III",
+   "public_figure": true,
+   "birth": {
+    "date": "1948-11-14",
+    "time": "21:14",
+    "time_source": "hospital_record",
+    "rodden": "AA",
+    "place": "Buckingham Palace, London, UK",
+    "lat": 51.5014,
+    "lon": -0.1419,
+    "tz_offset_hours": 0.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1981-07-29",
+     "precision": "day",
+     "note": "Marries Lady Diana Spencer"
+    },
+    {
+     "type": "child_birth",
+     "date": "1982-06-21",
+     "precision": "day",
+     "note": "Son Prince William"
+    },
+    {
+     "type": "divorce",
+     "date": "1996-08-28",
+     "precision": "day",
+     "note": "Divorces Diana"
+    },
+    {
+     "type": "marriage",
+     "date": "2005-04-09",
+     "precision": "day",
+     "note": "Marries Camilla Parker Bowles"
+    },
+    {
+     "type": "promotion",
+     "date": "2022-09-08",
+     "precision": "day",
+     "note": "Accession as King on death of Queen Elizabeth II"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Charles_III,_King_of_the_United_Kingdom"
+  },
+  {
+   "id": "E036",
+   "name": "Princess Diana",
+   "public_figure": true,
+   "birth": {
+    "date": "1961-07-01",
+    "time": "19:45",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Sandringham, Norfolk, UK",
+    "lat": 52.8297,
+    "lon": 0.5144,
+    "tz_offset_hours": 1.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1981-07-29",
+     "precision": "day",
+     "note": "Marries Prince Charles"
+    },
+    {
+     "type": "child_birth",
+     "date": "1982-06-21",
+     "precision": "day",
+     "note": "Son Prince William"
+    },
+    {
+     "type": "child_birth",
+     "date": "1984-09-15",
+     "precision": "day",
+     "note": "Son Prince Harry"
+    },
+    {
+     "type": "divorce",
+     "date": "1996-08-28",
+     "precision": "day",
+     "note": "Divorces Prince Charles"
+    },
+    {
+     "type": "death",
+     "date": "1997-08-31",
+     "precision": "day",
+     "note": "Paris, France"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Diana,_Princess_of_Wales"
+  },
+  {
+   "id": "E037",
+   "name": "MacKenzie Scott",
+   "public_figure": true,
+   "birth": {
+    "date": "1970-04-07",
+    "time": "06:20",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "San Francisco, California, USA",
+    "lat": 37.7749,
+    "lon": -122.4194,
+    "tz_offset_hours": -8.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1993-09-04",
+     "precision": "day",
+     "note": "Marries Jeff Bezos"
+    },
+    {
+     "type": "job_start",
+     "date": "1994-07-05",
+     "precision": "day",
+     "note": "Early employee and accountant at Amazon"
+    },
+    {
+     "type": "divorce",
+     "date": "2019-04-04",
+     "precision": "day",
+     "note": "Divorce from Jeff Bezos finalized"
+    },
+    {
+     "type": "marriage",
+     "date": "2021-03-07",
+     "precision": "month",
+     "note": "Marries Dan Jewett (announced Mar 2021)"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Scott,_MacKenzie"
+  },
+  {
+   "id": "E038",
+   "name": "Brad Pitt",
+   "public_figure": true,
+   "birth": {
+    "date": "1963-12-18",
+    "time": "06:31",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Shawnee, Oklahoma, USA",
+    "lat": 35.3273,
+    "lon": -96.9253,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "2000-07-29",
+     "precision": "day",
+     "note": "Marries Jennifer Aniston"
+    },
+    {
+     "type": "divorce",
+     "date": "2005-10-02",
+     "precision": "day",
+     "note": "Divorces Aniston"
+    },
+    {
+     "type": "child_birth",
+     "date": "2006-05-27",
+     "precision": "day",
+     "note": "Daughter Shiloh"
+    },
+    {
+     "type": "marriage",
+     "date": "2014-08-23",
+     "precision": "day",
+     "note": "Marries Angelina Jolie"
+    },
+    {
+     "type": "divorce",
+     "date": "2019-04-12",
+     "precision": "day",
+     "note": "Divorces Jolie"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Pitt,_Brad"
+  },
+  {
+   "id": "E039",
+   "name": "Taylor Swift",
+   "public_figure": true,
+   "birth": {
+    "date": "1989-12-13",
+    "time": "05:17",
+    "time_source": "hospital_record",
+    "rodden": "A",
+    "place": "West Reading, Pennsylvania, USA",
+    "lat": 40.3356,
+    "lon": -75.9469,
+    "tz_offset_hours": -5.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2006-10-24",
+     "precision": "day",
+     "note": "Release of debut studio album"
+    },
+    {
+     "type": "promotion",
+     "date": "2010-01-31",
+     "precision": "day",
+     "note": "Wins first Album of the Year Grammy"
+    },
+    {
+     "type": "job_change",
+     "date": "2018-11-19",
+     "precision": "day",
+     "note": "Signs new record deal with Republic Records / UMG"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Swift,_Taylor"
+  },
+  {
+   "id": "E040",
+   "name": "Madonna",
+   "public_figure": true,
+   "birth": {
+    "date": "1958-08-16",
+    "time": "07:05",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Bay City, Michigan, USA",
+    "lat": 43.5945,
+    "lon": -83.8889,
+    "tz_offset_hours": -5.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1963-12-01",
+     "precision": "day",
+     "note": "Death of mother Madonna Fortin"
+    },
+    {
+     "type": "marriage",
+     "date": "1985-08-16",
+     "precision": "day",
+     "note": "Marries Sean Penn"
+    },
+    {
+     "type": "divorce",
+     "date": "1989-09-14",
+     "precision": "day",
+     "note": "Divorces Penn"
+    },
+    {
+     "type": "child_birth",
+     "date": "1996-10-14",
+     "precision": "day",
+     "note": "Daughter Lourdes"
+    },
+    {
+     "type": "marriage",
+     "date": "2000-12-22",
+     "precision": "day",
+     "note": "Marries Guy Ritchie"
+    },
+    {
+     "type": "divorce",
+     "date": "2008-11-21",
+     "precision": "day",
+     "note": "Divorces Ritchie"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Madonna"
+  },
+  {
+   "id": "E041",
+   "name": "Elvis Presley",
+   "public_figure": true,
+   "birth": {
+    "date": "1935-01-08",
+    "time": "04:35",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Tupelo, Mississippi, USA",
+    "lat": 34.2576,
+    "lon": -88.7034,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "property_purchase",
+     "date": "1957-03-19",
+     "precision": "day",
+     "note": "Purchases Graceland mansion"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "1958-08-14",
+     "precision": "day",
+     "note": "Death of mother Gladys Presley"
+    },
+    {
+     "type": "marriage",
+     "date": "1967-05-01",
+     "precision": "day",
+     "note": "Marries Priscilla Beaulieu"
+    },
+    {
+     "type": "child_birth",
+     "date": "1968-02-01",
+     "precision": "day",
+     "note": "Daughter Lisa Marie born"
+    },
+    {
+     "type": "divorce",
+     "date": "1973-10-09",
+     "precision": "day",
+     "note": "Divorce finalized"
+    },
+    {
+     "type": "death",
+     "date": "1977-08-16",
+     "precision": "day",
+     "note": "Died at Graceland"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Presley,_Elvis"
+  },
+  {
+   "id": "E042",
+   "name": "Robin Williams",
+   "public_figure": true,
+   "birth": {
+    "date": "1951-07-21",
+    "time": "13:34",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Chicago, Illinois, USA",
+    "lat": 41.8781,
+    "lon": -87.6298,
+    "tz_offset_hours": -5.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1978-06-04",
+     "precision": "day",
+     "note": "Marries Valerie Velardi"
+    },
+    {
+     "type": "child_birth",
+     "date": "1983-04-11",
+     "precision": "day",
+     "note": "Son Zachary born"
+    },
+    {
+     "type": "marriage",
+     "date": "1989-04-30",
+     "precision": "day",
+     "note": "Marries Marsha Garces"
+    },
+    {
+     "type": "surgery",
+     "date": "2009-03-13",
+     "precision": "day",
+     "note": "Aortic valve replacement surgery"
+    },
+    {
+     "type": "death",
+     "date": "2014-08-11",
+     "precision": "day",
+     "note": "Died in Paradise Cay, CA"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Williams,_Robin"
+  },
+  {
+   "id": "E043",
+   "name": "Kurt Cobain",
+   "public_figure": true,
+   "birth": {
+    "date": "1967-02-20",
+    "time": "19:38",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Aberdeen, Washington, USA",
+    "lat": 46.9754,
+    "lon": -123.8157,
+    "tz_offset_hours": -8.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1991-09-24",
+     "precision": "day",
+     "note": "Nirvana releases Nevermind"
+    },
+    {
+     "type": "marriage",
+     "date": "1992-02-24",
+     "precision": "day",
+     "note": "Marries Courtney Love"
+    },
+    {
+     "type": "child_birth",
+     "date": "1992-08-18",
+     "precision": "day",
+     "note": "Daughter Frances Bean born"
+    },
+    {
+     "type": "death",
+     "date": "1994-04-05",
+     "precision": "day",
+     "note": "Died in Seattle, WA"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Cobain,_Kurt"
+  },
+  {
+   "id": "E044",
+   "name": "Jimi Hendrix",
+   "public_figure": true,
+   "birth": {
+    "date": "1942-11-27",
+    "time": "10:15",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Seattle, Washington, USA",
+    "lat": 47.6062,
+    "lon": -122.3321,
+    "tz_offset_hours": -7.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1958-02-02",
+     "precision": "day",
+     "note": "Death of mother Lucille Hendrix"
+    },
+    {
+     "type": "foreign_move",
+     "date": "1966-09-24",
+     "precision": "day",
+     "note": "Moves to London to launch career"
+    },
+    {
+     "type": "promotion",
+     "date": "1967-05-12",
+     "precision": "day",
+     "note": "Debut album Are You Experienced released"
+    },
+    {
+     "type": "death",
+     "date": "1970-09-18",
+     "precision": "day",
+     "note": "Died in London"
+    }
+   ],
+   "never": [
+    "never_married"
+   ],
+   "source": "https://www.astro.com/astro-databank/Hendrix,_Jimi"
+  },
+  {
+   "id": "E045",
+   "name": "Whitney Houston",
+   "public_figure": true,
+   "birth": {
+    "date": "1963-08-09",
+    "time": "20:55",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Newark, New Jersey, USA",
+    "lat": 40.7357,
+    "lon": -74.1724,
+    "tz_offset_hours": -4.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1985-02-14",
+     "precision": "day",
+     "note": "Debut album Whitney Houston released"
+    },
+    {
+     "type": "marriage",
+     "date": "1992-07-18",
+     "precision": "day",
+     "note": "Marries Bobby Brown"
+    },
+    {
+     "type": "child_birth",
+     "date": "1993-03-04",
+     "precision": "day",
+     "note": "Daughter Bobbi Kristina born"
+    },
+    {
+     "type": "divorce",
+     "date": "2007-04-24",
+     "precision": "day",
+     "note": "Divorce from Bobby Brown finalized"
+    },
+    {
+     "type": "death",
+     "date": "2012-02-11",
+     "precision": "day",
+     "note": "Died in Beverly Hills, CA"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Houston,_Whitney"
+  },
+  {
+   "id": "E046",
+   "name": "Prince",
+   "public_figure": true,
+   "birth": {
+    "date": "1958-06-07",
+    "time": "18:17",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Minneapolis, Minnesota, USA",
+    "lat": 44.9778,
+    "lon": -93.265,
+    "tz_offset_hours": -5.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1984-06-25",
+     "precision": "day",
+     "note": "Purple Rain album released"
+    },
+    {
+     "type": "marriage",
+     "date": "1996-02-14",
+     "precision": "day",
+     "note": "Marries Mayte Garcia"
+    },
+    {
+     "type": "divorce",
+     "date": "2000-05-15",
+     "precision": "month",
+     "note": "Divorce from Mayte Garcia"
+    },
+    {
+     "type": "marriage",
+     "date": "2001-12-31",
+     "precision": "day",
+     "note": "Marries Manuela Testolini"
+    },
+    {
+     "type": "death",
+     "date": "2016-04-21",
+     "precision": "day",
+     "note": "Died at Paisley Park, MN"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Prince"
+  },
+  {
+   "id": "E047",
+   "name": "Lady Gaga",
+   "public_figure": true,
+   "birth": {
+    "date": "1986-03-28",
+    "time": "09:53",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Manhattan, New York, USA",
+    "lat": 40.7831,
+    "lon": -73.9712,
+    "tz_offset_hours": -5.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "2008-08-19",
+     "precision": "day",
+     "note": "Debut album The Fame released"
+    },
+    {
+     "type": "surgery",
+     "date": "2013-02-20",
+     "precision": "day",
+     "note": "Right hip surgery"
+    },
+    {
+     "type": "promotion",
+     "date": "2019-02-24",
+     "precision": "day",
+     "note": "Wins Academy Award for Best Original Song"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Lady_Gaga"
+  },
+  {
+   "id": "E048",
+   "name": "Britney Spears",
+   "public_figure": true,
+   "birth": {
+    "date": "1981-12-02",
+    "time": "01:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "McComb, Mississippi, USA",
+    "lat": 31.2438,
+    "lon": -90.4532,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1999-01-12",
+     "precision": "day",
+     "note": "Debut album ...Baby One More Time released"
+    },
+    {
+     "type": "marriage",
+     "date": "2004-09-18",
+     "precision": "day",
+     "note": "Marries Kevin Federline"
+    },
+    {
+     "type": "child_birth",
+     "date": "2005-09-14",
+     "precision": "day",
+     "note": "Son Sean Preston born"
+    },
+    {
+     "type": "divorce",
+     "date": "2007-07-30",
+     "precision": "day",
+     "note": "Divorce from Kevin Federline finalized"
+    },
+    {
+     "type": "marriage",
+     "date": "2022-06-09",
+     "precision": "day",
+     "note": "Marries Sam Asghari"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Spears,_Britney"
+  },
+  {
+   "id": "E049",
+   "name": "Muhammad Ali",
+   "public_figure": true,
+   "birth": {
+    "date": "1942-01-17",
+    "time": "18:35",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Louisville, Kentucky, USA",
+    "lat": 38.2527,
+    "lon": -85.7585,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1964-02-25",
+     "precision": "day",
+     "note": "Wins World Heavyweight Championship"
+    },
+    {
+     "type": "marriage",
+     "date": "1964-08-14",
+     "precision": "day",
+     "note": "Marries Sonji Roi"
+    },
+    {
+     "type": "job_loss",
+     "date": "1967-04-28",
+     "precision": "day",
+     "note": "Stripped of boxing license and title"
+    },
+    {
+     "type": "marriage",
+     "date": "1986-11-19",
+     "precision": "day",
+     "note": "Marries Lonnie Williams"
+    },
+    {
+     "type": "death",
+     "date": "2016-06-03",
+     "precision": "day",
+     "note": "Died in Scottsdale, AZ"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Ali,_Muhammad"
+  },
+  {
+   "id": "E050",
+   "name": "Serena Williams",
+   "public_figure": true,
+   "birth": {
+    "date": "1981-09-26",
+    "time": "20:28",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Saginaw, Michigan, USA",
+    "lat": 43.4195,
+    "lon": -83.9508,
+    "tz_offset_hours": -4.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1999-09-11",
+     "precision": "day",
+     "note": "Wins first Grand Slam singles title (US Open)"
+    },
+    {
+     "type": "major_illness",
+     "date": "2011-02-28",
+     "precision": "day",
+     "note": "Hospitalized for pulmonary embolism"
+    },
+    {
+     "type": "child_birth",
+     "date": "2017-09-01",
+     "precision": "day",
+     "note": "Daughter Alexis Olympia born"
+    },
+    {
+     "type": "marriage",
+     "date": "2017-11-16",
+     "precision": "day",
+     "note": "Marries Alexis Ohanian"
+    },
+    {
+     "type": "child_birth",
+     "date": "2023-08-15",
+     "precision": "month",
+     "note": "Daughter Adira River born"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Williams,_Serena"
+  },
+  {
+   "id": "E051",
+   "name": "Tiger Woods",
+   "public_figure": true,
+   "birth": {
+    "date": "1975-12-30",
+    "time": "22:50",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Cypress, California, USA",
+    "lat": 33.817,
+    "lon": -118.0373,
+    "tz_offset_hours": -8.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1997-04-13",
+     "precision": "day",
+     "note": "Wins first Masters Tournament"
+    },
+    {
+     "type": "marriage",
+     "date": "2004-10-05",
+     "precision": "day",
+     "note": "Marries Elin Nordegren"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "2006-05-03",
+     "precision": "day",
+     "note": "Death of father Earl Woods"
+    },
+    {
+     "type": "child_birth",
+     "date": "2007-06-18",
+     "precision": "day",
+     "note": "Daughter Sam Alexis born"
+    },
+    {
+     "type": "divorce",
+     "date": "2010-08-23",
+     "precision": "day",
+     "note": "Divorce from Elin Nordegren finalized"
+    },
+    {
+     "type": "accident",
+     "date": "2021-02-23",
+     "precision": "day",
+     "note": "Severe single-car rollover crash"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Woods,_Tiger"
+  },
+  {
+   "id": "E052",
+   "name": "Al Pacino",
+   "public_figure": true,
+   "birth": {
+    "date": "1940-04-25",
+    "time": "11:02",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Manhattan, New York, USA",
+    "lat": 40.7831,
+    "lon": -73.9712,
+    "tz_offset_hours": -5.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1962-07-01",
+     "precision": "year",
+     "note": "Death of mother Rose Gerardi"
+    },
+    {
+     "type": "promotion",
+     "date": "1972-01-01",
+     "precision": "year",
+     "note": "The Godfather breakthrough"
+    },
+    {
+     "type": "child_birth",
+     "date": "1989-01-01",
+     "precision": "year",
+     "note": "Daughter Julie"
+    },
+    {
+     "type": "child_birth",
+     "date": "1989-10-16",
+     "precision": "day",
+     "note": "Daughter Julie Marie born"
+    },
+    {
+     "type": "promotion",
+     "date": "1993-01-01",
+     "precision": "year",
+     "note": "Scent of a Woman Oscar"
+    },
+    {
+     "type": "promotion",
+     "date": "1993-03-29",
+     "precision": "day",
+     "note": "Wins Academy Award for Scent of a Woman"
+    },
+    {
+     "type": "child_birth",
+     "date": "2001-01-25",
+     "precision": "day",
+     "note": "Twins Anton and Olivia born"
+    }
+   ],
+   "never": [
+    "never_married"
+   ],
+   "source": "https://www.astro.com/astro-databank/Pacino,_Al"
+  },
+  {
+   "id": "E053",
+   "name": "John Lennon",
+   "public_figure": true,
+   "birth": {
+    "date": "1940-10-09",
+    "time": "18:30",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Liverpool, England, UK",
+    "lat": 53.4084,
+    "lon": -2.9916,
+    "tz_offset_hours": 1.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1958-07-15",
+     "precision": "day",
+     "note": "Mother Julia killed in car accident"
+    },
+    {
+     "type": "marriage",
+     "date": "1962-08-23",
+     "precision": "day",
+     "note": "Marries Cynthia Powell"
+    },
+    {
+     "type": "child_birth",
+     "date": "1963-04-08",
+     "precision": "day",
+     "note": "Son Julian born"
+    },
+    {
+     "type": "marriage",
+     "date": "1969-03-20",
+     "precision": "day",
+     "note": "Marries Yoko Ono"
+    },
+    {
+     "type": "foreign_move",
+     "date": "1971-08-31",
+     "precision": "day",
+     "note": "Moves permanently to New York City"
+    },
+    {
+     "type": "death",
+     "date": "1980-12-08",
+     "precision": "day",
+     "note": "Assassinated in New York City"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Lennon,_John"
+  },
+  {
+   "id": "E054",
+   "name": "Freddie Mercury",
+   "public_figure": true,
+   "birth": {
+    "date": "1946-09-05",
+    "time": "05:10",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Stone Town, Zanzibar, Tanzania",
+    "lat": -6.1659,
+    "lon": 39.2026,
+    "tz_offset_hours": 3.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "foreign_move",
+     "date": "1964-01-15",
+     "precision": "month",
+     "note": "Family flees Zanzibar Revolution to England"
+    },
+    {
+     "type": "job_start",
+     "date": "1970-04-15",
+     "precision": "month",
+     "note": "Forms rock band Queen"
+    },
+    {
+     "type": "promotion",
+     "date": "1975-10-31",
+     "precision": "day",
+     "note": "Releases Bohemian Rhapsody"
+    },
+    {
+     "type": "death",
+     "date": "1991-11-24",
+     "precision": "day",
+     "note": "Died in Kensington, London"
+    }
+   ],
+   "never": [
+    "never_married",
+    "no_children"
+   ],
+   "source": "https://www.astro.com/astro-databank/Mercury,_Freddie"
+  },
+  {
+   "id": "E055",
+   "name": "Carl Jung",
+   "public_figure": true,
+   "birth": {
+    "date": "1875-07-26",
+    "time": "19:32",
+    "time_source": "family_diary",
+    "rodden": "A",
+    "place": "Kesswil, Switzerland",
+    "lat": 47.5964,
+    "lon": 9.3189,
+    "tz_offset_hours": 0.6213,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1900-12-10",
+     "precision": "day",
+     "note": "Begins work at Burgholzli Psychiatric Hospital"
+    },
+    {
+     "type": "marriage",
+     "date": "1903-02-14",
+     "precision": "day",
+     "note": "Marries Emma Rauschenbach"
+    },
+    {
+     "type": "child_birth",
+     "date": "1904-12-26",
+     "precision": "day",
+     "note": "Daughter Agathe born"
+    },
+    {
+     "type": "major_illness",
+     "date": "1944-02-15",
+     "precision": "month",
+     "note": "Broken foot followed by severe heart attack"
+    },
+    {
+     "type": "death",
+     "date": "1961-06-06",
+     "precision": "day",
+     "note": "Died in Kusnacht, Switzerland"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Jung,_Carl"
+  },
+  {
+   "id": "E056",
+   "name": "Sigmund Freud",
+   "public_figure": true,
+   "birth": {
+    "date": "1856-05-06",
+    "time": "18:30",
+    "time_source": "family_diary",
+    "rodden": "A",
+    "place": "Pribor, Czech Republic",
+    "lat": 49.6406,
+    "lon": 18.1439,
+    "tz_offset_hours": 1.2096,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1886-09-14",
+     "precision": "day",
+     "note": "Marries Martha Bernays"
+    },
+    {
+     "type": "child_birth",
+     "date": "1887-10-16",
+     "precision": "day",
+     "note": "Daughter Mathilde born"
+    },
+    {
+     "type": "surgery",
+     "date": "1923-04-20",
+     "precision": "day",
+     "note": "First jaw cancer surgery"
+    },
+    {
+     "type": "foreign_move",
+     "date": "1938-06-04",
+     "precision": "day",
+     "note": "Flees Vienna for London"
+    },
+    {
+     "type": "death",
+     "date": "1939-09-23",
+     "precision": "day",
+     "note": "Died in Hampstead, London"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Freud,_Sigmund"
+  },
+  {
+   "id": "E057",
+   "name": "Pablo Picasso",
+   "public_figure": true,
+   "birth": {
+    "date": "1881-10-25",
+    "time": "23:15",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Malaga, Spain",
+    "lat": 36.7213,
+    "lon": -4.4214,
+    "tz_offset_hours": -0.2948,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "foreign_move",
+     "date": "1904-04-15",
+     "precision": "month",
+     "note": "Settles permanently in Paris"
+    },
+    {
+     "type": "marriage",
+     "date": "1918-07-12",
+     "precision": "day",
+     "note": "Marries Olga Khokhlova"
+    },
+    {
+     "type": "child_birth",
+     "date": "1921-02-04",
+     "precision": "day",
+     "note": "Son Paulo born"
+    },
+    {
+     "type": "marriage",
+     "date": "1961-03-02",
+     "precision": "day",
+     "note": "Marries Jacqueline Roque"
+    },
+    {
+     "type": "death",
+     "date": "1973-04-08",
+     "precision": "day",
+     "note": "Died in Mougins, France"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Picasso,_Pablo"
+  },
+  {
+   "id": "E058",
+   "name": "Salvador Dali",
+   "public_figure": true,
+   "birth": {
+    "date": "1904-05-11",
+    "time": "08:45",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Figueres, Spain",
+    "lat": 42.2667,
+    "lon": 2.9617,
+    "tz_offset_hours": 0.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1921-02-06",
+     "precision": "day",
+     "note": "Death of mother Felipa Domenech"
+    },
+    {
+     "type": "marriage",
+     "date": "1934-01-30",
+     "precision": "day",
+     "note": "Civil marriage to Gala"
+    },
+    {
+     "type": "foreign_move",
+     "date": "1940-08-16",
+     "precision": "day",
+     "note": "Moves to the United States during WWII"
+    },
+    {
+     "type": "death",
+     "date": "1989-01-23",
+     "precision": "day",
+     "note": "Died in Figueres, Spain"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "https://www.astro.com/astro-databank/Dali,_Salvador"
+  },
+  {
+   "id": "E059",
+   "name": "Frida Kahlo",
+   "public_figure": true,
+   "birth": {
+    "date": "1907-07-06",
+    "time": "08:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Coyoacan, Mexico City, Mexico",
+    "lat": 19.3467,
+    "lon": -99.1617,
+    "tz_offset_hours": -6.6108,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "accident",
+     "date": "1925-09-17",
+     "precision": "day",
+     "note": "Catastrophic bus-streetcar collision"
+    },
+    {
+     "type": "marriage",
+     "date": "1929-08-21",
+     "precision": "day",
+     "note": "Marries Diego Rivera"
+    },
+    {
+     "type": "divorce",
+     "date": "1939-11-06",
+     "precision": "day",
+     "note": "Divorce from Diego Rivera"
+    },
+    {
+     "type": "marriage",
+     "date": "1940-12-08",
+     "precision": "day",
+     "note": "Remarries Diego Rivera"
+    },
+    {
+     "type": "death",
+     "date": "1954-07-13",
+     "precision": "day",
+     "note": "Died in Coyoacan"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "https://www.astro.com/astro-databank/Kahlo,_Frida"
+  },
+  {
+   "id": "E060",
+   "name": "Andy Warhol",
+   "public_figure": true,
+   "birth": {
+    "date": "1928-08-06",
+    "time": "06:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Pittsburgh, Pennsylvania, USA",
+    "lat": 40.4406,
+    "lon": -79.9959,
+    "tz_offset_hours": -4.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1942-05-15",
+     "precision": "day",
+     "note": "Death of father Ondrej Warhola"
+    },
+    {
+     "type": "accident",
+     "date": "1968-06-03",
+     "precision": "day",
+     "note": "Shot and critically wounded by Valerie Solanas"
+    },
+    {
+     "type": "surgery",
+     "date": "1987-02-20",
+     "precision": "day",
+     "note": "Gallbladder surgery"
+    },
+    {
+     "type": "death",
+     "date": "1987-02-22",
+     "precision": "day",
+     "note": "Died in New York City"
+    }
+   ],
+   "never": [
+    "never_married",
+    "no_children"
+   ],
+   "source": "https://www.astro.com/astro-databank/Warhol,_Andy"
+  },
+  {
+   "id": "E061",
+   "name": "Mother Teresa",
+   "public_figure": true,
+   "birth": {
+    "date": "1910-08-26",
+    "time": "14:25",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Skopje, North Macedonia",
+    "lat": 41.9973,
+    "lon": 21.428,
+    "tz_offset_hours": 1.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "foreign_move",
+     "date": "1929-01-06",
+     "precision": "day",
+     "note": "Arrives in Calcutta, India"
+    },
+    {
+     "type": "job_start",
+     "date": "1950-10-07",
+     "precision": "day",
+     "note": "Founds Missionaries of Charity"
+    },
+    {
+     "type": "promotion",
+     "date": "1979-12-10",
+     "precision": "day",
+     "note": "Receives Nobel Peace Prize"
+    },
+    {
+     "type": "death",
+     "date": "1997-09-05",
+     "precision": "day",
+     "note": "Died in Calcutta, India"
+    }
+   ],
+   "never": [
+    "never_married",
+    "no_children"
+   ],
+   "source": "https://www.astro.com/astro-databank/Teresa,_Mother"
+  },
+  {
+   "id": "E062",
+   "name": "Winston Churchill",
+   "public_figure": true,
+   "birth": {
+    "date": "1874-11-30",
+    "time": "01:30",
+    "time_source": "family_diary",
+    "rodden": "A",
+    "place": "Blenheim Palace, Woodstock, UK",
+    "lat": 51.8419,
+    "lon": -1.3614,
+    "tz_offset_hours": 0.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1895-01-24",
+     "precision": "day",
+     "note": "Death of father Lord Randolph Churchill"
+    },
+    {
+     "type": "marriage",
+     "date": "1908-09-12",
+     "precision": "day",
+     "note": "Marries Clementine Hozier"
+    },
+    {
+     "type": "child_birth",
+     "date": "1909-07-11",
+     "precision": "day",
+     "note": "Daughter Diana born"
+    },
+    {
+     "type": "promotion",
+     "date": "1940-05-10",
+     "precision": "day",
+     "note": "Becomes Prime Minister of the UK"
+    },
+    {
+     "type": "death",
+     "date": "1965-01-24",
+     "precision": "day",
+     "note": "Died in London"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Churchill,_Winston"
+  },
+  {
+   "id": "E063",
+   "name": "Indira Gandhi",
+   "public_figure": true,
+   "birth": {
+    "date": "1917-11-19",
+    "time": "23:11",
+    "time_source": "family_diary",
+    "rodden": "A",
+    "place": "Allahabad, Uttar Pradesh, India",
+    "lat": 25.4358,
+    "lon": 81.8463,
+    "tz_offset_hours": 5.5,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "death_of_parent",
+     "date": "1936-02-28",
+     "precision": "day",
+     "note": "Death of mother Kamala Nehru"
+    },
+    {
+     "type": "marriage",
+     "date": "1942-03-26",
+     "precision": "day",
+     "note": "Marries Feroze Gandhi"
+    },
+    {
+     "type": "child_birth",
+     "date": "1944-08-20",
+     "precision": "day",
+     "note": "Son Rajiv Gandhi born"
+    },
+    {
+     "type": "death_of_parent",
+     "date": "1964-05-27",
+     "precision": "day",
+     "note": "Death of father Jawaharlal Nehru"
+    },
+    {
+     "type": "promotion",
+     "date": "1966-01-24",
+     "precision": "day",
+     "note": "Sworn in as Prime Minister of India"
+    },
+    {
+     "type": "death",
+     "date": "1984-10-31",
+     "precision": "day",
+     "note": "Assassinated in New Delhi"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Gandhi,_Indira"
+  },
+  {
+   "id": "E064",
+   "name": "Rajiv Gandhi",
+   "public_figure": true,
+   "birth": {
+    "date": "1944-08-20",
+    "time": "08:11",
+    "time_source": "family_diary",
+    "rodden": "A",
+    "place": "Mumbai, Maharashtra, India",
+    "lat": 19.076,
+    "lon": 72.8777,
+    "tz_offset_hours": 6.5,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1968-02-25",
+     "precision": "day",
+     "note": "Marries Sonia Maino"
+    },
+    {
+     "type": "child_birth",
+     "date": "1970-06-19",
+     "precision": "day",
+     "note": "Son Rahul Gandhi born"
+    },
+    {
+     "type": "child_birth",
+     "date": "1972-01-12",
+     "precision": "day",
+     "note": "Daughter Priyanka Gandhi born"
+    },
+    {
+     "type": "promotion",
+     "date": "1984-10-31",
+     "precision": "day",
+     "note": "Sworn in as Prime Minister of India after mother's assassination"
+    },
+    {
+     "type": "death",
+     "date": "1991-05-21",
+     "precision": "day",
+     "note": "Assassinated in Sriperumbudur"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Gandhi,_Rajiv (Note: 1944 Indian War Time UTC+6:30)"
+  },
+  {
+   "id": "E065",
+   "name": "Mahatma Gandhi",
+   "public_figure": true,
+   "birth": {
+    "date": "1869-10-02",
+    "time": "07:12",
+    "time_source": "family_diary",
+    "rodden": "A",
+    "place": "Porbandar, Gujarat, India",
+    "lat": 21.6417,
+    "lon": 69.6293,
+    "tz_offset_hours": 4.642,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1883-05-15",
+     "precision": "month",
+     "note": "Marries Kasturba Makhanji"
+    },
+    {
+     "type": "first_foreign_trip",
+     "date": "1888-09-04",
+     "precision": "day",
+     "note": "Sails from Bombay to London to study law"
+    },
+    {
+     "type": "foreign_move",
+     "date": "1893-04-15",
+     "precision": "month",
+     "note": "Moves to South Africa"
+    },
+    {
+     "type": "death",
+     "date": "1948-01-30",
+     "precision": "day",
+     "note": "Assassinated in New Delhi"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Gandhi,_Mohandas"
+  },
+  {
+   "id": "E066",
+   "name": "Jawaharlal Nehru",
+   "public_figure": true,
+   "birth": {
+    "date": "1889-11-14",
+    "time": "23:06",
+    "time_source": "family_diary",
+    "rodden": "A",
+    "place": "Allahabad, Uttar Pradesh, India",
+    "lat": 25.4358,
+    "lon": 81.8463,
+    "tz_offset_hours": 5.4564,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "first_foreign_trip",
+     "date": "1905-05-15",
+     "precision": "month",
+     "note": "Travels to England to attend Harrow School"
+    },
+    {
+     "type": "marriage",
+     "date": "1916-02-08",
+     "precision": "day",
+     "note": "Marries Kamala Kaul"
+    },
+    {
+     "type": "child_birth",
+     "date": "1917-11-19",
+     "precision": "day",
+     "note": "Daughter Indira born"
+    },
+    {
+     "type": "promotion",
+     "date": "1947-08-15",
+     "precision": "day",
+     "note": "Becomes first Prime Minister of India"
+    },
+    {
+     "type": "death",
+     "date": "1964-05-27",
+     "precision": "day",
+     "note": "Died in New Delhi"
+    }
+   ],
+   "never": [],
+   "source": "https://www.astro.com/astro-databank/Nehru,_Jawaharlal"
+  },
+  {
+   "id": "E067",
+   "name": "Gene Roddenberry",
+   "public_figure": true,
+   "birth": {
+    "date": "1921-08-19",
+    "time": "01:35",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "El Paso, Texas, USA",
+    "lat": 31.7619,
+    "lon": -106.485,
+    "tz_offset_hours": -7.0,
+    "timezone": "America/Denver"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1942-06-20",
+     "precision": "day",
+     "note": "Marries Eileen-Anita Rexroat"
+    },
+    {
+     "type": "job_start",
+     "date": "1966-09-08",
+     "precision": "day",
+     "note": "Star Trek premieres"
+    },
+    {
+     "type": "divorce",
+     "date": "1969-01-01",
+     "precision": "year",
+     "note": "Divorces Eileen"
+    },
+    {
+     "type": "marriage",
+     "date": "1969-12-29",
+     "precision": "day",
+     "note": "Marries Majel Barrett"
+    },
+    {
+     "type": "death",
+     "date": "1991-10-24",
+     "precision": "day",
+     "note": "Santa Monica, California"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand)"
+  },
+  {
+   "id": "E068",
+   "name": "Prince Philip, Duke of Edinburgh",
+   "public_figure": true,
+   "birth": {
+    "date": "1921-06-10",
+    "time": "21:46",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Corfu, Greece",
+    "lat": 39.6243,
+    "lon": 19.9217,
+    "tz_offset_hours": 2.0,
+    "timezone": "Europe/Athens"
+   },
+   "events": [
+    {
+     "type": "foreign_move",
+     "date": "1922-01-01",
+     "precision": "year",
+     "note": "Family flees Greece"
+    },
+    {
+     "type": "marriage",
+     "date": "1947-11-20",
+     "precision": "day",
+     "note": "Marries Princess Elizabeth"
+    },
+    {
+     "type": "child_birth",
+     "date": "1948-11-14",
+     "precision": "day",
+     "note": "Son Charles"
+    },
+    {
+     "type": "death",
+     "date": "2021-04-09",
+     "precision": "day",
+     "note": "Windsor Castle"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E069",
+   "name": "Judy Garland",
+   "public_figure": true,
+   "birth": {
+    "date": "1922-06-10",
+    "time": "06:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Grand Rapids, Minnesota, USA",
+    "lat": 47.2372,
+    "lon": -93.5302,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1941-07-28",
+     "precision": "day",
+     "note": "Marries David Rose"
+    },
+    {
+     "type": "divorce",
+     "date": "1944-01-01",
+     "precision": "year",
+     "note": "Divorces Rose"
+    },
+    {
+     "type": "marriage",
+     "date": "1945-06-15",
+     "precision": "day",
+     "note": "Marries Vincente Minnelli"
+    },
+    {
+     "type": "child_birth",
+     "date": "1946-03-12",
+     "precision": "day",
+     "note": "Daughter Liza Minnelli"
+    },
+    {
+     "type": "death",
+     "date": "1969-06-22",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E070",
+   "name": "Liza Minnelli",
+   "public_figure": true,
+   "birth": {
+    "date": "1946-03-12",
+    "time": "07:58",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Los Angeles, California, USA",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1967-03-03",
+     "precision": "day",
+     "note": "Marries Peter Allen"
+    },
+    {
+     "type": "promotion",
+     "date": "1972-01-01",
+     "precision": "year",
+     "note": "Cabaret Oscar win period"
+    },
+    {
+     "type": "divorce",
+     "date": "1974-01-01",
+     "precision": "year",
+     "note": "Divorces Allen"
+    },
+    {
+     "type": "marriage",
+     "date": "2002-03-16",
+     "precision": "day",
+     "note": "Marries David Gest"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E071",
+   "name": "Frank Sinatra",
+   "public_figure": true,
+   "birth": {
+    "date": "1915-12-12",
+    "time": "03:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Hoboken, New Jersey, USA",
+    "lat": 40.7439,
+    "lon": -74.0324,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1939-02-04",
+     "precision": "day",
+     "note": "Marries Nancy Barbato"
+    },
+    {
+     "type": "child_birth",
+     "date": "1940-06-08",
+     "precision": "day",
+     "note": "Daughter Nancy"
+    },
+    {
+     "type": "divorce",
+     "date": "1951-10-29",
+     "precision": "day",
+     "note": "Divorces Nancy"
+    },
+    {
+     "type": "marriage",
+     "date": "1951-11-07",
+     "precision": "day",
+     "note": "Marries Ava Gardner"
+    },
+    {
+     "type": "divorce",
+     "date": "1957-07-05",
+     "precision": "day",
+     "note": "Divorces Gardner"
+    },
+    {
+     "type": "death",
+     "date": "1998-05-14",
+     "precision": "day",
+     "note": "Los Angeles"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E072",
+   "name": "Elizabeth Taylor",
+   "public_figure": true,
+   "birth": {
+    "date": "1932-02-27",
+    "time": "02:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Hampstead, London, England, UK",
+    "lat": 51.556,
+    "lon": -0.178,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1950-05-06",
+     "precision": "day",
+     "note": "Marries Conrad Hilton Jr."
+    },
+    {
+     "type": "divorce",
+     "date": "1951-01-29",
+     "precision": "day",
+     "note": "Divorces Hilton"
+    },
+    {
+     "type": "marriage",
+     "date": "1959-05-12",
+     "precision": "day",
+     "note": "Marries Eddie Fisher"
+    },
+    {
+     "type": "marriage",
+     "date": "1964-03-15",
+     "precision": "day",
+     "note": "Marries Richard Burton (first time)"
+    },
+    {
+     "type": "death",
+     "date": "2011-03-23",
+     "precision": "day",
+     "note": "Los Angeles"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E073",
+   "name": "Richard Burton",
+   "public_figure": true,
+   "birth": {
+    "date": "1925-11-10",
+    "time": "14:45",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Pontrhydyfen, Wales, UK",
+    "lat": 51.635,
+    "lon": -3.74,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1949-02-05",
+     "precision": "day",
+     "note": "Marries Sybil Williams"
+    },
+    {
+     "type": "divorce",
+     "date": "1963-12-01",
+     "precision": "month",
+     "note": "Divorces Sybil"
+    },
+    {
+     "type": "marriage",
+     "date": "1964-03-15",
+     "precision": "day",
+     "note": "Marries Elizabeth Taylor"
+    },
+    {
+     "type": "divorce",
+     "date": "1974-06-26",
+     "precision": "day",
+     "note": "Divorces Taylor (first)"
+    },
+    {
+     "type": "death",
+     "date": "1984-08-05",
+     "precision": "day",
+     "note": "Geneva, Switzerland"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E074",
+   "name": "Audrey Hepburn",
+   "public_figure": true,
+   "birth": {
+    "date": "1929-05-04",
+    "time": "03:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Brussels, Belgium",
+    "lat": 50.8503,
+    "lon": 4.3517,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/Brussels"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1954-09-25",
+     "precision": "day",
+     "note": "Marries Mel Ferrer"
+    },
+    {
+     "type": "child_birth",
+     "date": "1960-07-17",
+     "precision": "day",
+     "note": "Son Sean"
+    },
+    {
+     "type": "divorce",
+     "date": "1968-12-01",
+     "precision": "month",
+     "note": "Divorces Ferrer"
+    },
+    {
+     "type": "marriage",
+     "date": "1969-01-18",
+     "precision": "day",
+     "note": "Marries Andrea Dotti"
+    },
+    {
+     "type": "death",
+     "date": "1993-01-20",
+     "precision": "day",
+     "note": "Tolochenaz, Switzerland"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E075",
+   "name": "Cary Grant",
+   "public_figure": true,
+   "birth": {
+    "date": "1904-01-18",
+    "time": "01:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Bristol, England, UK",
+    "lat": 51.4545,
+    "lon": -2.5879,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "foreign_move",
+     "date": "1920-01-01",
+     "precision": "year",
+     "note": "Emigrates to USA"
+    },
+    {
+     "type": "marriage",
+     "date": "1934-02-09",
+     "precision": "day",
+     "note": "Marries Virginia Cherrill"
+    },
+    {
+     "type": "divorce",
+     "date": "1935-03-26",
+     "precision": "day",
+     "note": "Divorces Cherrill"
+    },
+    {
+     "type": "marriage",
+     "date": "1949-12-25",
+     "precision": "day",
+     "note": "Marries Betsy Drake"
+    },
+    {
+     "type": "death",
+     "date": "1986-11-29",
+     "precision": "day",
+     "note": "Davenport, Iowa"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E076",
+   "name": "Grace Kelly",
+   "public_figure": true,
+   "birth": {
+    "date": "1929-11-12",
+    "time": "05:31",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Philadelphia, Pennsylvania, USA",
+    "lat": 39.9526,
+    "lon": -75.1652,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1956-04-19",
+     "precision": "day",
+     "note": "Marries Prince Rainier III of Monaco"
+    },
+    {
+     "type": "child_birth",
+     "date": "1957-01-23",
+     "precision": "day",
+     "note": "Daughter Caroline"
+    },
+    {
+     "type": "child_birth",
+     "date": "1958-03-14",
+     "precision": "day",
+     "note": "Son Albert"
+    },
+    {
+     "type": "death",
+     "date": "1982-09-14",
+     "precision": "day",
+     "note": "Monaco (car accident related)"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E077",
+   "name": "Prince Rainier III of Monaco",
+   "public_figure": true,
+   "birth": {
+    "date": "1923-05-31",
+    "time": "06:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Monaco",
+    "lat": 43.7384,
+    "lon": 7.4246,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/Monaco"
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1949-05-09",
+     "precision": "day",
+     "note": "Becomes Prince of Monaco"
+    },
+    {
+     "type": "marriage",
+     "date": "1956-04-19",
+     "precision": "day",
+     "note": "Marries Grace Kelly"
+    },
+    {
+     "type": "child_birth",
+     "date": "1957-01-23",
+     "precision": "day",
+     "note": "Daughter Caroline"
+    },
+    {
+     "type": "death",
+     "date": "2005-04-06",
+     "precision": "day",
+     "note": "Monaco"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E078",
+   "name": "Paul Newman",
+   "public_figure": true,
+   "birth": {
+    "date": "1925-01-26",
+    "time": "06:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Cleveland, Ohio, USA",
+    "lat": 41.4993,
+    "lon": -81.6944,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1949-12-27",
+     "precision": "day",
+     "note": "Marries Jackie Witte"
+    },
+    {
+     "type": "divorce",
+     "date": "1958-01-01",
+     "precision": "year",
+     "note": "Divorces Witte"
+    },
+    {
+     "type": "marriage",
+     "date": "1958-01-29",
+     "precision": "day",
+     "note": "Marries Joanne Woodward"
+    },
+    {
+     "type": "death",
+     "date": "2008-09-26",
+     "precision": "day",
+     "note": "Westport, Connecticut"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E079",
+   "name": "Joanne Woodward",
+   "public_figure": true,
+   "birth": {
+    "date": "1930-02-27",
+    "time": "04:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Thomasville, Georgia, USA",
+    "lat": 30.8366,
+    "lon": -83.9788,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1958-01-01",
+     "precision": "year",
+     "note": "Oscar for The Three Faces of Eve"
+    },
+    {
+     "type": "marriage",
+     "date": "1958-01-29",
+     "precision": "day",
+     "note": "Marries Paul Newman"
+    },
+    {
+     "type": "child_birth",
+     "date": "1959-04-08",
+     "precision": "day",
+     "note": "Daughter Elinor"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E080",
+   "name": "Humphrey Bogart",
+   "public_figure": true,
+   "birth": {
+    "date": "1899-12-25",
+    "time": "13:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1926-05-20",
+     "precision": "day",
+     "note": "Marries Helen Menken"
+    },
+    {
+     "type": "divorce",
+     "date": "1927-11-18",
+     "precision": "day",
+     "note": "Divorces Menken"
+    },
+    {
+     "type": "marriage",
+     "date": "1945-05-21",
+     "precision": "day",
+     "note": "Marries Lauren Bacall"
+    },
+    {
+     "type": "child_birth",
+     "date": "1949-01-06",
+     "precision": "day",
+     "note": "Son Stephen"
+    },
+    {
+     "type": "death",
+     "date": "1957-01-14",
+     "precision": "day",
+     "note": "Los Angeles"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E081",
+   "name": "Lauren Bacall",
+   "public_figure": true,
+   "birth": {
+    "date": "1924-09-16",
+    "time": "02:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1945-05-21",
+     "precision": "day",
+     "note": "Marries Humphrey Bogart"
+    },
+    {
+     "type": "child_birth",
+     "date": "1949-01-06",
+     "precision": "day",
+     "note": "Son Stephen"
+    },
+    {
+     "type": "marriage",
+     "date": "1961-07-04",
+     "precision": "day",
+     "note": "Marries Jason Robards"
+    },
+    {
+     "type": "death",
+     "date": "2014-08-12",
+     "precision": "day",
+     "note": "New York"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E082",
+   "name": "Katharine Hepburn",
+   "public_figure": true,
+   "birth": {
+    "date": "1907-05-12",
+    "time": "17:47",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Hartford, Connecticut, USA",
+    "lat": 41.7658,
+    "lon": -72.6734,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1928-12-12",
+     "precision": "day",
+     "note": "Marries Ludlow Ogden Smith"
+    },
+    {
+     "type": "promotion",
+     "date": "1933-01-01",
+     "precision": "year",
+     "note": "First Oscar (Morning Glory)"
+    },
+    {
+     "type": "divorce",
+     "date": "1934-01-01",
+     "precision": "year",
+     "note": "Divorces Smith"
+    },
+    {
+     "type": "death",
+     "date": "2003-06-29",
+     "precision": "day",
+     "note": "Fenwick, Connecticut"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E083",
+   "name": "Spencer Tracy",
+   "public_figure": true,
+   "birth": {
+    "date": "1900-04-05",
+    "time": "01:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Milwaukee, Wisconsin, USA",
+    "lat": 43.0389,
+    "lon": -87.9065,
+    "tz_offset_hours": -6.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1923-09-10",
+     "precision": "day",
+     "note": "Marries Louise Treadwell"
+    },
+    {
+     "type": "child_birth",
+     "date": "1924-06-01",
+     "precision": "month",
+     "note": "Son John"
+    },
+    {
+     "type": "death",
+     "date": "1967-06-10",
+     "precision": "day",
+     "note": "Beverly Hills, California"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E084",
+   "name": "Ingrid Bergman",
+   "public_figure": true,
+   "birth": {
+    "date": "1915-08-29",
+    "time": "03:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Stockholm, Sweden",
+    "lat": 59.3293,
+    "lon": 18.0686,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/Stockholm"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1937-07-10",
+     "precision": "day",
+     "note": "Marries Petter Lindström"
+    },
+    {
+     "type": "child_birth",
+     "date": "1938-09-20",
+     "precision": "day",
+     "note": "Daughter Pia"
+    },
+    {
+     "type": "divorce",
+     "date": "1950-01-01",
+     "precision": "year",
+     "note": "Divorces Lindström"
+    },
+    {
+     "type": "marriage",
+     "date": "1950-05-24",
+     "precision": "day",
+     "note": "Marries Roberto Rossellini"
+    },
+    {
+     "type": "death",
+     "date": "1982-08-29",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E085",
+   "name": "Marlon Brando",
+   "public_figure": true,
+   "birth": {
+    "date": "1924-04-03",
+    "time": "23:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Omaha, Nebraska, USA",
+    "lat": 41.2565,
+    "lon": -95.9345,
+    "tz_offset_hours": -6.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1954-01-01",
+     "precision": "year",
+     "note": "On the Waterfront Oscar"
+    },
+    {
+     "type": "marriage",
+     "date": "1957-10-11",
+     "precision": "day",
+     "note": "Marries Anna Kashfi"
+    },
+    {
+     "type": "child_birth",
+     "date": "1958-05-11",
+     "precision": "day",
+     "note": "Son Christian"
+    },
+    {
+     "type": "divorce",
+     "date": "1959-01-01",
+     "precision": "year",
+     "note": "Divorces Kashfi"
+    },
+    {
+     "type": "death",
+     "date": "2004-07-01",
+     "precision": "day",
+     "note": "Los Angeles"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E086",
+   "name": "James Dean",
+   "public_figure": true,
+   "birth": {
+    "date": "1931-02-08",
+    "time": "03:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Marion, Indiana, USA",
+    "lat": 40.5584,
+    "lon": -85.6591,
+    "tz_offset_hours": -6.0,
+    "timezone": "America/Indiana/Indianapolis"
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1951-01-01",
+     "precision": "year",
+     "note": "Moves to New York / acting career"
+    },
+    {
+     "type": "promotion",
+     "date": "1955-01-01",
+     "precision": "year",
+     "note": "East of Eden / Rebel Without a Cause period"
+    },
+    {
+     "type": "death",
+     "date": "1955-09-30",
+     "precision": "day",
+     "note": "Cholame, California (car accident)"
+    }
+   ],
+   "never": [
+    "never_married",
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E087",
+   "name": "Montgomery Clift",
+   "public_figure": true,
+   "birth": {
+    "date": "1920-10-17",
+    "time": "00:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Omaha, Nebraska, USA",
+    "lat": 41.2565,
+    "lon": -95.9345,
+    "tz_offset_hours": -6.0,
+    "timezone": null
+   },
+   "events": [
+    {
+     "type": "job_start",
+     "date": "1948-01-01",
+     "precision": "year",
+     "note": "Film career begins (The Search)"
+    },
+    {
+     "type": "accident",
+     "date": "1956-05-12",
+     "precision": "day",
+     "note": "Serious car accident"
+    },
+    {
+     "type": "death",
+     "date": "1966-07-23",
+     "precision": "day",
+     "note": "New York"
+    }
+   ],
+   "never": [
+    "never_married",
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E088",
+   "name": "Rock Hudson",
+   "public_figure": true,
+   "birth": {
+    "date": "1925-11-17",
+    "time": "07:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Winnetka, Illinois, USA",
+    "lat": 42.1081,
+    "lon": -87.7359,
+    "tz_offset_hours": -6.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1955-11-09",
+     "precision": "day",
+     "note": "Marries Phyllis Gates"
+    },
+    {
+     "type": "divorce",
+     "date": "1958-08-13",
+     "precision": "day",
+     "note": "Divorces Gates"
+    },
+    {
+     "type": "major_illness",
+     "date": "1984-01-01",
+     "precision": "year",
+     "note": "AIDS diagnosis becomes public"
+    },
+    {
+     "type": "death",
+     "date": "1985-10-02",
+     "precision": "day",
+     "note": "Beverly Hills"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E089",
+   "name": "Doris Day",
+   "public_figure": true,
+   "birth": {
+    "date": "1922-04-03",
+    "time": "16:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Cincinnati, Ohio, USA",
+    "lat": 39.1031,
+    "lon": -84.512,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1941-04-01",
+     "precision": "month",
+     "note": "Marries Al Jorden"
+    },
+    {
+     "type": "child_birth",
+     "date": "1942-02-08",
+     "precision": "day",
+     "note": "Son Terry"
+    },
+    {
+     "type": "divorce",
+     "date": "1943-01-01",
+     "precision": "year",
+     "note": "Divorces Jorden"
+    },
+    {
+     "type": "marriage",
+     "date": "1976-04-14",
+     "precision": "day",
+     "note": "Marries Barry Comden"
+    },
+    {
+     "type": "death",
+     "date": "2019-05-13",
+     "precision": "day",
+     "note": "Carmel Valley, California"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E090",
+   "name": "Tony Curtis",
+   "public_figure": true,
+   "birth": {
+    "date": "1925-06-03",
+    "time": "09:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1951-06-04",
+     "precision": "day",
+     "note": "Marries Janet Leigh"
+    },
+    {
+     "type": "child_birth",
+     "date": "1956-08-12",
+     "precision": "day",
+     "note": "Daughter Jamie Lee Curtis"
+    },
+    {
+     "type": "divorce",
+     "date": "1962-01-01",
+     "precision": "year",
+     "note": "Divorces Leigh"
+    },
+    {
+     "type": "death",
+     "date": "2010-09-29",
+     "precision": "day",
+     "note": "Henderson, Nevada"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E091",
+   "name": "Janet Leigh",
+   "public_figure": true,
+   "birth": {
+    "date": "1927-07-06",
+    "time": "15:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Merced, California, USA",
+    "lat": 37.3022,
+    "lon": -120.483,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1951-06-04",
+     "precision": "day",
+     "note": "Marries Tony Curtis"
+    },
+    {
+     "type": "child_birth",
+     "date": "1956-08-12",
+     "precision": "day",
+     "note": "Daughter Jamie Lee Curtis"
+    },
+    {
+     "type": "divorce",
+     "date": "1962-01-01",
+     "precision": "year",
+     "note": "Divorces Curtis"
+    },
+    {
+     "type": "death",
+     "date": "2004-10-03",
+     "precision": "day",
+     "note": "Beverly Hills"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E092",
+   "name": "Jamie Lee Curtis",
+   "public_figure": true,
+   "birth": {
+    "date": "1958-11-22",
+    "time": "08:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Los Angeles, California, USA",
+    "lat": 34.0522,
+    "lon": -118.2437,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "promotion",
+     "date": "1978-01-01",
+     "precision": "year",
+     "note": "Halloween breakthrough"
+    },
+    {
+     "type": "marriage",
+     "date": "1984-12-28",
+     "precision": "day",
+     "note": "Marries Christopher Guest"
+    },
+    {
+     "type": "child_birth",
+     "date": "1986-12-17",
+     "precision": "day",
+     "note": "Daughter Annie"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E093",
+   "name": "Burt Lancaster",
+   "public_figure": true,
+   "birth": {
+    "date": "1913-11-02",
+    "time": "04:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1946-12-28",
+     "precision": "day",
+     "note": "Marries Norma Anderson"
+    },
+    {
+     "type": "child_birth",
+     "date": "1947-01-01",
+     "precision": "year",
+     "note": "First child"
+    },
+    {
+     "type": "divorce",
+     "date": "1969-01-01",
+     "precision": "year",
+     "note": "Divorces Norma"
+    },
+    {
+     "type": "death",
+     "date": "1994-10-20",
+     "precision": "day",
+     "note": "Los Angeles"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E094",
+   "name": "Hillary Clinton",
+   "public_figure": true,
+   "birth": {
+    "date": "1947-10-26",
+    "time": "18:45",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Chicago, Illinois, USA",
+    "lat": 41.8781,
+    "lon": -87.6298,
+    "tz_offset_hours": -6.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1975-10-11",
+     "precision": "day",
+     "note": "Marries Bill Clinton"
+    },
+    {
+     "type": "child_birth",
+     "date": "1980-02-27",
+     "precision": "day",
+     "note": "Daughter Chelsea"
+    },
+    {
+     "type": "job_start",
+     "date": "2001-01-03",
+     "precision": "day",
+     "note": "Sworn in as US Senator"
+    },
+    {
+     "type": "job_start",
+     "date": "2009-01-21",
+     "precision": "day",
+     "note": "Sworn in as Secretary of State"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA, BC/BR in hand)"
+  },
+  {
+   "id": "E095",
+   "name": "John F. Kennedy",
+   "public_figure": true,
+   "birth": {
+    "date": "1917-05-29",
+    "time": "15:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Brookline, Massachusetts, USA",
+    "lat": 42.3318,
+    "lon": -71.1212,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1953-09-12",
+     "precision": "day",
+     "note": "Marries Jacqueline Bouvier"
+    },
+    {
+     "type": "child_birth",
+     "date": "1957-11-27",
+     "precision": "day",
+     "note": "Daughter Caroline"
+    },
+    {
+     "type": "child_birth",
+     "date": "1960-11-25",
+     "precision": "day",
+     "note": "Son John Jr."
+    },
+    {
+     "type": "job_start",
+     "date": "1961-01-20",
+     "precision": "day",
+     "note": "Inaugurated 35th US President"
+    },
+    {
+     "type": "death",
+     "date": "1963-11-22",
+     "precision": "day",
+     "note": "Dallas, Texas"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden A)"
+  },
+  {
+   "id": "E096",
+   "name": "Jacqueline Kennedy Onassis",
+   "public_figure": true,
+   "birth": {
+    "date": "1929-07-28",
+    "time": "14:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Southampton, New York, USA",
+    "lat": 40.8843,
+    "lon": -72.3895,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1953-09-12",
+     "precision": "day",
+     "note": "Marries John F. Kennedy"
+    },
+    {
+     "type": "child_birth",
+     "date": "1957-11-27",
+     "precision": "day",
+     "note": "Daughter Caroline"
+    },
+    {
+     "type": "marriage",
+     "date": "1968-10-20",
+     "precision": "day",
+     "note": "Marries Aristotle Onassis"
+    },
+    {
+     "type": "death",
+     "date": "1994-05-19",
+     "precision": "day",
+     "note": "New York"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E097",
+   "name": "Ronald Reagan",
+   "public_figure": true,
+   "birth": {
+    "date": "1911-02-06",
+    "time": "04:16",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Tampico, Illinois, USA",
+    "lat": 41.6303,
+    "lon": -89.7851,
+    "tz_offset_hours": -6.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1940-01-26",
+     "precision": "day",
+     "note": "Marries Jane Wyman"
+    },
+    {
+     "type": "divorce",
+     "date": "1949-06-28",
+     "precision": "day",
+     "note": "Divorces Wyman"
+    },
+    {
+     "type": "marriage",
+     "date": "1952-03-04",
+     "precision": "day",
+     "note": "Marries Nancy Davis"
+    },
+    {
+     "type": "job_start",
+     "date": "1981-01-20",
+     "precision": "day",
+     "note": "Inaugurated 40th US President"
+    },
+    {
+     "type": "death",
+     "date": "2004-06-05",
+     "precision": "day",
+     "note": "Bel Air, California"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden A)"
+  },
+  {
+   "id": "E098",
+   "name": "Nancy Reagan",
+   "public_figure": true,
+   "birth": {
+    "date": "1921-07-06",
+    "time": "13:18",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1952-03-04",
+     "precision": "day",
+     "note": "Marries Ronald Reagan"
+    },
+    {
+     "type": "child_birth",
+     "date": "1952-10-22",
+     "precision": "day",
+     "note": "Daughter Patti"
+    },
+    {
+     "type": "death",
+     "date": "2016-03-06",
+     "precision": "day",
+     "note": "Bel Air, California"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E099",
+   "name": "Julia Roberts",
+   "public_figure": true,
+   "birth": {
+    "date": "1967-10-28",
+    "time": "00:16",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Smyrna, Georgia, USA",
+    "lat": 33.8839,
+    "lon": -84.5144,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1993-06-25",
+     "precision": "day",
+     "note": "Marries Lyle Lovett"
+    },
+    {
+     "type": "divorce",
+     "date": "1995-03-22",
+     "precision": "day",
+     "note": "Divorces Lovett"
+    },
+    {
+     "type": "marriage",
+     "date": "2002-07-04",
+     "precision": "day",
+     "note": "Marries Danny Moder"
+    },
+    {
+     "type": "child_birth",
+     "date": "2004-11-28",
+     "precision": "day",
+     "note": "Twins Hazel and Phinnaeus"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E100",
+   "name": "Nicole Kidman",
+   "public_figure": true,
+   "birth": {
+    "date": "1967-06-20",
+    "time": "15:15",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Honolulu, Hawaii, USA",
+    "lat": 21.3069,
+    "lon": -157.8583,
+    "tz_offset_hours": -10.0,
+    "timezone": "Pacific/Honolulu"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1990-12-24",
+     "precision": "day",
+     "note": "Marries Tom Cruise"
+    },
+    {
+     "type": "divorce",
+     "date": "2001-08-08",
+     "precision": "day",
+     "note": "Divorces Cruise"
+    },
+    {
+     "type": "marriage",
+     "date": "2006-06-25",
+     "precision": "day",
+     "note": "Marries Keith Urban"
+    },
+    {
+     "type": "child_birth",
+     "date": "2008-07-07",
+     "precision": "day",
+     "note": "Daughter Sunday Rose"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E101",
+   "name": "Tom Cruise",
+   "public_figure": true,
+   "birth": {
+    "date": "1962-07-03",
+    "time": "15:06",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Syracuse, New York, USA",
+    "lat": 43.0481,
+    "lon": -76.1474,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1987-05-09",
+     "precision": "day",
+     "note": "Marries Mimi Rogers"
+    },
+    {
+     "type": "divorce",
+     "date": "1990-02-04",
+     "precision": "day",
+     "note": "Divorces Rogers"
+    },
+    {
+     "type": "marriage",
+     "date": "1990-12-24",
+     "precision": "day",
+     "note": "Marries Nicole Kidman"
+    },
+    {
+     "type": "divorce",
+     "date": "2001-08-08",
+     "precision": "day",
+     "note": "Divorces Kidman"
+    },
+    {
+     "type": "marriage",
+     "date": "2006-11-18",
+     "precision": "day",
+     "note": "Marries Katie Holmes"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden A)"
+  },
+  {
+   "id": "E102",
+   "name": "Will Smith",
+   "public_figure": true,
+   "birth": {
+    "date": "1968-09-25",
+    "time": "12:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "Philadelphia, Pennsylvania, USA",
+    "lat": 39.9526,
+    "lon": -75.1652,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1992-05-09",
+     "precision": "day",
+     "note": "Marries Sheree Zampino"
+    },
+    {
+     "type": "divorce",
+     "date": "1995-01-01",
+     "precision": "year",
+     "note": "Divorces Zampino"
+    },
+    {
+     "type": "marriage",
+     "date": "1997-12-31",
+     "precision": "day",
+     "note": "Marries Jada Pinkett"
+    },
+    {
+     "type": "child_birth",
+     "date": "1998-07-19",
+     "precision": "day",
+     "note": "Son Jaden"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank secondary (Rodden A range)"
+  },
+  {
+   "id": "E103",
+   "name": "Denzel Washington",
+   "public_figure": true,
+   "birth": {
+    "date": "1954-12-28",
+    "time": "00:09",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Mount Vernon, New York, USA",
+    "lat": 40.9126,
+    "lon": -73.8371,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1983-06-25",
+     "precision": "day",
+     "note": "Marries Pauletta Pearson"
+    },
+    {
+     "type": "child_birth",
+     "date": "1984-01-01",
+     "precision": "year",
+     "note": "Son John David"
+    },
+    {
+     "type": "promotion",
+     "date": "2002-01-01",
+     "precision": "year",
+     "note": "Training Day Oscar"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E104",
+   "name": "Scarlett Johansson",
+   "public_figure": true,
+   "birth": {
+    "date": "1984-11-22",
+    "time": "07:00",
+    "time_source": "recalled_by_family",
+    "rodden": "A",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "2008-09-27",
+     "precision": "day",
+     "note": "Marries Ryan Reynolds"
+    },
+    {
+     "type": "divorce",
+     "date": "2011-07-01",
+     "precision": "month",
+     "note": "Divorces Reynolds"
+    },
+    {
+     "type": "child_birth",
+     "date": "2014-09-04",
+     "precision": "day",
+     "note": "Daughter Rose"
+    },
+    {
+     "type": "marriage",
+     "date": "2014-09-29",
+     "precision": "day",
+     "note": "Marries Romain Dauriac"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank secondary (Rodden A)"
+  },
+  {
+   "id": "E105",
+   "name": "Robert De Niro",
+   "public_figure": true,
+   "birth": {
+    "date": "1943-08-17",
+    "time": "03:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "New York, New York, USA",
+    "lat": 40.7128,
+    "lon": -74.006,
+    "tz_offset_hours": -4.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1976-01-01",
+     "precision": "year",
+     "note": "Marries Diahnne Abbott"
+    },
+    {
+     "type": "divorce",
+     "date": "1988-01-01",
+     "precision": "year",
+     "note": "Divorces Abbott"
+    },
+    {
+     "type": "marriage",
+     "date": "1997-06-17",
+     "precision": "day",
+     "note": "Marries Grace Hightower"
+    },
+    {
+     "type": "child_birth",
+     "date": "1998-10-20",
+     "precision": "day",
+     "note": "Son Elliot"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E106",
+   "name": "Jack Nicholson",
+   "public_figure": true,
+   "birth": {
+    "date": "1937-04-22",
+    "time": "11:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Neptune City, New Jersey, USA",
+    "lat": 40.2118,
+    "lon": -74.0279,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/New_York"
+   },
+   "events": [
+    {
+     "type": "child_birth",
+     "date": "1963-01-01",
+     "precision": "year",
+     "note": "Daughter Jennifer"
+    },
+    {
+     "type": "promotion",
+     "date": "1975-01-01",
+     "precision": "year",
+     "note": "One Flew Over the Cuckoo's Nest Oscar"
+    },
+    {
+     "type": "promotion",
+     "date": "1997-01-01",
+     "precision": "year",
+     "note": "As Good as It Gets Oscar"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E107",
+   "name": "Clint Eastwood",
+   "public_figure": true,
+   "birth": {
+    "date": "1930-05-31",
+    "time": "17:35",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "San Francisco, California, USA",
+    "lat": 37.7749,
+    "lon": -122.4194,
+    "tz_offset_hours": -8.0,
+    "timezone": "America/Los_Angeles"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1953-12-19",
+     "precision": "day",
+     "note": "Marries Maggie Johnson"
+    },
+    {
+     "type": "divorce",
+     "date": "1984-01-01",
+     "precision": "year",
+     "note": "Divorces Johnson"
+    },
+    {
+     "type": "marriage",
+     "date": "1996-03-31",
+     "precision": "day",
+     "note": "Marries Dina Ruiz"
+    },
+    {
+     "type": "divorce",
+     "date": "2014-12-22",
+     "precision": "day",
+     "note": "Divorces Ruiz"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E108",
+   "name": "Harrison Ford",
+   "public_figure": true,
+   "birth": {
+    "date": "1942-07-13",
+    "time": "11:41",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Chicago, Illinois, USA",
+    "lat": 41.8781,
+    "lon": -87.6298,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/Chicago"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1964-06-18",
+     "precision": "day",
+     "note": "Marries Mary Marquardt"
+    },
+    {
+     "type": "divorce",
+     "date": "1979-01-01",
+     "precision": "year",
+     "note": "Divorces Marquardt"
+    },
+    {
+     "type": "marriage",
+     "date": "1983-03-14",
+     "precision": "day",
+     "note": "Marries Melissa Mathison"
+    },
+    {
+     "type": "divorce",
+     "date": "2004-01-01",
+     "precision": "year",
+     "note": "Divorces Mathison"
+    },
+    {
+     "type": "marriage",
+     "date": "2010-06-15",
+     "precision": "day",
+     "note": "Marries Calista Flockhart"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E109",
+   "name": "Sean Connery",
+   "public_figure": true,
+   "birth": {
+    "date": "1930-08-25",
+    "time": "18:05",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Edinburgh, Scotland, UK",
+    "lat": 55.9533,
+    "lon": -3.1883,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1962-11-13",
+     "precision": "day",
+     "note": "Marries Diane Cilento"
+    },
+    {
+     "type": "divorce",
+     "date": "1973-01-01",
+     "precision": "year",
+     "note": "Divorces Cilento"
+    },
+    {
+     "type": "marriage",
+     "date": "1975-01-01",
+     "precision": "year",
+     "note": "Marries Micheline Roquebrune"
+    },
+    {
+     "type": "death",
+     "date": "2020-10-31",
+     "precision": "day",
+     "note": "Bahamas"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E110",
+   "name": "Michael Caine",
+   "public_figure": true,
+   "birth": {
+    "date": "1933-03-14",
+    "time": "10:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "London, England, UK",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1955-04-03",
+     "precision": "day",
+     "note": "Marries Patricia Haines"
+    },
+    {
+     "type": "divorce",
+     "date": "1962-01-01",
+     "precision": "year",
+     "note": "Divorces Haines"
+    },
+    {
+     "type": "marriage",
+     "date": "1973-01-08",
+     "precision": "day",
+     "note": "Marries Shakira Baksh"
+    },
+    {
+     "type": "promotion",
+     "date": "1986-01-01",
+     "precision": "year",
+     "note": "Hannah and Her Sisters Oscar"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E111",
+   "name": "Anthony Hopkins",
+   "public_figure": true,
+   "birth": {
+    "date": "1937-12-31",
+    "time": "09:15",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Port Talbot, Wales, UK",
+    "lat": 51.594,
+    "lon": -3.783,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1966-09-01",
+     "precision": "month",
+     "note": "Marries Petronella Barker"
+    },
+    {
+     "type": "divorce",
+     "date": "1972-01-01",
+     "precision": "year",
+     "note": "Divorces Barker"
+    },
+    {
+     "type": "promotion",
+     "date": "1992-01-01",
+     "precision": "year",
+     "note": "The Silence of the Lambs Oscar"
+    },
+    {
+     "type": "marriage",
+     "date": "2003-03-01",
+     "precision": "month",
+     "note": "Marries Stella Arroyave"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E112",
+   "name": "Helen Mirren",
+   "public_figure": true,
+   "birth": {
+    "date": "1945-07-26",
+    "time": "01:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "London, England, UK",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1997-09-06",
+     "precision": "day",
+     "note": "Marries Taylor Hackford"
+    },
+    {
+     "type": "promotion",
+     "date": "2007-01-01",
+     "precision": "year",
+     "note": "The Queen Oscar"
+    }
+   ],
+   "never": [
+    "no_children"
+   ],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E113",
+   "name": "Judi Dench",
+   "public_figure": true,
+   "birth": {
+    "date": "1934-12-09",
+    "time": "14:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "York, England, UK",
+    "lat": 53.96,
+    "lon": -1.0873,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1971-02-05",
+     "precision": "day",
+     "note": "Marries Michael Williams"
+    },
+    {
+     "type": "child_birth",
+     "date": "1972-09-24",
+     "precision": "day",
+     "note": "Daughter Finty"
+    },
+    {
+     "type": "promotion",
+     "date": "1999-01-01",
+     "precision": "year",
+     "note": "Shakespeare in Love Oscar"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E114",
+   "name": "Maggie Smith",
+   "public_figure": true,
+   "birth": {
+    "date": "1934-12-28",
+    "time": "04:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Ilford, England, UK",
+    "lat": 51.559,
+    "lon": 0.0741,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1967-06-29",
+     "precision": "day",
+     "note": "Marries Robert Stephens"
+    },
+    {
+     "type": "divorce",
+     "date": "1975-01-01",
+     "precision": "year",
+     "note": "Divorces Stephens"
+    },
+    {
+     "type": "marriage",
+     "date": "1975-06-23",
+     "precision": "day",
+     "note": "Marries Beverley Cross"
+    },
+    {
+     "type": "death",
+     "date": "2024-09-27",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E115",
+   "name": "Vanessa Redgrave",
+   "public_figure": true,
+   "birth": {
+    "date": "1937-01-30",
+    "time": "18:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "London, England, UK",
+    "lat": 51.5074,
+    "lon": -0.1278,
+    "tz_offset_hours": 0.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1962-04-29",
+     "precision": "day",
+     "note": "Marries Tony Richardson"
+    },
+    {
+     "type": "child_birth",
+     "date": "1963-01-01",
+     "precision": "year",
+     "note": "Daughter Natasha"
+    },
+    {
+     "type": "divorce",
+     "date": "1967-01-01",
+     "precision": "year",
+     "note": "Divorces Richardson"
+    },
+    {
+     "type": "marriage",
+     "date": "2000-01-01",
+     "precision": "year",
+     "note": "Marries Franco Nero"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E116",
+   "name": "Glenda Jackson",
+   "public_figure": true,
+   "birth": {
+    "date": "1936-05-09",
+    "time": "04:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Birkenhead, England, UK",
+    "lat": 53.389,
+    "lon": -3.022,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1958-01-01",
+     "precision": "year",
+     "note": "Marries Roy Hodges"
+    },
+    {
+     "type": "divorce",
+     "date": "1976-01-01",
+     "precision": "year",
+     "note": "Divorces Hodges"
+    },
+    {
+     "type": "job_start",
+     "date": "1992-01-01",
+     "precision": "year",
+     "note": "Enters politics as MP"
+    },
+    {
+     "type": "death",
+     "date": "2023-06-15",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E117",
+   "name": "Peter O'Toole",
+   "public_figure": true,
+   "birth": {
+    "date": "1932-08-02",
+    "time": "13:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Leeds, England, UK",
+    "lat": 53.8008,
+    "lon": -1.5491,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1959-12-20",
+     "precision": "day",
+     "note": "Marries Siân Phillips"
+    },
+    {
+     "type": "promotion",
+     "date": "1962-01-01",
+     "precision": "year",
+     "note": "Lawrence of Arabia"
+    },
+    {
+     "type": "divorce",
+     "date": "1979-01-01",
+     "precision": "year",
+     "note": "Divorces Phillips"
+    },
+    {
+     "type": "death",
+     "date": "2013-12-14",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E118",
+   "name": "Richard Harris",
+   "public_figure": true,
+   "birth": {
+    "date": "1930-10-01",
+    "time": "10:30",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Limerick, Ireland",
+    "lat": 52.6638,
+    "lon": -8.6267,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/Dublin"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1957-02-09",
+     "precision": "day",
+     "note": "Marries Elizabeth Rees-Williams"
+    },
+    {
+     "type": "divorce",
+     "date": "1969-01-01",
+     "precision": "year",
+     "note": "Divorces Rees-Williams"
+    },
+    {
+     "type": "marriage",
+     "date": "1974-01-01",
+     "precision": "year",
+     "note": "Marries Ann Turkel"
+    },
+    {
+     "type": "death",
+     "date": "2002-10-25",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E119",
+   "name": "Albert Finney",
+   "public_figure": true,
+   "birth": {
+    "date": "1936-05-09",
+    "time": "04:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Salford, England, UK",
+    "lat": 53.4875,
+    "lon": -2.2901,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1957-01-01",
+     "precision": "year",
+     "note": "Marries Jane Wenham"
+    },
+    {
+     "type": "divorce",
+     "date": "1961-01-01",
+     "precision": "year",
+     "note": "Divorces Wenham"
+    },
+    {
+     "type": "marriage",
+     "date": "1970-01-01",
+     "precision": "year",
+     "note": "Marries Anouk Aimée"
+    },
+    {
+     "type": "death",
+     "date": "2019-02-07",
+     "precision": "day",
+     "note": "London"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E120",
+   "name": "Julie Andrews",
+   "public_figure": true,
+   "birth": {
+    "date": "1935-10-01",
+    "time": "06:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Walton-on-Thames, England, UK",
+    "lat": 51.386,
+    "lon": -0.417,
+    "tz_offset_hours": 1.0,
+    "timezone": "Europe/London"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1959-05-10",
+     "precision": "day",
+     "note": "Marries Tony Walton"
+    },
+    {
+     "type": "promotion",
+     "date": "1965-01-01",
+     "precision": "year",
+     "note": "The Sound of Music / Mary Poppins period"
+    },
+    {
+     "type": "divorce",
+     "date": "1967-01-01",
+     "precision": "year",
+     "note": "Divorces Walton"
+    },
+    {
+     "type": "marriage",
+     "date": "1969-11-12",
+     "precision": "day",
+     "note": "Marries Blake Edwards"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  },
+  {
+   "id": "E121",
+   "name": "Christopher Plummer",
+   "public_figure": true,
+   "birth": {
+    "date": "1929-12-13",
+    "time": "11:00",
+    "time_source": "birth_certificate",
+    "rodden": "AA",
+    "place": "Toronto, Ontario, Canada",
+    "lat": 43.6532,
+    "lon": -79.3832,
+    "tz_offset_hours": -5.0,
+    "timezone": "America/Toronto"
+   },
+   "events": [
+    {
+     "type": "marriage",
+     "date": "1956-01-01",
+     "precision": "year",
+     "note": "Marries Tammy Grimes"
+    },
+    {
+     "type": "divorce",
+     "date": "1960-01-01",
+     "precision": "year",
+     "note": "Divorces Grimes"
+    },
+    {
+     "type": "marriage",
+     "date": "1970-01-01",
+     "precision": "year",
+     "note": "Marries Elaine Taylor"
+    },
+    {
+     "type": "death",
+     "date": "2021-02-05",
+     "precision": "day",
+     "note": "Connecticut"
+    }
+   ],
+   "never": [],
+   "source": "Astro-Databank (Rodden AA)"
+  }
+ ]
+}
