@@ -114,6 +114,8 @@ function Events({ kp, ruling }: { kp: Extract<Kp, { available: true }>; ruling: 
     <div className="space-y-3">
       <h4 className="font-serif text-base text-indigo-night">{T.t("kp.events")}</h4>
       <p className="text-xs text-indigo-ink/55">{T.t("kp.eventsNote")} {T.t("kp.rulingMark")}</p>
+      <p className="rounded-md border border-indigo-ink/10 bg-ivory-50 px-3 py-2 text-xs italic text-indigo-ink/70"
+         data-testid="kp-tested-note">{T.t("kp.testedNote")}</p>
       <div className="grid gap-3 md:grid-cols-2" data-testid="kp-events">
         {kp.events.map((e) => (
           <div key={e.id} className="rounded-lg border border-gold-pale/70 bg-ivory-50 p-3" data-testid={`kp-event-${e.id}`}>

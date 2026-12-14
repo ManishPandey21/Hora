@@ -118,7 +118,7 @@ def test_kp_page(k):
     set_lang("en")
     h = build_report_html(k, sections=["kp"])
     assert t("pdf.sp.kp.title") in h and t("pdf.sp.bnn.title") not in h
-    for key in ("pdf.sp.kp.cusps", "pdf.sp.kp.planets", "pdf.sp.kp.events", "pdf.sp.kp.ruling",
+    for key in ("pdf.sp.kp.cusps", "pdf.sp.kp.planets", "pdf.sp.kp.events", "pdf.sp.kp.tested_note", "pdf.sp.kp.ruling",
                 "pdf.sp.kp.ev.marriage", "pdf.sp.kp.ev.health_issue", "pdf.sp.kp.v.not_promised",
                 "pdf.sp.kp.v.promised"):
         assert t(key) in h

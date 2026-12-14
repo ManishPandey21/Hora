@@ -970,7 +970,7 @@ def _kp(kp: dict | None) -> str:
             f'<th>{L("sp.kp.sign_lord")} → {L("sp.kp.star_lord")} → {L("sp.kp.sub_lord")}</th>'
             '<th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>'
             f'<tbody>{prow}</tbody></table>'
-            f'<h3>{L("sp.kp.events")}</h3><p class="small">{L("sp.kp.events_note")}</p>'
+            f'<h3>{L("sp.kp.events")}</h3><p class="small">{L("sp.kp.events_note")}</p><p class="small"><em>{L("sp.kp.tested_note")}</em></p>'
             f'<table class="data md"><thead><tr><th>{L("sp.kp.event")}</th><th>{L("sp.kp.houses")}</th>'
             f'<th>{L("sp.kp.chain")}</th><th>{L("sp.kp.verdict")}</th><th>{L("sp.kp.windows")}</th></tr></thead>'
             f'<tbody>{erow}</tbody></table>'

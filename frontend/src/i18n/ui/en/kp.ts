@@ -18,6 +18,7 @@ export const kp = {
   "kp.levelsNote": "A: the bhava of the planet's star lord. B: the planet's own bhava. C: the houses its star lord owns. D: the houses it owns. A and B are the stronger links. Rahu and Ketu act for the lord of the sign they occupy and for every planet in the same sign (its bhava and the houses it owns).",
   "kp.events": "Event promise & timing",
   "kp.eventsNote": "An event is promised when its cusp's sub-lord and that sub-lord's star lord, between them, occupy or own one of the event's houses and none of the houses against it; it is mixed (indicated, with obstacles or delays) when they touch both. Periods are Mahadasha–Antardasha spans in the next 20 years whose lords signify the event's houses.",
+  "kp.testedNote": "Tested: on 121 public figures with recorded birth times, these verdicts and periods matched real marriages, births and career events no better than chance. Read them as traditional KP indications, not as forecasts.",
   "kp.event": "Event",
   "kp.houses": "Houses",
   "kp.against": "against: {list}",
