@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useEffect, useRef, useState } from "react";
 import { Heart, Loader2, Pencil, FileDown, AlertCircle, CheckCircle2, MinusCircle, XCircle } from "lucide-react";
 import BirthForm from "@/components/BirthForm";
@@ -34,7 +37,7 @@ export default function MatchView({ onBusy }: { onBusy?: (busy: boolean) => void
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/match", {
+      const res = await fetch(appPath("/api/match"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bride: { ...pair.bride, lang }, groom: { ...pair.groom, lang }, lang }),
@@ -73,7 +76,7 @@ export default function MatchView({ onBusy }: { onBusy?: (busy: boolean) => void
     if (!result) return;
     setPdfLoading(true);
     try {
-      const res = await fetch("/api/export-match-pdf", {
+      const res = await fetch(appPath("/api/export-match-pdf"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ match: result }),

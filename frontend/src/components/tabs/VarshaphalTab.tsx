@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useState } from "react";
 import { BookOpen, Info, Loader2, Sparkles } from "lucide-react";
 import type { Kundali } from "@/lib/types";
@@ -69,7 +72,7 @@ export default function VarshaphalTab({
     if (aiText || aiStatus === "loading") return;
     setAiStatus("loading");
     try {
-      const res = await fetch("/api/varshaphal", {
+      const res = await fetch(appPath("/api/varshaphal"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kundali: k }),

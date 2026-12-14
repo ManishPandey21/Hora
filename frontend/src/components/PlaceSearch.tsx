@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useEffect, useRef, useState } from "react";
 import { MapPin, Loader2, Search } from "lucide-react";
 import { useT } from "@/i18n";
@@ -30,7 +33,7 @@ export default function PlaceSearch({ value, onChange }: { value: Place | null; 
     timer.current = setTimeout(async () => {
       setSearching(true);
       try {
-        const res = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`);
+        const res = await fetch(appPath(`/api/geocode?q=${encodeURIComponent(query)}`));
         const data = await res.json();
         setResults(data.results ?? []);
         setOpen(true);
