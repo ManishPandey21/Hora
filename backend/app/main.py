@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .i18n import LANGS, set_lang
 from urllib.parse import quote
 
-from .models import (PanchangRequest, MuhurtaRequest, PanchangExportRequest, PrashnaRequest,
+from .models import (PanchangRequest, MuhurtaRequest, PanchangExportRequest, PrashnaRequest, KpRulingRequest,
                      KundaliRequest, RectifyRequest, ExportRequest, MatchRequest,
                      MatchExportRequest, EVENT_TYPES)
 from .engine import kundali as kundali_engine
@@ -26,6 +26,7 @@ from .engine import matching as matching_engine
 from .engine import panchang as panchang_engine
 from .engine import muhurta as muhurta_engine
 from .engine import prashna as prashna_engine
+from .engine import kp_engine
 from .engine import constants as C
 from . import report as report_builder
 from . import report_match
@@ -242,6 +243,15 @@ def prashna(req: PrashnaRequest) -> dict:
         raise HTTPException(status_code=500, detail=f"prashna error: {exc}") from exc
     q["meta"] = {**q.get("meta", {}), "lang": req.lang, "place": req.place_label}
     return q
+
+
+@app.post("/api/kp/ruling")
+def kp_ruling(req: KpRulingRequest) -> dict:
+    """KP Ruling Planets for this moment at the given place."""
+    from datetime import datetime as _dt, timezone as _tz
+
+    now = _dt.now(_tz.utc).replace(tzinfo=None)
+    return kp_engine.ruling_planets(now, req.latitude, req.longitude, restore=req.ayanamsa)
 
 
 @app.post("/api/export-panchang-pdf")

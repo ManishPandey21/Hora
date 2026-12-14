@@ -201,6 +201,21 @@ class _PlaceDay(BaseModel):
         return v
 
 
+class KpRulingRequest(BaseModel):
+    """KP Ruling Planets for now at a place: coordinates only, no birth data."""
+    model_config = ConfigDict(extra="forbid")
+    latitude: float = Field(ge=-66, le=66)      # Placidus Ascendant is undefined nearer the poles
+    longitude: float = Field(ge=-180, le=180)
+    ayanamsa: str = Field(default="lahiri")     # the mode to restore afterwards
+
+    @field_validator("ayanamsa")
+    @classmethod
+    def _valid_ayanamsa(cls, v: str) -> str:
+        if v not in C.AYANAMSA_MODES:
+            raise ValueError("unknown ayanamsa")
+        return v
+
+
 class PanchangRequest(_PlaceDay):
     """One civil date at a place (no personal data)."""
     date: str

@@ -1,0 +1,192 @@
+"""Krishnamurti Paddhati: sub-lord chain, Placidus bhavas, four-level significators,
+event promise from the cusp sub-lord, dasha windows and Ruling Planets."""
+from datetime import datetime
+
+import pytest
+import swisseph as swe
+
+from app.engine import core
+from app.engine import kp_engine as K
+from app.engine.kundali import build_kundali
+
+REF = dict(name="", birth_dt_utc=datetime(1979, 11, 21, 1, 21), lat=18.671384, lon=81.193991,
+           tz_offset_hours=5.5, place_label="", asof_utc=datetime(2026, 12, 14, 6, 0))
+
+
+@pytest.fixture(scope="module")
+def ref():
+    return build_kundali(**REF)
+
+
+# --- sub-lord chain ---------------------------------------------------------------
+
+@pytest.mark.parametrize("lon,chain", [
+    (0.0, ("Mars", "Ketu", "Ketu")),            # Aries 0°: Ashwini, first sub is Ketu
+    (0.5, ("Mars", "Ketu", "Ketu")),            # Ketu sub ends at 0°46'40"
+    (0.78, ("Mars", "Ketu", "Venus")),          # Venus sub 0°46'40" to 3°0'0"
+    (3.01, ("Mars", "Ketu", "Sun")),
+    (13.34, ("Mars", "Venus", "Venus")),        # Bharani starts with its own lord
+    (29.99, ("Mars", "Sun", "Rahu")),           # Krittika in Aries: Sun star; Rahu sub 29°13.20" to 31°13.20"
+    (359.99, ("Jupiter", "Mercury", "Saturn")),  # Revati's last sub is Saturn
+])
+def test_sub_lord_chain(lon, chain):
+    c = K.chain(lon)
+    assert (c["sign_lord"], c["star_lord"], c["sub_lord"]) == chain
+
+
+def test_sub_spans_follow_vimshottari_proportions():
+    # Every nakshatra splits into 9 subs summing to 13°20'; Ketu's sub is 7/120 of it.
+    edges = K.sub_edges(0)
+    assert [e[0] for e in edges] == ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"]
+    assert edges[0][2] == pytest.approx(40 / 3 * 7 / 120)
+    assert edges[-1][2] == pytest.approx(40 / 3)
+
+
+# --- bhavas -------------------------------------------------------------------------
+
+def test_bhava_of_uses_placidus_cusp_ranges_and_wraps():
+    cusps = [350.0 + 30 * i for i in range(12)]
+    cusps = [c % 360 for c in cusps]
+    assert K.bhava_of(355.0, cusps) == 1
+    assert K.bhava_of(5.0, cusps) == 1     # wraps through 0°
+    assert K.bhava_of(20.0, cusps) == 2
+    assert K.bhava_of(349.0, cusps) == 12
+
+
+# --- significators ------------------------------------------------------------------
+
+def _pl(name, lon, bhava):
+    return {"planet": name, "longitude": lon, "house": bhava, "star_lord": K.chain(lon)["star_lord"],
+            "sign_lord": K.chain(lon)["sign_lord"]}
+
+
+def test_planet_significations_four_levels():
+    # Sun at 5° Aries (Ketu star) in bhava 1; Ketu in Libra in bhava 7. A node owns the
+    # houses of the lord of its sign: Ketu in Libra owns Venus's 2 and 7.
+    # Owners: cusp n in sign n-1, so cusp 1 Aries (Mars), cusp 5 Leo (Sun).
+    cusp_signs = list(range(12))  # cusp n in sign n-1
+    planets = {"Sun": _pl("Sun", 5.0, 1), "Ketu": _pl("Ketu", 185.0, 7), "Mars": _pl("Mars", 100.0, 4)}
+    sig = K.significations(planets, cusp_signs)
+    assert sig["Sun"] == {"A": [7], "B": [1], "C": [2, 7], "D": [5]}
+    assert sig["Ketu"]["D"] == [2, 7]
+    assert sig["Mars"]["D"] == [1, 8]
+
+
+def test_house_significators_invert_planet_levels():
+    sig = {"Sun": {"A": [7], "B": [1], "C": [], "D": [5]}, "Mars": {"A": [], "B": [1], "C": [5], "D": [1, 8]}}
+    hs = K.house_significators(sig)
+    assert hs[0] == {"house": 1, "A": [], "B": ["Sun", "Mars"], "C": [], "D": ["Mars"]}
+    assert hs[4] == {"house": 5, "A": [], "B": [], "C": ["Mars"], "D": ["Sun"]}
+
+
+# --- promise -------------------------------------------------------------------------
+
+@pytest.mark.parametrize("houses,verdict", [
+    ([2, 4], "promised"), ([7, 6], "mixed"), ([6], "not_promised"), ([3, 4], "not_promised"),
+])
+def test_verdict_for_marriage(houses, verdict):
+    ev = next(e for e in K.EVENTS if e["id"] == "marriage")
+    assert K.verdict(houses, ev) == verdict
+
+
+def test_event_table():
+    by = {e["id"]: e for e in K.EVENTS}
+    assert list(by) == ["marriage", "job", "property", "children", "foreign_travel", "health_issue"]
+    assert (by["marriage"]["cusp"], by["marriage"]["group"], by["marriage"]["negating"]) == (7, [2, 7, 11], [1, 6, 10])
+    assert by["health_issue"]["group"] == [6, 8, 12] and by["health_issue"]["cusp"] == 1
+
+
+# --- whole chart ---------------------------------------------------------------------
+
+def test_reference_chart_cusps_match_swiss_placidus(ref):
+    kp = ref["kp"]
+    assert kp["available"] is True
+    swe.set_sid_mode(swe.SIDM_KRISHNAMURTI, 0, 0)
+    cusps, _ = swe.houses_ex(ref["meta"]["julian_day_ut"], REF["lat"], REF["lon"], b"P", swe.FLG_SIDEREAL)
+    core.set_ayanamsa("lahiri")
+    assert [c["longitude"] for c in kp["cusps"]] == pytest.approx([round(c, 4) for c in cusps[:12]], abs=1e-4)
+    assert kp["cusps"][0]["sign"] == "Scorpio"  # KP Lagna stays in Scorpio for the reference chart
+    assert len(kp["planets"]) == 9 and all(1 <= p["house"] <= 12 for p in kp["planets"])
+
+
+def test_ayanamsa_is_restored_after_kp(ref):
+    # The chart is Lahiri: its ayanamsa value must be Lahiri's, and a fresh calculation after the
+    # build must still be in Lahiri.
+    jd = ref["meta"]["julian_day_ut"]
+    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
+    lahiri = swe.get_ayanamsa_ut(jd)
+    build_kundali(**REF)
+    assert core.ayanamsa_value(jd) == pytest.approx(lahiri)
+    assert ref["kp"]["ayanamsa_value"] != pytest.approx(lahiri, abs=1e-3)
+
+
+def test_events_and_windows(ref):
+    kp = ref["kp"]
+    assert [e["id"] for e in kp["events"]] == [e["id"] for e in K.EVENTS]
+    for e in kp["events"]:
+        cusp = kp["cusps"][e["cusp"] - 1]
+        assert e["sub_lord"] == cusp["sub_lord"]
+        assert e["verdict"] in ("promised", "mixed", "not_promised")
+        if e["verdict"] == "not_promised":
+            assert e["windows"] == []
+        assert len(e["windows"]) <= 6
+        for w in e["windows"]:
+            assert w["mahadasha"] in e["significators"] and w["antardasha"] in e["strong_significators"]
+            assert w["end"] > "2026-12-14" and w["start"] < "2046-12-14"
+        assert set(e["strong_significators"]) <= set(e["significators"])
+
+
+def test_strong_significators_are_the_occupation_levels(ref):
+    kp = ref["kp"]
+    by = {p["planet"]: p["signifies"] for p in kp["planets"]}
+    job = next(e for e in kp["events"] if e["id"] == "job")
+    assert job["strong_significators"] == [p for p in by if any(h in job["group"] for h in by[p]["A"] + by[p]["B"])]
+    # Reference chart: only the Sun (star lord Saturn in the 10th) and Saturn (in the 10th) are strong.
+    assert job["strong_significators"] == ["Sun", "Saturn"]
+    assert all(w["antardasha"] in ("Sun", "Saturn") for w in job["windows"])
+
+
+def test_ruling_planets_shape(ref):
+    rp = ref["kp"]["ruling_planets"]
+    assert rp["day_lord"] == "Moon"  # 14 Dec 2026 is a Monday, after sunrise at 11:30 IST
+    for k in ("asc", "moon"):
+        assert set(rp[k]) == {"sign_lord", "star_lord", "sub_lord"}
+    assert set(rp["planets"]) >= {rp["day_lord"], rp["asc"]["sign_lord"], rp["moon"]["star_lord"]}
+
+
+def test_day_lord_changes_at_sunrise_not_midnight():
+    # 14 Dec 2026, 05:00 IST (23:30 UT on the 13th) is before sunrise: still Sunday.
+    rp = K.ruling_planets(datetime(2026, 12, 13, 23, 30), REF["lat"], REF["lon"], restore="lahiri")
+    assert rp["day_lord"] == "Sun"
+
+
+def test_high_latitude_is_unavailable():
+    k = build_kundali(**{**REF, "lat": 70.0, "lon": 25.0})
+    assert k["kp"] == {"available": False, "reason": "latitude"}
+
+
+def test_no_degrees_or_identity_in_system_meta(ref):
+    assert "1979" not in str(ref["kp"]["system_meta"])
+
+
+# --- API -----------------------------------------------------------------------------------
+
+def test_ruling_endpoint_returns_now_and_restores_ayanamsa():
+    from app import main
+    from app.models import KpRulingRequest
+    core.set_ayanamsa("raman")
+    swe.set_sid_mode(swe.SIDM_RAMAN, 0, 0)
+    raman = swe.get_ayanamsa_ut(2461000.0)
+    r = main.kp_ruling(KpRulingRequest(latitude=REF["lat"], longitude=REF["lon"], ayanamsa="raman"))
+    assert set(r) == {"at", "day_lord", "asc", "moon", "nodes", "planets"}
+    assert core.ayanamsa_value(2461000.0) == pytest.approx(raman)
+    core.set_ayanamsa("lahiri")
+
+
+def test_ruling_request_takes_only_coordinates():
+    from pydantic import ValidationError
+    from app.models import KpRulingRequest
+    with pytest.raises(ValidationError):
+        KpRulingRequest(latitude=10, longitude=10, name="x")
+    with pytest.raises(ValidationError):
+        KpRulingRequest(latitude=70, longitude=10)

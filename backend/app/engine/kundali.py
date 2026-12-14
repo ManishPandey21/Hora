@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 from . import constants as C
 from . import specialized
+from . import kp_engine
 from . import bnn, core, dignity, vargas, dasha, yogini, ashtottari, chara, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
 
 
@@ -177,6 +178,8 @@ def build_kundali(
         birth_local=(birth_dt_utc + tz_shift).date(), asof_local=(as_of + tz_shift).date(),
         lagna_sign=ascendant.sign_index, planets=planets_json, house_lords=house_lords,
         aspects=graha_drishti, sav_by_house=av["sav"]["by_house"] if av else None)
+    out["kp"] = kp_engine.compute_kp(jd=jd, lat=lat, lon=lon, birth_dt_utc=birth_dt_utc,
+                                     asof_utc=as_of, restore=ayanamsa, node_type=node_type)
     if varsha:
         varsha["year_timeline"] = varshaphal.year_timeline(
             varsha["mudda_dasha"], vim["mahadashas"], (transits or {}).get("upcoming_ingresses", []))
