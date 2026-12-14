@@ -851,6 +851,8 @@ export interface KpWindow { mahadasha: string; antardasha: string; start: string
 export interface KpEvent {
   id: KpEventId; cusp: number; group: number[]; negating: number[];
   sub_lord: string; sub_lord_star_lord: string; star_lord_houses: number[];
+  /** Absent on charts cast before the softer rule (then only the star lord's houses were judged). */
+  sub_lord_houses?: number[]; houses?: number[];
   verdict: KpVerdict; significators: string[]; strong_significators: string[];
   windows_basis: "strong" | "any"; windows: KpWindow[];
 }
@@ -868,6 +870,7 @@ export type Kp =
       planets: (KpLords & { planet: string; longitude: number; sign: string; degree: number; retrograde: boolean; house: number; signifies: KpLevels })[];
       house_significators: ({ house: number } & { A: string[]; B: string[]; C: string[]; D: string[] })[];
       events: KpEvent[];
+      notes?: "children_without_marriage"[];
       ruling_planets: KpRuling;
       dasha_now: { mahadasha: string | null; antardasha: string | null; pratyantardasha: string | null };
       system_meta: Record<string, string>;

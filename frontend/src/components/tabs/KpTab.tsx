@@ -131,8 +131,16 @@ function Events({ kp, ruling }: { kp: Extract<Kp, { available: true }>; ruling: 
             </div>
             <div className="mt-2 text-xs text-indigo-ink/75">
               <span className="text-indigo-ink/50">{T.t("kp.chain")}: </span>
-              {P(e.sub_lord)} → {P(e.sub_lord_star_lord)} → {hs(e.star_lord_houses)}
+              {e.sub_lord_houses
+                ? <>{P(e.sub_lord)} ({hs(e.sub_lord_houses)}) → {P(e.sub_lord_star_lord)} ({hs(e.star_lord_houses)})</>
+                : <>{P(e.sub_lord)} → {P(e.sub_lord_star_lord)} ({hs(e.star_lord_houses)})</>}
             </div>
+            {e.id === "children" && kp.notes?.includes("children_without_marriage") && (
+              <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-[11px] text-amber-900"
+                 data-testid="kp-note-children">
+                ⚠ {T.t("kp.noteChildrenWithoutMarriage")}
+              </p>
+            )}
             {e.verdict !== "not_promised" && (
               <div className="mt-2 text-xs">
                 <div className="text-indigo-ink/50">{T.t("kp.windows")}</div>

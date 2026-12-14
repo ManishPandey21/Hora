@@ -29,9 +29,14 @@ verdicts and windows; the AI only explains them.
   are treated as owning the houses of the lord of the sign they occupy (at C and D).
 - **Houses a planet signifies:** A houses its star lord occupies, B the house it occupies,
   C houses its star lord owns, D houses it owns.
-- **Promise of an event:** take the sub-lord of the event's cusp, and the houses its star lord
-  signifies (occupies or owns). Promised if those include a house of the event group and none
-  of its negating houses; "mixed" if both; "not promised" if only negating or none of the group.
+- **Promise of an event (softer rule, chosen by the user after testing the strict one against
+  their own life events):** take the sub-lord of the event's cusp; judge the houses that sub-lord
+  occupies or owns together with the houses its star lord occupies or owns. Promised if those
+  include a house of the event group and none of its negating houses; "mixed" (indicated, with
+  obstacles or delays) if both; "not promised" if only negating or none of the group.
+- **Consistency note:** each event is judged from its own cusp, so the engine adds
+  `notes: ["children_without_marriage"]` when children are indicated but marriage is not
+  promised. The UI, PDF and AI reading show it as a sign the birth time may need checking.
 
   | event | cusp | group | negating |
   |---|---|---|---|

@@ -173,8 +173,9 @@ const kpK = {
                 sign_lord: "Mars", star_lord: "Saturn", sub_lord: "Saturn", signifies: { A: [10], B: [12], C: [3, 4], D: [10] } }],
     house_significators: [{ house: 10, A: ["Sun"], B: ["Saturn"], C: [], D: ["Sun"] }],
     events: [{ id: "job", cusp: 10, group: [2, 6, 10, 11], negating: [1, 5, 9], sub_lord: "Sun", sub_lord_star_lord: "Saturn",
-               star_lord_houses: [3, 4, 10], verdict: "promised", significators: ["Sun", "Saturn"], strong_significators: ["Sun"],
+               sub_lord_houses: [1, 12], star_lord_houses: [3, 4, 10], houses: [1, 3, 4, 10, 12], verdict: "promised", significators: ["Sun", "Saturn"], strong_significators: ["Sun"],
                windows_basis: "strong", windows: [{ mahadasha: "Moon", antardasha: "Sun", start: "2034-07-08", end: "2035-01-07", ruling: ["Moon"] }] }],
+    notes: ["children_without_marriage"],
     ruling_planets: { at: "2026-12-14T06:00:00Z", day_lord: "Moon", asc: { sign_lord: "Saturn", star_lord: "Rahu", sub_lord: "Venus" },
                       moon: { sign_lord: "Saturn", star_lord: "Mars", sub_lord: "Rahu" }, nodes: ["Rahu"], planets: ["Moon", "Saturn"] },
     dasha_now: { mahadasha: "Moon", antardasha: "Rahu", pratyantardasha: null },
@@ -207,9 +208,20 @@ test("KP stars follow the Ruling Planets passed in, not the ones stored at calcu
   assert.equal(c.ruling_planets.cast_on, "2027-06-01");
 });
 
+test("KP payload carries both house lists and the consistency notes", () => {
+  const c = curateKp(kpK);
+  assert.deepEqual(c.events[0].sub_lord_occupies_or_owns, [1, 12]);
+  assert.deepEqual(c.events[0].star_lord_occupies_or_owns, [3, 4, 10]);
+  assert.deepEqual(c.events[0].houses_judged, [1, 3, 4, 10, 12]);
+  assert.deepEqual(c.consistency_notes, ["children_without_marriage"]);
+  assert.deepEqual(curateKp({ ...kpK, kp: { ...kpK.kp, notes: undefined } }).consistency_notes, []);
+});
+
 test("KP prompt keeps the AI on the computed verdicts and dates", () => {
   const p = SYSTEM_PROMPTS.kp;
   assert.match(p, /never[^\n]*(change|overrule)[^\n]*verdict/i);
   assert.match(p, /only the (dates|windows)/i);
   assert.match(p, /not_promised/);
+  assert.match(p, /sub-lord occupies or owns/);
+  assert.match(p, /children_without_marriage/);
 });

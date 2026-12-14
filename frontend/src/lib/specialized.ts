@@ -122,7 +122,8 @@ export function curateKp(k: Kundali) {
     events: kp.events.map((e) => ({
       event: e.id, cusp: e.cusp, event_houses: e.group, negating_houses: e.negating,
       cusp_sub_lord: e.sub_lord, sub_lords_star_lord: e.sub_lord_star_lord,
-      star_lord_occupies_or_owns: e.star_lord_houses, verdict: e.verdict,
+      sub_lord_occupies_or_owns: e.sub_lord_houses ?? [], star_lord_occupies_or_owns: e.star_lord_houses,
+      houses_judged: e.houses ?? e.star_lord_houses, verdict: e.verdict,
       significators: e.significators, strong_significators: e.strong_significators,
       windows_basis: e.windows_basis,
       // Stars follow the Ruling Planets given here (they may have been refreshed since the chart was cast).
@@ -133,6 +134,7 @@ export function curateKp(k: Kundali) {
     planets: kp.planets.map((p) => ({ planet: p.planet, bhava: p.house, signifies: p.signifies })),
     ruling_planets: { cast_on: rp.at.slice(0, 10), day_lord: rp.day_lord, ascendant: rp.asc, moon: rp.moon, nodes_added: rp.nodes, planets: rp.planets },
     running_dasha: kp.dasha_now,
+    consistency_notes: kp.notes ?? [],
   };
 }
 
@@ -238,10 +240,11 @@ export const KP_SYSTEM_PROMPT = `Act as an astrologer trained in Krishnamurti Pa
 ${COMMON}
 
 KP RULES — follow strictly:
-- Every verdict (promised, mixed, not_promised) and every window was computed by the engine. Never change, overrule or soften a verdict into its opposite; explain it from the sub-lord chain given: the cusp's sub-lord, that sub-lord's star lord, and the houses that star lord occupies or owns, against the event houses and the negating houses.
+- Every verdict (promised, mixed, not_promised) and every window was computed by the engine. Never change, overrule or soften a verdict into its opposite; explain it from the sub-lord chain given: the houses the cusp's sub-lord occupies or owns together with the houses its star lord occupies or owns (houses_judged), against the event houses and the negating houses.
 - "mixed" means the event is indicated but with obstacles or delays from the negating houses; "not_promised" means the KP rule used here does not support the event from this chart alone. Say that gently, as an indication, and never as a certainty.
 - For timing quote only the dates in the windows; never derive other dates, and give no window for a not_promised event. A lord marked in "ruling" is also one of the Ruling Planets cast on ruling_planets.cast_on, which KP takes as confirmation; call them the Ruling Planets of that date. windows_basis "any" means no planet signified the event strongly, so the timing is weaker.
 - Use bhava numbers as given (KP Placidus bhavas, not whole signs).
+- If consistency_notes contains "children_without_marriage", children are indicated while marriage is not promised. Say plainly that KP judges each event from its own cusp, that children normally follow marriage, and that this inconsistency often means the birth time should be checked (rectified); do not resolve it yourself.
 
 Structure (Markdown, headings exactly as numbered):
 ## 1. Overview
