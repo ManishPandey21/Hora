@@ -5,9 +5,10 @@ and (verbatim, never recomputed) by the LLM prediction layer.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import constants as C
+from . import specialized
 from . import core, dignity, vargas, dasha, yogini, ashtottari, chara, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
 
 
@@ -168,6 +169,11 @@ def build_kundali(
         "jaimini": jm,
     }
     out["yoga_assessment"] = yoga_assess.assess(out)
+    tz_shift = timedelta(hours=tz_offset_hours)
+    out["specialized"] = specialized.compute_specialized(
+        birth_local=(birth_dt_utc + tz_shift).date(), asof_local=(as_of + tz_shift).date(),
+        lagna_sign=ascendant.sign_index, planets=planets_json, house_lords=house_lords,
+        aspects=graha_drishti, sav_by_house=av["sav"]["by_house"] if av else None)
     if varsha:
         varsha["year_timeline"] = varshaphal.year_timeline(
             varsha["mudda_dasha"], vim["mahadashas"], (transits or {}).get("upcoming_ingresses", []))
