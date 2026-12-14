@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   LayoutGrid, Clock, ScrollText, Sparkles, Download, Grid2x2, Diamond,
-  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange, Orbit, Compass,
+  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange, Orbit, Compass, Aperture,
 } from "lucide-react";
 import type { Kundali, BirthInput } from "@/lib/types";
 import OverviewTab from "./tabs/OverviewTab";
@@ -16,12 +16,16 @@ import AshtakavargaTab from "./tabs/AshtakavargaTab";
 import VarshaphalTab from "./tabs/VarshaphalTab";
 import GocharTab from "./tabs/GocharTab";
 import JaiminiTab from "./tabs/JaiminiTab";
+import SpecializedTab, { type SpecializedAi } from "./tabs/SpecializedTab";
+import PdfExportModal from "./PdfExportModal";
+import type { AiState } from "./AiReading";
+import { aiNeeds, type SectionId } from "@/lib/specialized";
 import RectifyModal from "./RectifyModal";
 import EssentialsCard from "./EssentialsCard";
 import { useT } from "@/i18n";
 import type { UiKey } from "@/i18n/ui/en";
 
-type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "jaimini" | "remedies";
+type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "jaimini" | "specialized" | "remedies";
 
 function PrintHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -39,6 +43,7 @@ const TABS: { id: TabId; label: UiKey; print: UiKey; icon: typeof LayoutGrid }[]
   { id: "varshaphal", label: "common.tab.varshaphal", print: "common.print.varshaphal", icon: CalendarRange },
   { id: "gochar", label: "common.tab.gochar", print: "common.print.gochar", icon: Orbit },
   { id: "jaimini", label: "common.tab.jaimini", print: "common.print.jaimini", icon: Compass },
+  { id: "specialized", label: "sp.tab", print: "sp.print", icon: Aperture },
   { id: "remedies", label: "common.tab.remedies", print: "common.print.remedies", icon: Gem },
 ];
 
@@ -63,12 +68,17 @@ export default function Dashboard({
   const [aiPrediction, setAiPrediction] = useState<string | null>(null);
   const [aiRemedies, setAiRemedies] = useState<string | null>(null);
   const [aiVarsha, setAiVarsha] = useState<string | null>(null);
+  const [showPdf, setShowPdf] = useState(false);
+  const [spAi, setSpAiState] = useState<SpecializedAi>({ bcp: { status: "idle" }, sudarshana: { status: "idle" } });
+  const [spView, setSpViewState] = useState({ bcp: false, sudarshana: false });
+  const setSpAi = (m: keyof SpecializedAi, st: AiState) => setSpAiState((cur) => ({ ...cur, [m]: st }));
+  const setSpView = (m: keyof SpecializedAi, on: boolean) => setSpViewState((cur) => ({ ...cur, [m]: on }));
 
   // Pull the detailed AI reading, the Varshaphal synthesis and (only when the
   // reading is unavailable) the remedies, if a key is configured. Reuses any
   // already generated in the tabs; the calls run in parallel. Silent no-op
   // when no LLM is available.
-  async function gatherAi(): Promise<{ pred?: string; rem?: string; varsha?: string }> {
+  async function gatherAi(need: { predictions: boolean; varshaphal: boolean }): Promise<{ pred?: string; rem?: string; varsha?: string }> {
     const ask = (route: string, cached: string | null, save: (v: string) => void): Promise<string | undefined> =>
       cached
         ? Promise.resolve(cached)
@@ -86,20 +96,22 @@ export default function Dashboard({
               return undefined;
             })
             .catch(() => undefined);
+    if (!need.predictions && !need.varshaphal) return {};
     const [pred, varsha] = await Promise.all([
-      ask("/api/predict", aiPrediction, setAiPrediction),
-      k.varshaphal ? ask("/api/varshaphal", aiVarsha, setAiVarsha) : Promise.resolve(undefined),
+      need.predictions ? ask("/api/predict", aiPrediction, setAiPrediction) : Promise.resolve(undefined),
+      need.varshaphal && k.varshaphal ? ask("/api/varshaphal", aiVarsha, setAiVarsha) : Promise.resolve(undefined),
     ]);
     // The full horoscope report includes its own Remedies section (8), so a
     // separate AI-remedies call is only needed when the report is unavailable.
-    const rem = pred ? undefined : await ask("/api/remedies", aiRemedies, setAiRemedies);
+    const rem = pred || !need.predictions ? undefined : await ask("/api/remedies", aiRemedies, setAiRemedies);
     return { pred, rem, varsha };
   }
 
-  async function downloadPdf() {
+  async function downloadPdf(sections: SectionId[]) {
+    setShowPdf(false);
     setPdfLoading(true);
     try {
-      const ai = await gatherAi();
+      const ai = await gatherAi(aiNeeds(sections));
       const res = await fetch("/api/export-pdf", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -110,6 +122,7 @@ export default function Dashboard({
           predictions_markdown: ai.pred,
           remedies_markdown: ai.rem,
           varshaphal_markdown: ai.varsha,
+          sections,
         }),
       });
       if (!res.ok) {
@@ -194,12 +207,14 @@ export default function Dashboard({
           <button onClick={() => window.print()} className="btn-ghost" title={T.t("common.printTitle")}>
             <Printer size={15} /> {T.t("common.print")}
           </button>
-          <button onClick={downloadPdf} disabled={pdfLoading} className="btn-primary" title={T.t("common.pdfTitle")}>
+          <button onClick={() => setShowPdf(true)} disabled={pdfLoading} className="btn-primary" title={T.t("common.pdfTitle")}>
             {pdfLoading ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
             {T.t("common.pdf")}
           </button>
         </div>
       </div>
+
+      {showPdf && <PdfExportModal onClose={() => setShowPdf(false)} onDownload={downloadPdf} />}
 
       {showRectify && (
         <RectifyModal
@@ -276,6 +291,10 @@ export default function Dashboard({
         <section className={tab === "jaimini" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("jaimini"))}</PrintHeading>
           <JaiminiTab k={k} />
+        </section>
+        <section className={tab === "specialized" ? "block" : "hidden print:block print-break"}>
+          <PrintHeading>{T.t(prefix("specialized"))}</PrintHeading>
+          <SpecializedTab k={k} ai={spAi} setAi={setSpAi} view={spView} setView={setSpView} />
         </section>
         <section className={tab === "remedies" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("remedies"))}</PrintHeading>

@@ -1,0 +1,176 @@
+// Specialized systems (BCP, Sudarshana Chakra, Prashna): AI payloads, prompts and
+// small pure helpers. Kept free of "@/" runtime imports so node tests can load it.
+import type { Kundali, Prashna } from "./types";
+
+/** Report sections the PDF export can include, mirroring backend report.SECTION_IDS. */
+export const SECTION_GROUPS = {
+  core: ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+         "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
+  specialized: ["bcp", "sudarshana"],
+} as const;
+
+export type SectionId = (typeof SECTION_GROUPS)["core"][number] | (typeof SECTION_GROUPS)["specialized"][number];
+
+export const ALL_SECTIONS: SectionId[] = [...SECTION_GROUPS.core, ...SECTION_GROUPS.specialized];
+
+/** Chosen ids in report order (the order the backend renders them anyway). */
+export function orderedSections(chosen: Iterable<SectionId>): SectionId[] {
+  const set = new Set(chosen);
+  return ALL_SECTIONS.filter((s) => set.has(s));
+}
+
+/** Which AI readings a PDF with these sections needs. */
+export function aiNeeds(chosen: Iterable<SectionId>): { predictions: boolean; varshaphal: boolean } {
+  const set = new Set(chosen);
+  return { predictions: set.has("predictions"), varshaphal: set.has("varshaphal") };
+}
+
+export const AI_METHODS = ["bcp", "sudarshana", "prashna"] as const;
+export type AiMethod = (typeof AI_METHODS)[number];
+
+export function isAiMethod(m: string): m is AiMethod {
+  return (AI_METHODS as readonly string[]).includes(m);
+}
+
+/** Natal context shared by the BCP and Sudarshana readings: no name, birth date or place. */
+function natal(k: Kundali) {
+  return {
+    lagna: { sign: k.lagna.sign, lord: k.lagna.lord },
+    planets: k.planets
+      .filter((p) => p.name !== "Ascendant")
+      .map((p) => ({
+        planet: p.name, sign: p.sign, house: p.house, dignity: p.dignity?.status,
+        retrograde: p.retrograde, combust: p.combust,
+      })),
+    houses: k.house_lords.map((h) => ({
+      house: h.house, sign: h.sign, lord: h.lord,
+      occupants: k.planets.filter((p) => p.name !== "Ascendant" && p.house === h.house).map((p) => p.name),
+    })),
+  };
+}
+
+/** BCP payload. Year dates are left out: with the age they would give away the birthday. */
+export function curateBcp(k: Kundali) {
+  const b = k.specialized?.bcp;
+  if (!b) return null;
+  return {
+    method: "Bhrigu Chakra Paddhati",
+    rule: k.specialized!.system_meta.bcp,
+    natal: natal(k),
+    running_year_of_life: b.running_year,
+    activated: {
+      house: b.house, sign: b.sign, occupants: b.occupants,
+      lord: b.lord, lord_placed_in_house: b.lord_house, lord_placed_in_sign: b.lord_sign,
+      lord_also_rules_houses: b.lord_house_lordships, aspected_by: b.aspected_by,
+      sarvashtakavarga_bindus: b.sav,
+    },
+    next_years: b.upcoming.slice(1).map((u) => ({ running_year: u.running_year, house: u.house, sign: u.sign })),
+  };
+}
+
+/** Sudarshana payload: rings, confluence and the monthly progression (month numbers, not dates). */
+export function curateSudarshana(k: Kundali) {
+  const s = k.specialized?.sudarshana;
+  if (!s) return null;
+  return {
+    method: "Sudarshana Chakra",
+    rule: k.specialized!.system_meta.sudarshana,
+    natal: natal(k),
+    running_year_of_life: s.running_year,
+    house_activated_from_each_ring: s.house_from_each,
+    rings: s.rings.map((r) => ({
+      ring: r.ring, base_sign: r.base_sign, activated_sign: r.sign, sign_lord: r.lord,
+      house_from_lagna: r.house_from_lagna, occupants: r.occupants,
+    })),
+    confluence: s.confluence,
+    months: s.months.map((m) => ({ month: m.month, signs: m.signs, current: m.current })),
+  };
+}
+
+/** Prashna payload: the moment's chart and the question. No coordinates or place name. */
+export function curatePrashna(p: Prashna, question: string) {
+  return {
+    question: question.trim().slice(0, 500),
+    moment_local: p.moment_local,
+    lagna: { sign: p.lagna.sign, degree: p.lagna.dms, nakshatra: p.lagna.nakshatra, lord: p.lagna.lord },
+    planets: p.planets.map((x) => ({
+      planet: x.name, sign: x.sign, degree: x.dms, house: x.house, dignity: x.dignity?.status,
+      retrograde: x.retrograde, combust: x.combust, d9_sign: x.d9_sign,
+    })),
+    houses: p.house_lords.map((h) => ({
+      house: h.house, sign: h.sign, lord: h.lord,
+      occupants: p.planets.filter((x) => x.house === h.house).map((x) => x.name),
+    })),
+    navamsa_lagna: p.vargas.D9.lagna_sign_name,
+    arudha_lagna: p.arudha_lagna,
+    moon: {
+      sign: p.moon.sign, house: p.moon.house, nakshatra: p.moon.nakshatra,
+      aspects: p.moon.aspects, leaves_sign_at: p.moon.next_sign_change.at,
+    },
+    panchang: p.panchang,
+    rules: p.system_meta,
+  };
+}
+
+/** The verdict line the Prashna prompt asks for ("VERDICT: Yes|No|Mixed"), or null. */
+export function parseVerdict(markdown: string): "yes" | "no" | "mixed" | null {
+  const m = /^\s*\**\s*VERDICT\s*\**\s*[:：]\s*\**\s*(YES|NO|MIXED)\b/im.exec(markdown);
+  return m ? (m[1].toLowerCase() as "yes" | "no" | "mixed") : null;
+}
+
+/** The markdown without its verdict line (the UI shows the verdict as a badge). */
+export function stripVerdict(markdown: string): string {
+  return markdown.replace(/^\s*\**\s*VERDICT\s*\**\s*[:：].*$\n?/im, "").trim();
+}
+
+const COMMON = `
+Use ONLY the pre-computed JSON. Never calculate positions, signs, houses, aspects or dates yourself, and never contradict the JSON.
+Write in plain, warm language for a lay reader; name the classical technique once. Do not predict death, serious illness or disasters; frame difficulties as areas needing care.`;
+
+export const BCP_SYSTEM_PROMPT = `Act as a Vedic astrologer skilled in Bhrigu Chakra Paddhati (BCP), the Bhrigu system in which each year of life activates one house from the Lagna, cycling every 12 years.
+${COMMON}
+
+Structure (Markdown, headings exactly as numbered):
+## 1. The year in one line
+## 2. The activated house
+What this house governs, its sign, the planets in it and the planets aspecting it, and its Sarvashtakavarga bindus (28+ supportive, below 25 strained).
+## 3. The house lord
+Where the lord sits, which other houses it rules, and how that carries the year's theme into those areas.
+## 4. Practical guidance
+Three or four concrete suggestions.
+## 5. The years ahead
+One line per upcoming year from next_years, by house theme.`;
+
+export const SUDARSHANA_SYSTEM_PROMPT = `Act as a Vedic astrologer skilled in the Sudarshana Chakra of Brihat Parashara Hora Shastra, which reads the chart from the Lagna, the Moon and the Sun together.
+${COMMON}
+
+Structure (Markdown, headings exactly as numbered):
+## 1. The year's theme
+## 2. Three viewpoints
+One short paragraph each for the Lagna ring (body and circumstances), the Moon ring (mind and emotions) and the Sun ring (soul, authority, father), using each ring's activated sign, its lord and its occupants.
+## 3. Confluence
+If the confluence list is non-empty, stress that a sign activated in two or three rings gives a confirmed, strong theme; otherwise say the rings point to different areas.
+## 4. Month by month
+A table with the 12 months (month number, the Lagna-ring sign and a one-line focus); mark the current month.
+## 5. Guidance`;
+
+export const PRASHNA_SYSTEM_PROMPT = `Act as a Vedic horary (Prashna) astrologer following Prashna Marga and Tajika horary rules. The chart is cast for the moment the question was asked.
+${COMMON}
+
+Method: identify the house that governs the question; judge the Lagna and its lord (the querent), the question's house and its lord (the matter), the Moon (the mind and the flow of events) and the Moon's Tajika aspects: an applying aspect (ithasala) with the lord of the matter or a benefic favours the outcome, a separating one (isharafa) shows the matter has passed or is fading. Also weigh the Arudha Lagna, the Navamsa Lagna, benefics or malefics in kendras, and the running hora lord.
+
+The FIRST line of your answer must be exactly "VERDICT: Yes", "VERDICT: No" or "VERDICT: Mixed" (in English, whatever the output language).
+Then (Markdown, headings exactly as numbered):
+## 1. The question's house
+## 2. Key factors
+A bulleted list, each bullet naming a factor and whether it supports or opposes.
+## 3. Timing
+Only if the Moon's applying aspects or its sign change give a clear indication; otherwise say timing is unclear.
+## 4. Advice
+If the question is not a yes/no question, answer it directly and use "VERDICT: Mixed".`;
+
+export const SYSTEM_PROMPTS: Record<AiMethod, string> = {
+  bcp: BCP_SYSTEM_PROMPT,
+  sudarshana: SUDARSHANA_SYSTEM_PROMPT,
+  prashna: PRASHNA_SYSTEM_PROMPT,
+};

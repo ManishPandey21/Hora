@@ -424,6 +424,7 @@ export interface Kundali {
   bhava_bala?: { houses: BhavaBalaRow[]; bhava_madhya_method: string };
   ashtakavarga?: Ashtakavarga;
   varshaphal?: Varshaphal;
+  specialized?: Specialized;
   gochar?: Gochar | null;
   jaimini?: Jaimini;
   yoga_assessment?: YogaAssessment;
@@ -711,4 +712,94 @@ export interface MuhurtaResult {
   total_windows: number;
   blocked_days: { date: string; reasons: string[] }[];
   meta: { lang: string; place: string };
+}
+
+// ------------------------------------------------------- Specialized systems
+export interface RunningYear {
+  running_year: number;
+  completed_years: number;
+  year_start: string;
+  year_end: string;
+}
+
+export interface Bcp extends RunningYear {
+  house: number;
+  sign: string;
+  sign_index: number;
+  occupants: string[];
+  lord: string;
+  lord_house: number;
+  lord_sign: string;
+  lord_house_lordships: number[];
+  aspected_by: string[];
+  sav: number | null;
+  upcoming: { running_year: number; house: number; sign: string; start: string; end: string }[];
+}
+
+export type SudarshanaRingName = "Lagna" | "Moon" | "Sun";
+
+export interface SudarshanaRing {
+  ring: SudarshanaRingName;
+  base_sign: string;
+  base_sign_index: number;
+  sign: string;
+  sign_index: number;
+  lord: string;
+  house_from_lagna: number;
+  occupants: string[];
+}
+
+export interface Sudarshana {
+  running_year: number;
+  year_start: string;
+  year_end: string;
+  house_from_each: number;
+  rings: SudarshanaRing[];
+  confluence: { sign: string; sign_index: number; rings: SudarshanaRingName[] }[];
+  months: { month: number; start: string; end: string; signs: Record<SudarshanaRingName, string>; current: boolean }[];
+}
+
+export interface Specialized {
+  bcp: Bcp;
+  sudarshana: Sudarshana;
+  system_meta: Record<string, string>;
+}
+
+export interface MoonAspect {
+  planet: string;
+  aspect: string;
+  angle: number;
+  orb: number;
+  allowed_orb: number;
+  state: "ithasala" | "isharafa";
+}
+
+export interface Prashna {
+  moment_utc: string;
+  moment_local: string;
+  latitude: number;
+  longitude: number;
+  tz_offset_hours: number;
+  ayanamsa: string;
+  lagna: { sign: string; sign_index: number; degree: number; dms: string; nakshatra: string; pada: number; lord: string };
+  planets: PlanetEntry[];
+  house_lords: HouseLord[];
+  vargas: { D1: VargaChart; D9: VargaChart };
+  arudha_lagna: { sign: string; sign_index: number; house: number };
+  moon: {
+    sign: string; sign_index: number; house: number; nakshatra: string; longitude: number; speed: number;
+    aspects: MoonAspect[];
+    next_sign_change: { at: string; sign: string; sign_index: number };
+  };
+  panchang: {
+    date: string; weekday: string; sunrise: string; sunset: string;
+    tithi: { name: string; paksha?: string; end: string } | null;
+    nakshatra: { name: string; end: string } | null;
+    yoga: { name: string; end: string } | null;
+    karana: { name: string; end: string } | null;
+    hora_lord: string | null;
+    choghadiya: { name: string; quality: string; start: string; end: string } | null;
+  };
+  system_meta: Record<string, string>;
+  meta: { engine: string; lang?: string; place?: string };
 }
