@@ -6,7 +6,7 @@ import type { Kundali, Prashna } from "./types";
 export const SECTION_GROUPS = {
   core: ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
          "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
-  specialized: ["bcp", "sudarshana", "bnn"],
+  specialized: ["bcp", "sudarshana", "bnn", "kp"],
 } as const;
 
 export type SectionId = (typeof SECTION_GROUPS)["core"][number] | (typeof SECTION_GROUPS)["specialized"][number];
@@ -25,7 +25,7 @@ export function aiNeeds(chosen: Iterable<SectionId>): { predictions: boolean; va
   return { predictions: set.has("predictions"), varshaphal: set.has("varshaphal") };
 }
 
-export const AI_METHODS = ["bcp", "sudarshana", "bnn", "prashna"] as const;
+export const AI_METHODS = ["bcp", "sudarshana", "bnn", "kp", "prashna"] as const;
 export type AiMethod = (typeof AI_METHODS)[number];
 
 export function isAiMethod(m: string): m is AiMethod {
@@ -107,6 +107,32 @@ export function curateBnn(k: Kundali) {
       .map((p) => ({ planet: p.planet, sign: p.sign, retrograde: p.retrograde, links: p.links })),
     exchanges: b.exchanges,
     transits: b.transits,
+  };
+}
+
+/** KP payload: verdicts, sub-lord chains, significators and dasha windows. No degrees or
+ *  longitudes (cusps and planets together would give away the birth moment), no name or place. */
+export function curateKp(k: Kundali) {
+  const kp = k.kp;
+  if (!kp || !kp.available) return null;
+  const rp = kp.ruling_planets;
+  return {
+    method: "Krishnamurti Paddhati (KP)",
+    rules: kp.system_meta,
+    events: kp.events.map((e) => ({
+      event: e.id, cusp: e.cusp, event_houses: e.group, negating_houses: e.negating,
+      cusp_sub_lord: e.sub_lord, sub_lords_star_lord: e.sub_lord_star_lord,
+      star_lord_occupies_or_owns: e.star_lord_houses, verdict: e.verdict,
+      significators: e.significators, strong_significators: e.strong_significators,
+      windows_basis: e.windows_basis, windows: e.windows,
+    })),
+    cusp_sub_lords: kp.cusps.map((c) => ({ cusp: c.house, sign: c.sign, sign_lord: c.sign_lord, star_lord: c.star_lord, sub_lord: c.sub_lord })),
+    planets: kp.planets.map((p) => ({
+      planet: p.planet, sign: p.sign, bhava: p.house, retrograde: p.retrograde,
+      sign_lord: p.sign_lord, star_lord: p.star_lord, sub_lord: p.sub_lord, signifies: p.signifies,
+    })),
+    ruling_planets: { day_lord: rp.day_lord, ascendant: rp.asc, moon: rp.moon, nodes_added: rp.nodes, planets: rp.planets },
+    running_dasha: kp.dasha_now,
   };
 }
 
@@ -208,6 +234,22 @@ Structure (Markdown, headings exactly as numbered):
 What the current transits switch on, then the upcoming sign changes as a short dated list.
 ## 7. Guidance`;
 
+export const KP_SYSTEM_PROMPT = `Act as an astrologer trained in Krishnamurti Paddhati (KP), the stellar system of Prof. K. S. Krishnamurti.
+${COMMON}
+
+KP RULES — follow strictly:
+- Every verdict (promised, mixed, not_promised) and every window was computed by the engine. Never change, overrule or soften a verdict into its opposite; explain it from the sub-lord chain given: the cusp's sub-lord, that sub-lord's star lord, and the houses that star lord occupies or owns, against the event houses and the negating houses.
+- "mixed" means the event is indicated but with obstacles or delays from the negating houses; "not_promised" means the KP rule used here does not support the event from this chart alone. Say that gently, as an indication, and never as a certainty.
+- For timing quote only the dates in the windows; never derive other dates, and give no window for a not_promised event. A lord marked in "ruling" is also a current Ruling Planet, which KP takes as confirmation. windows_basis "any" means no planet signified the event strongly, so the timing is weaker.
+- Use bhava numbers as given (KP Placidus bhavas, not whole signs).
+
+Structure (Markdown, headings exactly as numbered):
+## 1. Overview
+The running dasha and the Ruling Planets in two or three sentences.
+## 2. Event by event
+One sub-section (###) per event in the JSON order: the verdict in bold, the sub-lord chain that gives it, then the likely periods as a short dated list.
+## 3. Guidance`;
+
 export const PRASHNA_SYSTEM_PROMPT = `Act as a Vedic horary (Prashna) astrologer following Prashna Marga and Tajika horary rules. The chart is cast for the moment the question was asked.
 ${COMMON}
 
@@ -232,5 +274,6 @@ export const SYSTEM_PROMPTS: Record<AiMethod, string> = {
   bcp: BCP_SYSTEM_PROMPT,
   sudarshana: SUDARSHANA_SYSTEM_PROMPT,
   bnn: BNN_SYSTEM_PROMPT,
+  kp: KP_SYSTEM_PROMPT,
   prashna: PRASHNA_SYSTEM_PROMPT,
 };

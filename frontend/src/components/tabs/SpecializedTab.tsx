@@ -11,7 +11,7 @@ const th = "border-b border-gold-pale/70 px-2.5 py-2 text-left text-[10px] font-
 const td = "px-2.5 py-1.5 text-indigo-ink/80 tabular-nums";
 const row = "border-b border-gold-pale/40 last:border-0 even:bg-ivory-50/60";
 
-function Table({ head, children, testId }: { head: string[]; children: React.ReactNode; testId?: string }) {
+export function Table({ head, children, testId }: { head: string[]; children: React.ReactNode; testId?: string }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-gold-pale/70" data-testid={testId}>
       <table className="w-full border-collapse text-xs">
@@ -24,7 +24,7 @@ function Table({ head, children, testId }: { head: string[]; children: React.Rea
   );
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+export function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-gold-pale/70 bg-ivory-50 p-3">
       <div className="text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/50">{label}</div>
@@ -69,7 +69,7 @@ export default function SpecializedTab(props: Props) {
 }
 
 /** Toggle between the computed factors and the AI reading for one system. */
-function Switch({ ai, onAi, onChart, testId }: { ai: boolean; onAi: () => void; onChart: () => void; testId: string }) {
+export function Switch({ ai, onAi, onChart, testId }: { ai: boolean; onAi: () => void; onChart: () => void; testId: string }) {
   const T = useT();
   const tab = (on: boolean) =>
     `inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${

@@ -426,6 +426,7 @@ export interface Kundali {
   varshaphal?: Varshaphal;
   specialized?: Specialized;
   bnn?: Bnn;
+  kp?: Kp;
   gochar?: Gochar | null;
   jaimini?: Jaimini;
   yoga_assessment?: YogaAssessment;
@@ -839,3 +840,35 @@ export interface Bnn {
   };
   system_meta: Record<string, string>;
 }
+
+export interface KpLords { sign_lord: string; star_lord: string; sub_lord: string }
+export type KpLevels = { A: number[]; B: number[]; C: number[]; D: number[] };
+export type KpEventId = "marriage" | "job" | "property" | "children" | "foreign_travel" | "health_issue";
+export type KpVerdict = "promised" | "mixed" | "not_promised";
+
+export interface KpWindow { mahadasha: string; antardasha: string; start: string; end: string; ruling: string[] }
+
+export interface KpEvent {
+  id: KpEventId; cusp: number; group: number[]; negating: number[];
+  sub_lord: string; sub_lord_star_lord: string; star_lord_houses: number[];
+  verdict: KpVerdict; significators: string[]; strong_significators: string[];
+  windows_basis: "strong" | "any"; windows: KpWindow[];
+}
+
+export interface KpRuling {
+  at: string; day_lord: string; asc: KpLords; moon: KpLords; nodes: string[]; planets: string[];
+}
+
+export type Kp =
+  | { available: false; reason: "latitude" }
+  | {
+      available: true;
+      ayanamsa_value: number;
+      cusps: (KpLords & { house: number; longitude: number; sign: string; degree: number })[];
+      planets: (KpLords & { planet: string; longitude: number; sign: string; degree: number; retrograde: boolean; house: number; signifies: KpLevels })[];
+      house_significators: ({ house: number } & { A: string[]; B: string[]; C: string[]; D: string[] })[];
+      events: KpEvent[];
+      ruling_planets: KpRuling;
+      dasha_now: { mahadasha: string | null; antardasha: string | null; pratyantardasha: string | null };
+      system_meta: Record<string, string>;
+    };

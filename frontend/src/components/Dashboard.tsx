@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   LayoutGrid, Clock, ScrollText, Sparkles, Download, Grid2x2, Diamond,
-  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange, Orbit, Compass, Aperture,
+  Gem, Target, Loader2, Printer, Star, Gauge, Grid3x3, CalendarRange, Orbit, Compass, Aperture, Crosshair,
 } from "lucide-react";
 import type { Kundali, BirthInput } from "@/lib/types";
 import OverviewTab from "./tabs/OverviewTab";
@@ -17,6 +17,7 @@ import VarshaphalTab from "./tabs/VarshaphalTab";
 import GocharTab from "./tabs/GocharTab";
 import JaiminiTab from "./tabs/JaiminiTab";
 import SpecializedTab, { type SpecializedAi } from "./tabs/SpecializedTab";
+import KpTab from "./tabs/KpTab";
 import PdfExportModal from "./PdfExportModal";
 import type { AiState } from "./AiReading";
 import { aiNeeds, type SectionId } from "@/lib/specialized";
@@ -25,7 +26,7 @@ import EssentialsCard from "./EssentialsCard";
 import { useT } from "@/i18n";
 import type { UiKey } from "@/i18n/ui/en";
 
-type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "jaimini" | "specialized" | "remedies";
+type TabId = "overview" | "dasha" | "predictions" | "yogas" | "strength" | "ashtakavarga" | "varshaphal" | "gochar" | "jaimini" | "specialized" | "kp" | "remedies";
 
 function PrintHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -44,6 +45,7 @@ const TABS: { id: TabId; label: UiKey; print: UiKey; icon: typeof LayoutGrid }[]
   { id: "gochar", label: "common.tab.gochar", print: "common.print.gochar", icon: Orbit },
   { id: "jaimini", label: "common.tab.jaimini", print: "common.print.jaimini", icon: Compass },
   { id: "specialized", label: "sp.tab", print: "sp.print", icon: Aperture },
+  { id: "kp", label: "kp.tab", print: "kp.print", icon: Crosshair },
   { id: "remedies", label: "common.tab.remedies", print: "common.print.remedies", icon: Gem },
 ];
 
@@ -73,6 +75,8 @@ export default function Dashboard({
   const [spView, setSpViewState] = useState({ bcp: false, sudarshana: false, bnn: false });
   const setSpAi = (m: keyof SpecializedAi, st: AiState) => setSpAiState((cur) => ({ ...cur, [m]: st }));
   const setSpView = (m: keyof SpecializedAi, on: boolean) => setSpViewState((cur) => ({ ...cur, [m]: on }));
+  const [kpAi, setKpAi] = useState<AiState>({ status: "idle" });
+  const [kpView, setKpView] = useState(false);
 
   // Pull the detailed AI reading, the Varshaphal synthesis and (only when the
   // reading is unavailable) the remedies, if a key is configured. Reuses any
@@ -295,6 +299,10 @@ export default function Dashboard({
         <section className={tab === "specialized" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("specialized"))}</PrintHeading>
           <SpecializedTab k={k} ai={spAi} setAi={setSpAi} view={spView} setView={setSpView} />
+        </section>
+        <section className={tab === "kp" ? "block" : "hidden print:block print-break"}>
+          <PrintHeading>{T.t(prefix("kp"))}</PrintHeading>
+          <KpTab k={k} ai={kpAi} setAi={setKpAi} view={kpView} setView={setKpView} />
         </section>
         <section className={tab === "remedies" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("remedies"))}</PrintHeading>

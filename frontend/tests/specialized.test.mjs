@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   SECTION_GROUPS, ALL_SECTIONS, orderedSections, aiNeeds, isAiMethod,
-  curateBcp, curateSudarshana, curatePrashna, curateBnn, parseVerdict, stripVerdict, SYSTEM_PROMPTS,
+  curateBcp, curateSudarshana, curatePrashna, curateBnn, curateKp, parseVerdict, stripVerdict, SYSTEM_PROMPTS,
 } from "../src/lib/specialized.ts";
 
 const planets = [
@@ -43,9 +43,9 @@ const leaks = (o) => {
 
 test("section groups mirror the backend ids and keep report order", () => {
   assert.equal(SECTION_GROUPS.core.length, 11);
-  assert.deepEqual(SECTION_GROUPS.specialized, ["bcp", "sudarshana", "bnn"]);
+  assert.deepEqual(SECTION_GROUPS.specialized, ["bcp", "sudarshana", "bnn", "kp"]);
   assert.deepEqual(orderedSections(["sudarshana", "vimshottari", "bcp"]), ["vimshottari", "bcp", "sudarshana"]);
-  assert.equal(ALL_SECTIONS.length, 14);
+  assert.equal(ALL_SECTIONS.length, 15);
 });
 
 test("aiNeeds only asks for readings the chosen sections print", () => {
@@ -53,9 +53,9 @@ test("aiNeeds only asks for readings the chosen sections print", () => {
   assert.deepEqual(aiNeeds(ALL_SECTIONS), { predictions: true, varshaphal: true });
 });
 
-test("isAiMethod accepts only the Phase 1 methods", () => {
-  assert.ok(isAiMethod("bcp") && isAiMethod("sudarshana") && isAiMethod("prashna") && isAiMethod("bnn"));
-  assert.ok(!isAiMethod("kp") && !isAiMethod("__proto__"));
+test("isAiMethod accepts only the specialized methods", () => {
+  assert.ok(isAiMethod("bcp") && isAiMethod("sudarshana") && isAiMethod("prashna") && isAiMethod("bnn") && isAiMethod("kp"));
+  assert.ok(!isAiMethod("jaimini") && !isAiMethod("__proto__"));
 });
 
 test("BCP payload carries the year and house but no personal data or dates", () => {
@@ -161,4 +161,46 @@ test("BNN prompt carries the Nadi karaka guardrail", () => {
   assert.match(p, /Mercury[^\n]*education/);
   assert.match(p, /never[^\n]*house lord/i);
   assert.match(p, /retrograde[^\n]*moving back/i);
+});
+
+
+const kpK = {
+  ...k,
+  kp: {
+    available: true, ayanamsa_value: 23.47929,
+    cusps: [{ house: 7, longitude: 41.82, sign: "Taurus", degree: 11.82, sign_lord: "Venus", star_lord: "Moon", sub_lord: "Mars" }],
+    planets: [{ planet: "Sun", longitude: 214.65, sign: "Scorpio", degree: 4.65, retrograde: false, house: 12,
+                sign_lord: "Mars", star_lord: "Saturn", sub_lord: "Saturn", signifies: { A: [10], B: [12], C: [3, 4], D: [10] } }],
+    house_significators: [{ house: 10, A: ["Sun"], B: ["Saturn"], C: [], D: ["Sun"] }],
+    events: [{ id: "job", cusp: 10, group: [2, 6, 10, 11], negating: [1, 5, 9], sub_lord: "Sun", sub_lord_star_lord: "Saturn",
+               star_lord_houses: [3, 4, 10], verdict: "promised", significators: ["Sun", "Saturn"], strong_significators: ["Sun"],
+               windows_basis: "strong", windows: [{ mahadasha: "Moon", antardasha: "Sun", start: "2034-07-08", end: "2035-01-07", ruling: ["Moon"] }] }],
+    ruling_planets: { at: "2026-12-14T06:00:00Z", day_lord: "Moon", asc: { sign_lord: "Saturn", star_lord: "Rahu", sub_lord: "Venus" },
+                      moon: { sign_lord: "Saturn", star_lord: "Mars", sub_lord: "Rahu" }, nodes: ["Rahu"], planets: ["Moon", "Saturn"] },
+    dasha_now: { mahadasha: "Moon", antardasha: "Rahu", pratyantardasha: null },
+    system_meta: { promise: "rule" },
+  },
+};
+
+test("KP payload: verdicts, sub-lord chains, significators and windows, with no degrees or identity", () => {
+  const c = curateKp(kpK);
+  assert.equal(c.events[0].event, "job");
+  assert.equal(c.events[0].verdict, "promised");
+  assert.deepEqual(c.events[0].windows[0], { mahadasha: "Moon", antardasha: "Sun", start: "2034-07-08", end: "2035-01-07", ruling: ["Moon"] });
+  assert.deepEqual(c.cusp_sub_lords[0], { cusp: 7, sign: "Taurus", sign_lord: "Venus", star_lord: "Moon", sub_lord: "Mars" });
+  assert.deepEqual(c.planets[0].signifies, { A: [10], B: [12], C: [3, 4], D: [10] });
+  assert.deepEqual(c.ruling_planets.planets, ["Moon", "Saturn"]);
+  const s = JSON.stringify(c);
+  assert.ok(!/degree|longitude|ayanamsa/.test(s), "no degrees: cusps and planets together give away the birth moment");
+  assert.ok(!s.includes("2026-12-14T06"), "no exact moment");
+  assert.deepEqual(leaks(c), []);
+  assert.equal(curateKp({ ...k, kp: undefined }), null);
+  assert.equal(curateKp({ ...k, kp: { available: false, reason: "latitude" } }), null);
+});
+
+test("KP prompt keeps the AI on the computed verdicts and dates", () => {
+  const p = SYSTEM_PROMPTS.kp;
+  assert.match(p, /never[^\n]*(change|overrule)[^\n]*verdict/i);
+  assert.match(p, /only the (dates|windows)/i);
+  assert.match(p, /not_promised/);
 });

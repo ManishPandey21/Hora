@@ -69,6 +69,7 @@ export const specialized = {
   "sp.bnn.planet": "Planet",
   "sp.bnn.activates": "Activates",
   "sp.sec.bnn": "Bhrigu Nandi Nadi (BNN)",
+  "sp.sec.kp": "Krishnamurti Paddhati (KP)",
   "sp.pr.mode": "Prashna",
   "sp.pr.title": "Prashna (horary)",
   "sp.pr.intro": "Ask a question and a chart is cast for this moment at your place. The answer is read from that chart: the Lagna, the house of the question, the Moon and its applying or separating aspects. No birth details are needed.",

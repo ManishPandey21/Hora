@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { llmComplete, hasLLM } from "@/lib/llm";
 import { languageRule, tokenBudget } from "@/lib/curate";
-import { curateBcp, curateBnn, curatePrashna, curateSudarshana, isAiMethod, PRASHNA_VERDICT_RULE, SYSTEM_PROMPTS } from "@/lib/specialized";
+import { curateBcp, curateBnn, curateKp, curatePrashna, curateSudarshana, isAiMethod, PRASHNA_VERDICT_RULE, SYSTEM_PROMPTS } from "@/lib/specialized";
 import type { Kundali, Prashna } from "@/lib/types";
 
 export const runtime = "nodejs";
 
-/** AI readings for the specialized systems: POST /api/predictions/{bcp|sudarshana|prashna}.
+/** AI readings for the specialized systems: POST /api/predictions/{bcp|sudarshana|bnn|kp|prashna}.
  *  The engine has already computed everything; the model only interprets curated JSON. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ method: string }> }) {
   const { method } = await params;
@@ -37,11 +37,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ met
     try {
       payload = method === "bcp" ? curateBcp(body.kundali)
         : method === "bnn" ? curateBnn(body.kundali)
+        : method === "kp" ? curateKp(body.kundali)
         : curateSudarshana(body.kundali);
     } catch {
       return NextResponse.json({ error: "malformed kundali" }, { status: 400 });
     }
     lang = body.kundali.meta?.lang;
+    if (!payload && method === "kp" && body.kundali.kp?.available === false) {
+      return NextResponse.json({ available: false, reason: "KP is not available this close to the poles." });
+    }
     if (!payload) {
       return NextResponse.json({ available: false, reason: "This chart has no specialized-systems data; recalculate it." });
     }
