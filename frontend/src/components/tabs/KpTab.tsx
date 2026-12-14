@@ -40,12 +40,19 @@ function KpView({ k, kp, ai, setAi, view, setView }: Props & { kp: Extract<Kp, {
   const S = (x: string) => T.term("sign", x);
   const hs = (xs: number[]) => (xs.length ? xs.join(", ") : "—");
   const deg = (d: number) => `${d.toFixed(2)}°`;
+  // The Ruling Planets shown, starred and sent to the AI: the chart's own until refreshed.
+  const [rp, setRp] = useState<KpRuling>(kp.ruling_planets);
 
   async function runAi() {
     setView(true);
     if (ai.status === "done" || ai.status === "loading") return;
     setAi({ status: "loading" });
-    setAi(await fetchReading("/api/predictions/kp", { kundali: k }));
+    setAi(await fetchReading("/api/predictions/kp", { kundali: { ...k, kp: { ...kp, ruling_planets: rp } } }));
+  }
+
+  function refreshed(next: KpRuling) {
+    setRp(next);
+    if (ai.status === "done") setAi({ status: "idle" });   // the next reading uses the new Ruling Planets
   }
 
   return (
@@ -58,10 +65,10 @@ function KpView({ k, kp, ai, setAi, view, setView }: Props & { kp: Extract<Kp, {
           </div>
           <Switch ai={view} onAi={runAi} onChart={() => setView(false)} testId="kp-ai" />
         </div>
-        {view ? <AiReading state={ai} testId="kp-reading" /> : <Events kp={kp} />}
+        {view ? <AiReading state={ai} testId="kp-reading" /> : <Events kp={kp} ruling={rp.planets} />}
       </div>
 
-      <Ruling k={k} initial={kp.ruling_planets} />
+      <Ruling k={k} rp={rp} onRefresh={refreshed} />
 
       <div className="card space-y-3 p-5">
         <h4 className="font-serif text-base text-indigo-night">{T.t("kp.cusps")}</h4>
@@ -98,7 +105,7 @@ function KpView({ k, kp, ai, setAi, view, setView }: Props & { kp: Extract<Kp, {
   );
 }
 
-function Events({ kp }: { kp: Extract<Kp, { available: true }> }) {
+function Events({ kp, ruling }: { kp: Extract<Kp, { available: true }>; ruling: string[] }) {
   const T = useT();
   const P = (x: string) => T.term("planet", x);
   const hs = (xs: number[]) => (xs.length ? xs.join(", ") : "—");
@@ -133,7 +140,7 @@ function Events({ kp }: { kp: Extract<Kp, { available: true }> }) {
                   <ul className="mt-0.5 space-y-0.5 text-indigo-ink/80">
                     {e.windows.map((w) => (
                       <li key={w.start}>
-                        {[w.mahadasha, w.antardasha].map((l) => P(l) + (w.ruling.includes(l) ? "★" : "")).join("–")}: {d(w.start)} – {d(w.end)}
+                        {[w.mahadasha, w.antardasha].map((l) => P(l) + (ruling.includes(l) ? "★" : "")).join("–")}: {d(w.start)} – {d(w.end)}
                       </li>
                     ))}
                   </ul>
@@ -150,9 +157,8 @@ function Events({ kp }: { kp: Extract<Kp, { available: true }> }) {
   );
 }
 
-function Ruling({ k, initial }: { k: Kundali; initial: KpRuling }) {
+function Ruling({ k, rp, onRefresh }: { k: Kundali; rp: KpRuling; onRefresh: (rp: KpRuling) => void }) {
   const T = useT();
-  const [rp, setRp] = useState<KpRuling>(initial);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
   const P = (x: string) => T.term("planet", x);
@@ -167,11 +173,11 @@ function Ruling({ k, initial }: { k: Kundali; initial: KpRuling }) {
       const res = await fetch("/api/kp/ruling", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ latitude: k.meta.latitude, longitude: k.meta.longitude, ayanamsa: k.meta.ayanamsa }),
+        body: JSON.stringify({ latitude: k.meta.latitude, longitude: k.meta.longitude, ayanamsa: k.meta.ayanamsa, node_type: k.meta.node_type }),
       });
       const data = await res.json();
       if (!res.ok || !data.planets) throw new Error("bad reply");
-      setRp(data);
+      onRefresh(data);
     } catch {
       setErr(true);
     } finally {

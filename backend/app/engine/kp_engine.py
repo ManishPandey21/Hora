@@ -2,8 +2,9 @@
 Krishnamurti Paddhati (KP): KP ayanamsa, Placidus cusps, sign/star/sub lords, four-level
 significators, event promise from the cusp sub-lord, dasha windows and Ruling Planets.
 
-Everything is computed here; the AI only explains the result. The ayanamsa is a process-wide
-Swiss Ephemeris setting, so every entry point switches to KP and restores the caller's mode.
+Everything is computed here; the AI only explains the result. The ayanamsa is a global Swiss
+Ephemeris setting (per thread in pyswisseph), so every entry point switches to KP and restores
+the caller's mode in a `finally`.
 """
 
 from __future__ import annotations
@@ -72,6 +73,8 @@ def sub_edges(nak_index: int) -> list[tuple[str, float, float]]:
 
 def chain(lon: float) -> dict:
     lon %= 360.0
+    if lon >= 360.0:          # a tiny negative value wraps to exactly 360.0 in floating point
+        lon = 0.0
     nak = int(lon // _SPAN) % 27
     pos = lon - nak * _SPAN
     edges = sub_edges(nak)
@@ -169,9 +172,11 @@ def ruling_planets(at_utc: datetime, lat: float, lon: float, *, restore: str, no
 
 # --- whole chart -------------------------------------------------------------------------
 
-def _windows(vim: dict, sigs: list[str], strong: list[str], rp: list[str], asof: datetime) -> list[dict]:
-    lo = asof.isoformat()
-    hi = (asof + timedelta(days=WINDOW_YEARS * C.SIDEREAL_YEAR_DAYS)).isoformat()
+def _windows(vim: dict, sigs: list[str], strong: list[str], rp: list[str], asof: datetime,
+             birth: datetime) -> list[dict]:
+    start = max(asof, birth)                         # never a virtual period before birth
+    lo = start.isoformat()
+    hi = (start + timedelta(days=WINDOW_YEARS * C.SIDEREAL_YEAR_DAYS)).isoformat()
     out = []
     for md in vim["mahadashas"]:
         for ad in md["antardashas"]:
@@ -188,8 +193,19 @@ def _windows(vim: dict, sigs: list[str], strong: list[str], rp: list[str], asof:
 
 def compute_kp(*, jd: float, lat: float, lon: float, birth_dt_utc: datetime, asof_utc: datetime,
                restore: str, node_type: str = "true") -> dict:
+    """The KP block of the chart. A failure here must not take down the rest of the chart."""
     if abs(lat) > MAX_LATITUDE:
         return {"available": False, "reason": "latitude"}
+    try:
+        return _compute(jd=jd, lat=lat, lon=lon, birth_dt_utc=birth_dt_utc, asof_utc=asof_utc,
+                        restore=restore, node_type=node_type)
+    except Exception:  # noqa: BLE001
+        core.set_ayanamsa(restore)
+        return {"available": False, "reason": "error"}
+
+
+def _compute(*, jd: float, lat: float, lon: float, birth_dt_utc: datetime, asof_utc: datetime,
+             restore: str, node_type: str) -> dict:
     swe.set_sid_mode(swe.SIDM_KRISHNAMURTI, 0, 0)
     try:
         positions = core.compute_planets(jd, node_type=node_type)
@@ -226,7 +242,7 @@ def compute_kp(*, jd: float, lat: float, lon: float, birth_dt_utc: datetime, aso
         events.append({**ev, "sub_lord": sub, "sub_lord_star_lord": star, "star_lord_houses": houses,
                        "verdict": v, "significators": sigs, "strong_significators": strong,
                        "windows_basis": basis,
-                       "windows": _windows(vim, sigs, strong or sigs, rp["planets"], asof_utc)
+                       "windows": _windows(vim, sigs, strong or sigs, rp["planets"], asof_utc, birth_dt_utc)
                        if v != "not_promised" else []})
 
     return {

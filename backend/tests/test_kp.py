@@ -201,3 +201,36 @@ def test_ruling_request_takes_only_coordinates():
         KpRulingRequest(latitude=10, longitude=10, name="x")
     with pytest.raises(ValidationError):
         KpRulingRequest(latitude=70, longitude=10)
+
+
+
+# --- review fixes ------------------------------------------------------------------------
+
+def test_windows_never_start_before_birth():
+    k = build_kundali(**{**REF, "asof_utc": datetime(1970, 1, 1)})
+    for e in k["kp"]["events"]:
+        for w in e["windows"]:
+            assert w["end"] > "1979-11-21", (e["id"], w)
+
+
+def test_kp_failure_does_not_break_the_chart(monkeypatch):
+    def boom(**kw):
+        raise RuntimeError("x")
+    monkeypatch.setattr(K, "_compute", boom)
+    k = build_kundali(**REF)
+    assert k["kp"] == {"available": False, "reason": "error"} and k["planets"]
+    assert core.ayanamsa_value(k["meta"]["julian_day_ut"]) == pytest.approx(k["meta"]["ayanamsa_value"])
+
+
+def test_chain_tolerates_a_full_circle_rounding():
+    assert K.chain(-1e-15)["sign_lord"] == "Mars"
+    assert K.chain(360.0)["star_lord"] == "Ketu"
+
+
+def test_ruling_request_keeps_node_type():
+    from app import main
+    from app.models import KpRulingRequest
+    r = main.kp_ruling(KpRulingRequest(latitude=REF["lat"], longitude=REF["lon"], node_type="mean"))
+    assert r["planets"]
+    with pytest.raises(Exception):
+        KpRulingRequest(latitude=10, longitude=10, node_type="x")

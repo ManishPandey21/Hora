@@ -187,15 +187,24 @@ test("KP payload: verdicts, sub-lord chains, significators and windows, with no 
   assert.equal(c.events[0].event, "job");
   assert.equal(c.events[0].verdict, "promised");
   assert.deepEqual(c.events[0].windows[0], { mahadasha: "Moon", antardasha: "Sun", start: "2034-07-08", end: "2035-01-07", ruling: ["Moon"] });
-  assert.deepEqual(c.cusp_sub_lords[0], { cusp: 7, sign: "Taurus", sign_lord: "Venus", star_lord: "Moon", sub_lord: "Mars" });
-  assert.deepEqual(c.planets[0].signifies, { A: [10], B: [12], C: [3, 4], D: [10] });
+  // Sign, star and sub of every cusp and planet together pin the birth minute: only the event chains go.
+  assert.equal(c.cusp_sub_lords, undefined);
+  assert.deepEqual(c.planets[0], { planet: "Sun", bhava: 12, signifies: { A: [10], B: [12], C: [3, 4], D: [10] } });
   assert.deepEqual(c.ruling_planets.planets, ["Moon", "Saturn"]);
+  assert.equal(c.ruling_planets.cast_on, "2026-12-14");
   const s = JSON.stringify(c);
   assert.ok(!/degree|longitude|ayanamsa/.test(s), "no degrees: cusps and planets together give away the birth moment");
   assert.ok(!s.includes("2026-12-14T06"), "no exact moment");
   assert.deepEqual(leaks(c), []);
   assert.equal(curateKp({ ...k, kp: undefined }), null);
   assert.equal(curateKp({ ...k, kp: { available: false, reason: "latitude" } }), null);
+});
+
+test("KP stars follow the Ruling Planets passed in, not the ones stored at calculation time", () => {
+  const fresh = { ...kpK.kp.ruling_planets, at: "2027-06-01T10:00:00Z", planets: ["Sun"] };
+  const c = curateKp({ ...kpK, kp: { ...kpK.kp, ruling_planets: fresh } });
+  assert.deepEqual(c.events[0].windows[0].ruling, ["Sun"]);
+  assert.equal(c.ruling_planets.cast_on, "2027-06-01");
 });
 
 test("KP prompt keeps the AI on the computed verdicts and dates", () => {

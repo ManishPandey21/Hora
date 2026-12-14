@@ -51,9 +51,13 @@ verdicts and windows; the AI only explains them.
   Ascendant sign / star / sub lord, Moon sign / star / sub lord; Rahu or Ketu is added when it
   occupies a sign ruled by one of them. The tab has a refresh button that recomputes them via
   `POST /api/kp/ruling` (latitude, longitude only).
-- **AI payload:** events with verdicts, sub-lord chain, the houses involved, windows (dates of
-  future dasha periods), ruling planets, and the significator table as house lists. No name,
-  birth date, place, cusp degrees or planet degrees (together they would reveal the birth moment).
+- **AI payload:** events with verdicts and each event's sub-lord chain (cusp sub-lord, its star
+  lord, the houses involved), windows (dates of future dasha periods), the Ruling Planets with the
+  date they were cast, and each planet's bhava and A–D house lists. No name, birth date, place,
+  degrees, or the sign/star/sub of every cusp and planet (together those pin the birth minute).
+  The ★ marks follow the Ruling Planets shown, so a refresh updates them and the next AI reading.
+- **Robustness:** a KP failure returns `{"available": false, "reason": "error"}` without breaking
+  the chart; windows never start before birth.
 
 ## Approaches considered
 1. Separate engine module fed by its own KP positions, joined into the kundali at the end of

@@ -933,14 +933,14 @@ def _kp(kp: dict | None) -> str:
     head = f'<div class="section page-break"><h2>{L("sp.kp.title")}</h2>'
     if not kp.get("available"):
         return head + f'<p>{L("sp.kp.unavailable")}</p></div>'
-    hs = lambda xs: ", ".join(str(x) for x in xs) or "—"
+    hs = lambda xs: ", ".join(str(int(x)) for x in xs) or "—"
     crow = "".join(
-        f'<tr><td><strong>{c["house"]}</strong></td><td>{_e(_S(c["sign"]))} {format(c["degree"], ".2f")}°</td>'
+        f'<tr><td><strong>{int(c["house"])}</strong></td><td>{_e(_S(c["sign"]))} {format(c["degree"], ".2f")}°</td>'
         f'<td>{_e(_P(c["sign_lord"]))}</td><td>{_e(_P(c["star_lord"]))}</td><td>{_e(_P(c["sub_lord"]))}</td></tr>'
         for c in kp["cusps"])
     prow = "".join(
         f'<tr><td><strong>{_e(_P(p["planet"]))}</strong>{" " + L("retro_abbr") if p["retrograde"] and p["planet"] not in ("Rahu", "Ketu") else ""}</td>'
-        f'<td>{_e(_S(p["sign"]))} {format(p["degree"], ".2f")}°</td><td>{p["house"]}</td>'
+        f'<td>{_e(_S(p["sign"]))} {format(p["degree"], ".2f")}°</td><td>{int(p["house"])}</td>'
         f'<td>{_kp_lords(p)}</td>'
         + "".join(f'<td>{hs(p["signifies"][lv])}</td>' for lv in "ABCD") + '</tr>'
         for p in kp["planets"])
@@ -951,7 +951,7 @@ def _kp(kp: dict | None) -> str:
         return f'{star(w["mahadasha"])}–{star(w["antardasha"])}: {_e(_fmt_date(w["start"]))} – {_e(_fmt_date(w["end"]))}'
 
     erow = "".join(
-        f'<tr><td><strong>{L("sp.kp.ev." + e["id"])}</strong><br><span class="small">{L("sp.kp.cusp")} {e["cusp"]}</span></td>'
+        f'<tr><td><strong>{L("sp.kp.ev." + e["id"])}</strong><br><span class="small">{L("sp.kp.cusp")} {int(e["cusp"])}</span></td>'
         f'<td>{hs(e["group"])} <span class="muted">({hs(e["negating"])})</span></td>'
         f'<td>{_e(_P(e["sub_lord"]))} → {_e(_P(e["sub_lord_star_lord"]))} → {hs(e["star_lord_houses"])}</td>'
         f'<td><strong>{L("sp.kp.v." + e["verdict"])}</strong></td>'

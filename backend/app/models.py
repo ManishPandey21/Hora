@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import ConfigDict, BaseModel, Field, field_validator, model_validator
 
@@ -207,6 +207,7 @@ class KpRulingRequest(BaseModel):
     latitude: float = Field(ge=-66, le=66)      # Placidus Ascendant is undefined nearer the poles
     longitude: float = Field(ge=-180, le=180)
     ayanamsa: str = Field(default="lahiri")     # the mode to restore afterwards
+    node_type: Literal["true", "mean"] = "true"
 
     @field_validator("ayanamsa")
     @classmethod

@@ -251,7 +251,8 @@ def kp_ruling(req: KpRulingRequest) -> dict:
     from datetime import datetime as _dt, timezone as _tz
 
     now = _dt.now(_tz.utc).replace(tzinfo=None)
-    return kp_engine.ruling_planets(now, req.latitude, req.longitude, restore=req.ayanamsa)
+    return kp_engine.ruling_planets(now, req.latitude, req.longitude, restore=req.ayanamsa,
+                                    node_type=req.node_type)
 
 
 @app.post("/api/export-panchang-pdf")
