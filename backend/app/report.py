@@ -864,10 +864,66 @@ def _sudarshana(sd: dict | None) -> str:
             f'<tbody>{"".join(mrows)}</tbody></table></div>')
 
 
+def _bnn_links(links: list[dict]) -> str:
+    if not links:
+        return L("sp.none")
+    out = []
+    for l in links:
+        bits = [L("sp.bnn.rel." + l["relation"])]
+        if l.get("position"):
+            bits.append(L("sp.bnn.rel." + l["position"]))
+        if l["via_retrograde"]:
+            bits.append(L("sp.bnn.rel.via_retrograde"))
+        out.append(f'{_e(_P(l["planet"]))} ({", ".join(bits)})')
+    return "; ".join(out)
+
+
+def _bnn_acts(acts: list[dict]) -> str:
+    return ", ".join(f'{_e(_P(a["planet"]))} ({L("sp.bnn.rel." + a["relation"])})' for a in acts) or L("sp.none")
+
+
+def _bnn(b: dict | None) -> str:
+    if not b:
+        return ""
+    retro = f' <span class="muted">({L("sp.bnn.retro")})</span>'
+    drows = "".join(
+        f'<tr><td><strong>{L("sp.bnn.dir." + d["direction"])}</strong></td>'
+        f'<td>{", ".join(_e(_S(x)) for x in d["signs"])}</td>'
+        f'<td>{", ".join(_e(_P(p["planet"])) + " " + _e(_S(p["sign"])) + " " + format(p["degree"], ".1f") + "°" for p in d["planets"]) or L("sp.none")}</td></tr>'
+        for d in b["directions"])
+    krows = "".join(
+        f'<tr><td><strong>{_e(_P(c["planet"]))}</strong><br><span class="small">{L("sp.bnn.kar." + c["planet"])}</span></td>'
+        f'<td>{_e(_S(c["sign"]))} {format(c["degree"], ".1f")}°{retro if c["retrograde"] else ""}</td>'
+        f'<td>{_bnn_links(c["links"])}</td></tr>'
+        for c in b["karakas"])
+    ex = "; ".join(L("sp.bnn.exchange_line", a=_e(_P(x["planets"][0])), b=_e(_P(x["planets"][1])),
+                     sa=_e(_S(x["signs"][0])), sb=_e(_S(x["signs"][1]))) for x in b["exchanges"]) or L("sp.none")
+    cur = "".join(
+        f'<p>{L("sp.bnn.now_line", planet=_e(_P(c["planet"])), sign=_e(_S(c["sign"])))}'
+        f'{retro if c["retrograde"] else ""}: {_bnn_acts(c["activates"])}</p>'
+        for c in b["transits"]["current"])
+    urows = "".join(
+        f'<tr><td>{_e(_fmt_date(u["date"]))}</td><td>{_e(_P(u["planet"]))}</td><td>{_e(_S(u["sign"]))}</td>'
+        f'<td>{_bnn_acts(u["activates"])}</td></tr>'
+        for u in b["transits"]["upcoming"])
+    upcoming = (f'<table class="data"><thead><tr><th>{L("sp.bnn.date")}</th>{_th("planet", "sign")}'
+                f'<th>{L("sp.bnn.activates")}</th></tr></thead><tbody>{urows}</tbody></table>') if urows else ""
+    return (f'<div class="section page-break"><h2>{L("sp.bnn.title")}</h2>'
+            f'<p class="small">{L("sp.bnn.intro")}</p>'
+            f'<h3>{L("sp.bnn.directions")}</h3>'
+            f'<table class="data"><thead><tr><th>{L("sp.bnn.direction")}</th><th>{L("sp.bnn.signs")}</th>'
+            f'{_th("planet")}</tr></thead><tbody>{drows}</tbody></table>'
+            f'<h3>{L("sp.bnn.karakas")}</h3><p class="small">{L("sp.bnn.karakas_note")}</p>'
+            f'<table class="data md"><thead><tr><th>{L("sp.bnn.karaka")}</th><th>{L("sp.bnn.placement")}</th>'
+            f'<th>{L("sp.bnn.links")}</th></tr></thead><tbody>{krows}</tbody></table>'
+            f'<p><strong>{L("sp.bnn.exchanges")}:</strong> {ex}</p>'
+            f'<h3>{L("sp.bnn.transits")}</h3><p class="small">{L("sp.bnn.transits_note")}</p>{cur}{upcoming}</div>')
+
+
 SECTION_IDS: dict[str, list[str]] = {
     "core": ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
              "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
-    "specialized": ["bcp", "sudarshana"],
+    "specialized": ["bcp", "sudarshana", "bnn"],
 }
 ALL_SECTIONS = frozenset(SECTION_IDS["core"] + SECTION_IDS["specialized"])
 
@@ -905,6 +961,7 @@ def build_report_html(
            + ("" if predictions_markdown else _remedies(kundali, remedies_markdown))),
         on("bcp", lambda: _bcp(sp.get("bcp"))),
         on("sudarshana", lambda: _sudarshana(sp.get("sudarshana"))),
+        on("bnn", lambda: _bnn(kundali.get("bnn"))),
     ]
     disclaimer = ('<p class="small" style="margin-top:14px;text-align:center;">'
                   f'{L("disclaimer")}</p>')

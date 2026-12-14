@@ -20,13 +20,13 @@ def k():
 def test_section_ids():
     assert SECTION_IDS["core"] == ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
                                    "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"]
-    assert SECTION_IDS["specialized"] == ["bcp", "sudarshana"]
+    assert SECTION_IDS["specialized"] == ["bcp", "sudarshana", "bnn"]
 
 
 def test_default_is_everything(k):
     set_lang("en")
     h = build_report_html(k)
-    for key in ("pdf.sp.bcp.title", "pdf.sp.sud.title", "pdf.av.title"):
+    for key in ("pdf.sp.bcp.title", "pdf.sp.sud.title", "pdf.sp.bnn.title", "pdf.av.title"):
         assert t(key) in h
     assert h == build_report_html(k, sections=SECTION_IDS["core"] + SECTION_IDS["specialized"])
 
@@ -83,3 +83,22 @@ def test_no_specialized_block_renders_no_pages(k):
     set_lang("en")
     h = build_report_html(dict(k, specialized=None), sections=["bcp", "sudarshana"])
     assert t("pdf.sp.bcp.title") not in h
+
+
+def test_bnn_page(k):
+    set_lang("en")
+    h = build_report_html(k, sections=["bnn"])
+    assert t("pdf.sp.bnn.title") in h and t("pdf.sp.bcp.title") not in h
+    for key in ("pdf.sp.bnn.directions", "pdf.sp.bnn.karakas", "pdf.sp.bnn.exchanges", "pdf.sp.bnn.transits"):
+        assert t(key) in h
+    assert "Jupiter" in h and "2027" in h                    # karaka card and an upcoming ingress date
+    assert t("pdf.sp.bnn.rel.via_retrograde") in h            # Mercury retrograde links Saturn
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_bnn_page_in_every_language(k, lang):
+    set_lang(lang)
+    try:
+        assert t("pdf.sp.bnn.title") in build_report_html(k, sections=["bnn"])
+    finally:
+        set_lang("en")
