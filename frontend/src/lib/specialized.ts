@@ -4,7 +4,7 @@ import type { Kundali, Prashna } from "./types";
 
 /** Report sections the PDF export can include, mirroring backend report.SECTION_IDS. */
 export const SECTION_GROUPS = {
-  core: ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+  core: ["vimshottari", "yogini", "ashtottari", "chara", "kalachakra", "yogas", "strength",
          "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
   specialized: ["bcp", "sudarshana", "bnn", "kp"],
 } as const;

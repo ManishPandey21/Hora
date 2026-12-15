@@ -7,13 +7,15 @@ import { PLANET_COLOR } from "@/lib/astro";
 import { useT, type Translator } from "@/i18n";
 
 type Kind = "planet" | "yogini" | "sign";
-type SystemId = "vimshottari" | "yogini" | "ashtottari" | "chara";
+type SystemId = "vimshottari" | "yogini" | "ashtottari" | "chara" | "kalachakra";
+type OtherId = Exclude<SystemId, "vimshottari">;
 
 const SYSTEM_NAME: Record<SystemId, string> = {
   vimshottari: "Vimshottari",
   yogini: "Yogini",
   ashtottari: "Ashtottari",
   chara: "Chara",
+  kalachakra: "Kalachakra",
 };
 
 function nodeName(T: Translator, kind: Kind, node: DashaNode): string {
@@ -58,6 +60,9 @@ function PeriodRow({ node, depth, kind }: { node: DashaNode; depth: number; kind
         <span className={`font-medium ${node.active ? "text-indigo-night" : "text-indigo-ink/80"}`}>
           {nodeName(T, kind, node)}
         </span>
+        {depth === 0 && node.gati && (
+          <span className="text-[10px] text-indigo-ink/45">{T.term("kalachakra", node.gati)}</span>
+        )}
         {depth === 0 && node.cycle === 2 && (
           <span className="text-[10px] text-indigo-ink/45">{T.t("dashas.cycle2")}</span>
         )}
@@ -107,16 +112,29 @@ function otherNote(T: Translator, d: OtherDasha): string[] {
         : T.t("dashas.ashtottariUnmet"),
     ];
   }
+  if (d.system === "Kalachakra") {
+    return [T.t("dashas.kalachakraNote", {
+      nak: T.term("nakshatra", d.moon_nakshatra ?? ""),
+      pada: String(d.moon_pada ?? ""),
+      group: T.term("kalachakra", d.group === "apasavya" ? "Apasavya" : "Savya"),
+      years: String(d.paramayus ?? ""),
+      deha: T.term("sign", d.deha ?? ""),
+      jeeva: T.term("sign", d.jeeva ?? ""),
+      sign: T.term("sign", d.start_lord),
+      bal: years,
+    }), T.t("dashas.kalachakraGati")];
+  }
   return [T.t("dashas.charaNote", {
     sign: T.term("sign", d.start_lord),
     direction: T.t(d.direction === "backward" ? "dashas.backward" : "dashas.forward"),
   }), T.t("dashas.charaCoLord")];
 }
 
-export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?: Record<"yogini" | "ashtottari" | "chara", OtherDasha> }) {
+export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?: Partial<Record<OtherId, OtherDasha>> }) {
   const T = useT();
   const [system, setSystem] = useState<SystemId>("vimshottari");
-  const systems: SystemId[] = dashas ? ["vimshottari", "yogini", "ashtottari", "chara"] : ["vimshottari"];
+  // Charts saved before Kalachakra existed have no tree for it: offer only what is there.
+  const systems: SystemId[] = ["vimshottari", ...(["yogini", "ashtottari", "chara", "kalachakra"] as const).filter((s) => dashas?.[s])];
   const other = system !== "vimshottari" ? dashas?.[system] : undefined;
   const lvl = (x: string) => T.term("dasha_level", x);
 

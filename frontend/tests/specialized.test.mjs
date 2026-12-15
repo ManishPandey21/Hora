@@ -42,10 +42,10 @@ const leaks = (o) => {
 };
 
 test("section groups mirror the backend ids and keep report order", () => {
-  assert.equal(SECTION_GROUPS.core.length, 11);
+  assert.equal(SECTION_GROUPS.core.length, 12);
   assert.deepEqual(SECTION_GROUPS.specialized, ["bcp", "sudarshana", "bnn", "kp"]);
   assert.deepEqual(orderedSections(["sudarshana", "vimshottari", "bcp"]), ["vimshottari", "bcp", "sudarshana"]);
-  assert.equal(ALL_SECTIONS.length, 15);
+  assert.equal(ALL_SECTIONS.length, 16);
 });
 
 test("aiNeeds only asks for readings the chosen sections print", () => {

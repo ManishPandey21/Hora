@@ -18,7 +18,7 @@ def k():
 
 
 def test_section_ids():
-    assert SECTION_IDS["core"] == ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+    assert SECTION_IDS["core"] == ["vimshottari", "yogini", "ashtottari", "chara", "kalachakra", "yogas", "strength",
                                    "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"]
     assert SECTION_IDS["specialized"] == ["bcp", "sudarshana", "bnn", "kp"]
 
@@ -45,6 +45,7 @@ def test_chara_only_among_secondary_dashas(k):
     def head(key):
         return t("pdf.dashas.system", system=term("dasha_system", k["dashas"][key]["system"]))
     assert head("chara") in h and head("yogini") not in h and head("ashtottari") not in h
+    assert f"<h3>{head('kalachakra')}</h3>" not in h and f"<h3>{head('chara')}</h3>" in h
 
 
 def test_sudarshana_page(k):

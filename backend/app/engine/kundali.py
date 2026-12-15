@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from . import constants as C
 from . import specialized
 from . import kp_engine
-from . import bnn, core, dignity, vargas, dasha, yogini, ashtottari, chara, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
+from . import bnn, core, dignity, vargas, dasha, yogini, ashtottari, chara, kalachakra, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
 
 
 def build_kundali(
@@ -113,6 +113,7 @@ def build_kundali(
         "ashtottari": ashtottari.compute_ashtottari(
             positions["Moon"].longitude, birth_dt_utc, as_of, ascendant.sign_index, occ),
         "chara": chara.compute_chara(occ, lons, ascendant.sign_index, birth_dt_utc, as_of),
+        "kalachakra": kalachakra.compute_kalachakra(positions["Moon"].longitude, birth_dt_utc, as_of),
     }
 
     # House lords (whole-sign): which planet lords each of the 12 bhavas.

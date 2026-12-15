@@ -328,7 +328,8 @@
   "Yogini": "যোগিনী",
   "Ashtottari": "অষ্টোত্তরী",
   "Chara": "চর",
-  "Narayana": "নারায়ণ"
+  "Narayana": "নারায়ণ",
+  "Kalachakra": "কালচক্র"
  },
  "tithi": {
   "Pratipada": "প্রতিপদ",
@@ -427,5 +428,12 @@
   "Naidhana": "নৈধন",
   "Mitra": "মিত্র",
   "Parama Mitra": "পরম মিত্র"
+ },
+ "kalachakra": {
+  "Savya": "সব্য",
+  "Apasavya": "অপসব্য",
+  "Manduka": "মণ্ডূক",
+  "Markati": "মর্কটী",
+  "Simhavalokana": "সিংহাবলোকন"
  }
 }

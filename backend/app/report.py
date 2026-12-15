@@ -264,7 +264,7 @@ def _dasha_table(k: dict) -> str:
     <table class="data"><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
-def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "chara")) -> str:
+def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "chara", "kalachakra")) -> str:
     ds = k.get("dashas")
     if not ds:
         return ""
@@ -295,6 +295,12 @@ def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "c
             note = L("dashas.ashtottari.note", lord=_e(P(d["start_lord"])), bal=format(d["balance_years"], ".2f"))
             note += " " + (L("dashas.ashtottari.met", house=ordinal(ap["rahu_house_from_lagna_lord"]))
                            if ap["met"] else L("dashas.ashtottari.unmet"))
+        elif key == "kalachakra":
+            note = L("dashas.kalachakra.note", nak=_e(term("nakshatra", d["moon_nakshatra"])), pada=d["moon_pada"],
+                     group=_e(term("kalachakra", d["group"].capitalize())), years=d["paramayus"],
+                     deha=_e(term("sign", d["deha"])), jeeva=_e(term("sign", d["jeeva"])),
+                     sign=_e(term("sign", d["start_lord"])), bal=format(d["balance_years"], ".2f"))
+            note += " " + L("dashas.kalachakra.gati")
         else:
             note = L("dashas.chara.note", sign=_e(term("sign", d["start_lord"])),
                      direction=L("dashas." + d["direction"])) + " " + L("dashas.chara.colord")
@@ -306,6 +312,8 @@ def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "c
             extra = f" · {_e(P(md['planet']))}" if kind == "yogini" else ""
             if md.get("cycle") == 2:
                 extra += f' <span class="muted">({L("dashas.cycle2")})</span>'
+            if md.get("gati"):
+                extra += f' <span class="muted">({_e(term("kalachakra", md["gati"]))})</span>'
             rows.append(f'<tr><td>{name(kind, md["lord"])}{extra}{star}</td><td>{_e(_fmt_date(md["start"]))}</td>'
                         f'<td>{_e(_fmt_date(md["end"]))}</td><td>{_e(format(md["years"], "g"))}</td></tr>')
         title = L("dashas.system", system=_e(term("dasha_system", d["system"])))
@@ -984,7 +992,7 @@ def _kp(kp: dict | None) -> str:
 
 
 SECTION_IDS: dict[str, list[str]] = {
-    "core": ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+    "core": ["vimshottari", "yogini", "ashtottari", "chara", "kalachakra", "yogas", "strength",
              "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
     "specialized": ["bcp", "sudarshana", "bnn", "kp"],
 }
@@ -1004,7 +1012,7 @@ def build_report_html(
     def on(sid: str, build) -> str:
         return build() if sid in want else ""
 
-    secondary = tuple(x for x in ("yogini", "ashtottari", "chara") if x in want)
+    secondary = tuple(x for x in ("yogini", "ashtottari", "chara", "kalachakra") if x in want)
     sp = kundali.get("specialized") or {}
     parts = [
         _cover(kundali, rectified),
