@@ -219,6 +219,8 @@ export function curateChart(k: Kundali) {
                 house_grades: k.ashtakavarga.analysis.houses.map((h) => ({ house: h.house, sav: h.sav, grade: h.grade })),
                 strongest_houses: k.ashtakavarga.analysis.strongest_houses,
                 weakest_houses: k.ashtakavarga.analysis.weakest_houses,
+                favourable_houses: k.ashtakavarga.analysis.favourable_houses,
+                weak_houses: k.ashtakavarga.analysis.weak_houses,
                 purushartha_sav: k.ashtakavarga.analysis.purushartha,
                 checks: k.ashtakavarga.analysis.checks,
                 planets: k.ashtakavarga.analysis.planets,

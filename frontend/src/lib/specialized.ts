@@ -133,6 +133,8 @@ export function curateKp(k: Kundali) {
     // Bhava and significations only: the sign, star and sub of every cusp and planet together
     // would pin down the birth minute.
     planets: kp.planets.map((p) => ({ planet: p.planet, bhava: p.house, signifies: p.signifies })),
+    // Per house, the planets that signify it, strongest level (A) first.
+    house_significators: kp.house_significators,
     ruling_planets: { cast_on: birthDay(rp.at, k.meta), day_lord: rp.day_lord, ascendant: rp.asc, moon: rp.moon, nodes_added: rp.nodes, planets: rp.planets },
     running_dasha: kp.dasha_now,
     consistency_notes: kp.notes ?? [],
@@ -245,6 +247,7 @@ KP RULES — follow strictly:
 - "mixed" means the event is indicated but with obstacles or delays from the negating houses; "not_promised" means the KP rule used here does not support the event from this chart alone. Say that gently, as an indication, and never as a certainty.
 - For timing quote only the dates in the windows; never derive other dates, and give no window for a not_promised event. A lord marked in "ruling" is also one of the Ruling Planets cast on ruling_planets.cast_on, which KP takes as confirmation; call them the Ruling Planets of that date. windows_basis "any" means no planet signified the event strongly, so the timing is weaker.
 - Use bhava numbers as given (KP Placidus bhavas, not whole signs).
+- house_significators lists, for each bhava, the planets that signify it: A (strongest: planets in the star of an occupant), B (the occupants), C (planets in the star of the bhava's owner), D (the owner). Use it to name which planets carry an event's houses; it never changes a verdict or a window.
 - If consistency_notes contains "children_without_marriage", children are indicated while marriage is not promised. Say plainly that KP judges each event from its own cusp, that children normally follow marriage, and that this inconsistency often means the birth time should be checked (rectified); do not resolve it yourself.
 
 Structure (Markdown, headings exactly as numbered):
