@@ -30,6 +30,7 @@ from datetime import datetime, timedelta
 
 import swisseph as swe
 
+from . import birthzone
 from . import constants as C
 from . import core, dignity, vargas
 from ..i18n import t
@@ -131,7 +132,13 @@ def _is_day(jd: float, lat: float, lon: float) -> bool:
 
 
 def _local(dt_utc: datetime, tz: float) -> str:
-    return (dt_utc + timedelta(hours=tz)).strftime("%Y-%m-%d %H:%M:%S")
+    return _wall(dt_utc, tz).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def _wall(dt_utc: datetime, tz: float) -> datetime:
+    """Birth-place wall clock: the named zone when the chart has one (DST-aware), else the offset."""
+    z = birthzone.current()
+    return z.local(dt_utc) if z.name else dt_utc + timedelta(hours=tz)
 
 
 def _jd_to_dt(jd: float) -> datetime:
@@ -153,7 +160,7 @@ def _mudda(nak_index: int, moon_lon: float, years: int, start: datetime, end: da
     for lord, f in seq:
         days = C.VIMSHOTTARI_YEARS[lord] * f / 120.0 * year_days
         nxt = t + timedelta(days=days)
-        out.append({"lord": lord, "start": t.date().isoformat(), "end": nxt.date().isoformat(),
+        out.append({"lord": lord, "start": birthzone.day(t), "end": birthzone.day(nxt),
                     "days": round(days, 1)})
         t = nxt
     return out
@@ -225,7 +232,7 @@ def compute_varshaphal(*, jd_birth: float, birth_dt_utc: datetime, natal_positio
     moon = natal_positions["Moon"]
     start, end = _jd_to_dt(jd_p), _jd_to_dt(jd_next)
     mudda = _mudda(moon.nak_index, moon.longitude, years, start, end)
-    asof_d = asof_utc.date().isoformat()
+    asof_d = birthzone.day(asof_utc)
     for m in mudda:
         m["current"] = m["start"] <= asof_d < m["end"]
 
@@ -235,7 +242,7 @@ def compute_varshaphal(*, jd_birth: float, birth_dt_utc: datetime, natal_positio
         "pravesh_utc": start.isoformat(timespec="seconds") + "Z",
         "pravesh_local": _local(start, tz),
         "next_pravesh_local": _local(end, tz),
-        "weekday": (start + timedelta(hours=tz)).strftime("%A"),
+        "weekday": _wall(start, tz).strftime("%A"),
         "day_birth": day,
         "place": "birth place",
         "varsha_lagna": {"sign": asc.sign, "sign_index": asc.sign_index,
@@ -265,7 +272,7 @@ def year_timeline(mudda: list[dict], mahadashas: list[dict], ingresses: list[dic
     """One entry per Mudda Dasha period with the natal Vimshottari spans
     (MD–AD–PD, clipped to the period) and slow-planet sign changes inside it
     (start <= date < end). All dates are YYYY-MM-DD strings from the engine."""
-    pds = [(md["lord"], ad["lord"], pd["lord"], pd["start"][:10], pd["end"][:10])
+    pds = [(md["lord"], ad["lord"], pd["lord"], birthzone.day(pd["start"]), birthzone.day(pd["end"]))
            for md in mahadashas for ad in md.get("antardashas", [])
            for pd in ad.get("pratyantardashas", [])]
     out = []

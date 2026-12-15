@@ -3,6 +3,7 @@
 import type { Kundali } from "@/lib/types";
 import { topYogas, runningDasha } from "@/lib/essentials";
 import { useT } from "@/i18n";
+import { birthWall } from "@/lib/birthZone";
 
 /** Vimshottari nakshatra lords, Ashwini first. */
 const NAK_LORDS = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
@@ -58,8 +59,8 @@ export default function EssentialsCard({ k }: { k: Kundali }) {
               </div>
               <div className="text-xs text-indigo-ink/60">
                 {run.adEnd
-                  ? T.t("ess.adUntil", { date: T.date(run.adEnd) })
-                  : T.t("ess.until", { date: T.date(run.mdEnd) })}
+                  ? T.t("ess.adUntil", { date: T.date(birthWall(run.adEnd, k.meta), { utc: true }) })
+                  : T.t("ess.until", { date: T.date(birthWall(run.mdEnd, k.meta), { utc: true }) })}
               </div>
             </>
           ) : (

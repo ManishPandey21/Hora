@@ -5,6 +5,7 @@ import { Info } from "lucide-react";
 import type { Kundali, NarayanaDasa } from "@/lib/types";
 import { PLANET_COLOR } from "@/lib/astro";
 import { useT, type Translator } from "@/i18n";
+import { birthWall, localClock, localWall } from "@/lib/birthZone";
 
 const th = "border-b border-gold-pale/70 px-2.5 py-2 text-left text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/55";
 const pad = "px-2.5 py-1.5 tabular-nums";
@@ -63,10 +64,9 @@ function Flags({ f }: { f: string[] }) {
   );
 }
 
-const d = (iso: string) => iso.slice(0, 10);
-
 export default function JaiminiTab({ k }: { k: Kundali }) {
   const T = useT();
+  const d = (iso: string) => T.date(birthWall(iso, k.meta), { utc: true });
   const j = k.jaimini;
   const periods = j?.narayana_dasa.periods ?? [];
   const current = periods.findIndex((p) => p.is_current);
@@ -146,7 +146,7 @@ export default function JaiminiTab({ k }: { k: Kundali }) {
         <h3 className="mb-1 font-serif text-lg text-indigo-night">{T.t("timing.jaiminiSpecialLagnas")}</h3>
         <p className="mb-3 text-xs text-indigo-ink/55">
           {T.t("timing.jaiminiSunrise", {
-            time: sl.sunrise_local.replace("T", " "),
+            time: `${T.date(localWall(sl.sunrise_local), { utc: true })}, ${localClock(sl.sunrise_local)}`,
             deg: sl.sun_at_sunrise.toFixed(2),
             minutes: sl.minutes_from_sunrise.toFixed(1),
           })}

@@ -26,6 +26,9 @@ class KundaliRequest(BaseModel):
     tz_offset_hours: float = Field(
         description="UTC offset in hours for the birth place/time, e.g. 5.5 for IST."
     )
+    # IANA zone of the birth place (e.g. "Asia/Kolkata"). Calendar dates are given in it
+    # when it agrees with tz_offset_hours at birth; otherwise the fixed offset is used.
+    timezone: Optional[str] = Field(default=None, max_length=64)
 
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)

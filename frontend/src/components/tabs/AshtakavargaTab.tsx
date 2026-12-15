@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Info } from "lucide-react";
-import type { Kundali } from "@/lib/types";
+import type { AshtakavargaAnalysis, Kundali } from "@/lib/types";
 import { PLANET_COLOR, SIGNS } from "@/lib/astro";
 import { useT } from "@/i18n";
 import type { UiKey } from "@/i18n/ui/en";
@@ -20,6 +20,76 @@ const MODES: [Mode, UiKey][] = [
 
 const th = "border-b border-gold-pale/70 px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/55";
 const td = "px-2 py-1.5 text-center tabular-nums";
+
+/** The engine's purushartha keys ("Dharma (1, 5, 9)") → UI labels. */
+const AIMS: [string, UiKey][] = [
+  ["Dharma", "yogas.avDharma"], ["Artha", "yogas.avArtha"], ["Kama", "yogas.avKama"], ["Moksha", "yogas.avMoksha"],
+];
+const GRADE_TONE: Record<string, string> = {
+  favourable: "text-emerald-700", strong: "text-emerald-700", average: "text-indigo-ink/70", weak: "text-amber-700",
+};
+
+/** The engine's pre-judged reading of the SAV and each planet's own BAV (values only, nothing computed here). */
+function Reading({ a }: { a: AshtakavargaAnalysis }) {
+  const T = useT();
+  const hs = (xs: number[]) => (xs.length ? xs.join(", ") : "—");
+  const aim = (word: string) => Object.entries(a.purushartha).find(([k]) => k.startsWith(word))?.[1];
+  const yes = (b: unknown) => (b ? <span className="text-emerald-700">✓</span> : <span className="text-amber-700">✗</span>);
+  const checks: [number, number, string][] = [[11, 10, "11th_exceeds_10th"], [10, 12, "10th_exceeds_12th"], [1, 12, "1st_exceeds_12th"]];
+  return (
+    <div className="card p-5" data-testid="av-reading">
+      <h3 className="mb-1 font-serif text-lg text-indigo-night">{T.t("yogas.avReadTitle")}</h3>
+      <p className="mb-3 text-xs text-indigo-ink/55">{T.t("yogas.avReadIntro")}</p>
+      <div className="grid gap-4 text-xs md:grid-cols-3">
+        <div className="space-y-1">
+          <div><span className="font-semibold text-indigo-night">{T.t("yogas.avStrongest")}:</span> {hs(a.strongest_houses)}</div>
+          <div><span className="font-semibold text-indigo-night">{T.t("yogas.avWeakest")}:</span> {hs(a.weakest_houses)}</div>
+          <div><span className="font-semibold text-indigo-night">{T.t("yogas.avFavourable")}:</span> {hs(a.favourable_houses)}</div>
+          <div><span className="font-semibold text-indigo-night">{T.t("yogas.avWeakList")}:</span> {hs(a.weak_houses)}</div>
+        </div>
+        <div className="space-y-1">
+          <div className="font-semibold text-indigo-night">{T.t("yogas.avPurushartha")}</div>
+          {AIMS.map(([w, key]) => (
+            <div key={w} className="flex justify-between gap-3"><span>{T.t(key)}</span><span className="tabular-nums">{aim(w) ?? "—"}</span></div>
+          ))}
+        </div>
+        <div className="space-y-1">
+          <div className="font-semibold text-indigo-night">{T.t("yogas.avChecks")}</div>
+          {checks.map(([x, y, key]) => (
+            <div key={key} className="flex justify-between gap-3"><span>{T.t("yogas.avExceeds", { a: x, b: y })}</span>{yes(a.checks[key])}</div>
+          ))}
+          <div className="flex justify-between gap-3"><span>{T.t("yogas.avKendra")}</span><span className="tabular-nums">{String(a.checks.kendra_total)}</span></div>
+          <div className="flex justify-between gap-3"><span>{T.t("yogas.avTrikona")}</span><span className="tabular-nums">{String(a.checks.trikona_total)}</span></div>
+          <div className="flex justify-between gap-3"><span>{T.t("yogas.avDusthana")}</span><span className="tabular-nums">{String(a.checks.dusthana_total)}</span></div>
+        </div>
+      </div>
+      <div className="mt-4 overflow-x-auto rounded-lg border border-gold-pale/70">
+        <table className="w-full border-collapse text-xs">
+          <thead className="bg-ivory-100">
+            <tr>
+              <th className={`${th} text-left`}>{T.t("yogas.colPlanet")}</th>
+              <th className={th}>{T.t("yogas.avColHouse")}</th>
+              <th className={th}>{T.t("yogas.avColOwn")}</th>
+              <th className={th}>{T.t("yogas.avColGrade")}</th>
+              <th className={th}>{T.t("yogas.avColSav")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(a.planets).map(([p, x]) => (
+              <tr key={p} className="border-b border-gold-pale/40 last:border-0 even:bg-ivory-50/60">
+                <td className="px-2 py-1.5"><PlanetName p={p} /></td>
+                <td className={td}>{x.house}</td>
+                <td className={td}>{x.bindus_in_own_sign}</td>
+                <td className={`${td} capitalize ${GRADE_TONE[x.grade] ?? ""}`}>{T.term("label", x.grade)}</td>
+                <td className={td}>{x.sav_of_house}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 /** BAV cell shading: 5+ bindus strong, 0-2 weak (out of 8). */
 function bavTone(n: number, mode: Mode) {
@@ -170,6 +240,8 @@ export default function AshtakavargaTab({ k }: { k: Kundali }) {
           {lr && <> {T.t("yogas.avLagnaNote")}</>}
         </p>
       </div>
+
+      {av.analysis && <Reading a={av.analysis} />}
 
       <div className="card p-5">
         <h3 className="mb-1 font-serif text-lg text-indigo-night">{T.t("yogas.shodhyaTitle")}</h3>

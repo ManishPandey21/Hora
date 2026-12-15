@@ -137,6 +137,7 @@ export default function BirthForm({
       minute: mi,
       second: se,
       tz_offset_hours: tzOffset ?? 0,
+      ...(place.timezone ? { timezone: place.timezone } : {}),
       latitude: place.latitude,
       longitude: place.longitude,
       place_label: place.label,

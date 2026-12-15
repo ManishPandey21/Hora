@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 
 import swisseph as swe
 
+from . import birthzone
 from . import constants as C
 from . import core, dasha
 
@@ -209,7 +210,7 @@ def _windows(vim: dict, sigs: list[str], strong: list[str], rp: list[str], asof:
                 continue
             if md["lord"] in sigs and ad["lord"] in strong:
                 out.append({"mahadasha": md["lord"], "antardasha": ad["lord"],
-                            "start": ad["start"][:10], "end": ad["end"][:10],
+                            "start": birthzone.day(ad["start"]), "end": birthzone.day(ad["end"]),
                             "ruling": [l for l in dict.fromkeys([md["lord"], ad["lord"]]) if l in rp]})
                 if len(out) == MAX_WINDOWS:
                     return out

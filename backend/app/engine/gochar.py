@@ -30,6 +30,7 @@ from datetime import datetime, timedelta
 
 import swisseph as swe
 
+from . import birthzone
 from . import constants as C
 from . import core
 from ..i18n import t
@@ -155,8 +156,8 @@ def _windows(signs: set[int], events: list[tuple[float, int]], start_sign: int,
 
 
 def _span_json(a: float, b: float, jd_now: float, jd0: float, jd1: float) -> dict:
-    return {"from": _dt(a).date().isoformat() if a > jd0 else None,
-            "to": _dt(b).date().isoformat() if b < jd1 else None,
+    return {"from": birthzone.day(_dt(a)) if a > jd0 else None,
+            "to": birthzone.day(_dt(b)) if b < jd1 else None,
             "current": a <= jd_now < b}
 
 
@@ -236,7 +237,7 @@ def compute_gochar(*, natal_positions: dict, lagna_sign: int, ashtakavarga: dict
     found["Ketu"] = [(jd, (s + 6) % 12) for jd, s in found["Rahu"]]
     for n in _SLOW:
         for jd, s in found[n]:
-            row = {"planet": n, "date": _dt(jd).date().isoformat(), "sign": C.SIGNS[s],
+            row = {"planet": n, "date": birthzone.day(_dt(jd)), "sign": C.SIGNS[s],
                    "house_from_moon": _house(s, moon_sign),
                    "house_from_lagna": _house(s, lagna_sign),
                    "favourable_house": _house(s, moon_sign) in FAVOURABLE[n], "sav": sav[s]}
@@ -261,8 +262,8 @@ def compute_gochar(*, natal_positions: dict, lagna_sign: int, ashtakavarga: dict
                         ("Setting (2nd from Moon)", (moon_sign + 1) % 12)):
             ps = win({s}, a, b)
             if ps:
-                phases.append({"phase": name, "from": _dt(max(ps[0][0], a)).date().isoformat(),
-                               "to": _dt(min(ps[-1][1], b)).date().isoformat(),
+                phases.append({"phase": name, "from": birthzone.day(_dt(max(ps[0][0], a))),
+                               "to": birthzone.day(_dt(min(ps[-1][1], b))),
                                "current": ps[0][0] <= jd_now < ps[-1][1]})
         w["phases"] = phases
         sade.append(w)
@@ -281,7 +282,7 @@ def compute_gochar(*, natal_positions: dict, lagna_sign: int, ashtakavarga: dict
         return {_house((s + d - 1) % 12, lagna_sign) for d in _DRISHTI[planet]}
     double = sorted(touched("Jupiter") & touched("Saturn"))
 
-    asof = asof_utc.date().isoformat()
+    asof = birthzone.day(asof_utc)
     return {
         "as_of": asof,
         "reference": {"moon_sign": C.SIGNS[moon_sign], "lagna_sign": C.SIGNS[lagna_sign]},

@@ -18,7 +18,7 @@ def k():
 
 
 def test_section_ids():
-    assert SECTION_IDS["core"] == ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+    assert SECTION_IDS["core"] == ["vimshottari", "yogini", "ashtottari", "chara", "kalachakra", "yogas", "strength",
                                    "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"]
     assert SECTION_IDS["specialized"] == ["bcp", "sudarshana", "bnn", "kp"]
 
@@ -45,6 +45,7 @@ def test_chara_only_among_secondary_dashas(k):
     def head(key):
         return t("pdf.dashas.system", system=term("dasha_system", k["dashas"][key]["system"]))
     assert head("chara") in h and head("yogini") not in h and head("ashtottari") not in h
+    assert f"<h3>{head('kalachakra')}</h3>" not in h and f"<h3>{head('chara')}</h3>" in h
 
 
 def test_sudarshana_page(k):
@@ -108,7 +109,7 @@ def test_bnn_page_marks_retrograde_returns_and_hides_empty_transits(k):
     from app.report import _bnn
     set_lang("en")
     h = _bnn(k["bnn"])
-    row = h[h.index("24 Jan 2027"):][:300]
+    row = h[h.index("25 Jan 2027"):][:300]                 # 24 Jan 20:01 UTC = 25 Jan in IST
     assert t("pdf.sp.bnn.retro") in row                     # Jupiter moving back into Cancer
     empty = dict(k["bnn"], transits={"current": [], "upcoming": []})
     assert t("pdf.sp.bnn.transits") not in _bnn(empty)
@@ -118,11 +119,13 @@ def test_kp_page(k):
     set_lang("en")
     h = build_report_html(k, sections=["kp"])
     assert t("pdf.sp.kp.title") in h and t("pdf.sp.bnn.title") not in h
-    for key in ("pdf.sp.kp.cusps", "pdf.sp.kp.planets", "pdf.sp.kp.events", "pdf.sp.kp.tested_note", "pdf.sp.kp.ruling",
+    for key in ("pdf.sp.kp.cusps", "pdf.sp.kp.planets", "pdf.sp.kp.house_sig", "pdf.sp.kp.events", "pdf.sp.kp.tested_note", "pdf.sp.kp.ruling",
                 "pdf.sp.kp.ev.marriage", "pdf.sp.kp.ev.health_issue", "pdf.sp.kp.v.not_promised",
                 "pdf.sp.kp.v.promised"):
         assert t(key) in h
     assert "Scorpio" in h and "2027" in h                      # KP Lagna and a dasha window date
+    hs = k["kp"]["house_significators"]
+    assert len(hs) == 12 and h.count("<tr><td><strong>") >= 12  # one row per house
 
 
 def test_kp_page_when_unavailable_or_missing(k):

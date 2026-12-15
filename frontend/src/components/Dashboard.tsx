@@ -269,7 +269,7 @@ export default function Dashboard({
         </section>
         <section className={tab === "dasha" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("dasha"))}</PrintHeading>
-          <DashaTab dasha={k.dasha} dashas={k.dashas} />
+          <DashaTab dasha={k.dasha} dashas={k.dashas} zone={k.meta} />
         </section>
         <section className={tab === "predictions" ? "block" : "hidden print:block print-break"}>
           <PrintHeading>{T.t(prefix("predictions"))}</PrintHeading>

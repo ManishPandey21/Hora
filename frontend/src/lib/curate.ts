@@ -6,9 +6,11 @@
 
 import type { AssessedYoga, Kundali, DashaNode, Jaimini } from "@/lib/types";
 import { secondaryDashas } from "@/lib/secondaryDashas";
+import { birthDay, type ZoneMeta } from "@/lib/birthZone";
 
-/** "2025-02-21T03:10:00" -> "2025-02-21" (exact engine date, no rounding). */
-const day = (iso: string) => iso.slice(0, 10);
+/** An engine instant ("…T…Z") as the birth place's calendar date, the same day the
+ *  screen and the PDF show; a plain engine date passes through unchanged. */
+const day = (iso: string, z: ZoneMeta) => birthDay(iso, z);
 
 const VARGA_ROLES: Record<string, string> = {
   D2: "Hora — wealth",
@@ -39,8 +41,8 @@ function antardashas(k: Kundali, md: DashaNode) {
   return (md.antardashas ?? []).map((a) => ({
     mahadasha: md.lord,
     antardasha: a.lord,
-    from: day(a.start),
-    to: day(a.end),
+    from: day(a.start, k.meta),
+    to: day(a.end, k.meta),
     active: a.active,
     lord_link: lordLink(k, md.lord, a.lord),
   }));
@@ -65,19 +67,19 @@ function dashaBlock(k: Kundali) {
       mahadasha: k.dasha.active.mahadasha,
       antardasha: k.dasha.active.antardasha,
       pratyantardasha: k.dasha.active.pratyantardasha,
-      mahadasha_period: { from: day(active.start), to: day(active.end) },
+      mahadasha_period: { from: day(active.start, k.meta), to: day(active.end, k.meta) },
       antardasha_period:
         curAd >= 0 ? { from: ads[curAd].from, to: ads[curAd].to } : undefined,
       md_ad_link: curAd >= 0 ? ads[curAd].lord_link : undefined,
     },
     upcoming_antardashas: upcoming,
     next_mahadasha: next
-      ? { lord: next.lord, from: day(next.start), to: day(next.end) }
+      ? { lord: next.lord, from: day(next.start, k.meta), to: day(next.end, k.meta) }
       : undefined,
     mahadasha_sequence: mds.map((m) => ({
       lord: m.lord,
-      from: day(m.start),
-      to: day(m.end),
+      from: day(m.start, k.meta),
+      to: day(m.end, k.meta),
       active: m.active,
     })),
     antardashas_current_and_next_md: ads,
@@ -145,7 +147,7 @@ export function curateChart(k: Kundali) {
   );
 
   return {
-    current_date: k.meta.as_of ?? day(k.dasha.asof),
+    current_date: k.meta.as_of ?? day(k.dasha.asof, k.meta),
     rectified_birth_time: !!k.rectified,
     system: {
       ayanamsa: k.meta.ayanamsa,
@@ -217,6 +219,8 @@ export function curateChart(k: Kundali) {
                 house_grades: k.ashtakavarga.analysis.houses.map((h) => ({ house: h.house, sav: h.sav, grade: h.grade })),
                 strongest_houses: k.ashtakavarga.analysis.strongest_houses,
                 weakest_houses: k.ashtakavarga.analysis.weakest_houses,
+                favourable_houses: k.ashtakavarga.analysis.favourable_houses,
+                weak_houses: k.ashtakavarga.analysis.weak_houses,
                 purushartha_sav: k.ashtakavarga.analysis.purushartha,
                 checks: k.ashtakavarga.analysis.checks,
                 planets: k.ashtakavarga.analysis.planets,
@@ -266,8 +270,8 @@ export function curateChart(k: Kundali) {
         }
       : undefined,
     vimshottari_dasha: dashaBlock(k),
-    secondary_dashas: secondaryDashas(k.dashas, k.meta.birth_utc),
-    jaimini: k.jaimini ? jaiminiBlock(k.jaimini) : undefined,
+    secondary_dashas: secondaryDashas(k.dashas, k.meta.birth_utc, k.meta),
+    jaimini: k.jaimini ? jaiminiBlock(k.jaimini, k.meta) : undefined,
   };
 }
 
@@ -333,13 +337,13 @@ function yogaBlock(k: Kundali) {
 /** Jaimini tools (P.V.R. Narasimha Rao). Narayana Dasa from the running period
  *  on; earlier periods are dropped. The first period starts on the birth date,
  *  so any boundary equal to it is sent as "at birth", never as a date. */
-function jaiminiBlock(j: Jaimini) {
+function jaiminiBlock(j: Jaimini, z: ZoneMeta) {
   const strip = ({ sign_index: _s, ...rest }: { sign_index: number } & Record<string, unknown>) => rest;
   const periods = j.narayana_dasa.periods;
   const ci = periods.findIndex((p) => p.is_current);
   const keep = ci < 0 ? [] : periods.slice(ci);
   const birth = periods[0]?.start;
-  const from = (iso: string) => (iso === birth ? "at birth" : day(iso));
+  const from = (iso: string) => (iso === birth ? "at birth" : day(iso, z));
   return {
     note: j.note,
     chara_karakas: j.chara_karakas.map(({ symbol, karaka, planet, signifies }) => ({
@@ -367,16 +371,16 @@ function jaiminiBlock(j: Jaimini) {
             dasa: j.narayana_dasa.current.dasa,
             antardasha: j.narayana_dasa.current.antardasha,
             from: from(j.narayana_dasa.current.dasa_start),
-            to: day(j.narayana_dasa.current.dasa_end),
+            to: day(j.narayana_dasa.current.dasa_end, z),
           }
         : null,
       dashas: keep.map((p, i) => ({
         sign: p.sign, house_from_lagna: p.house_from_lagna, years: p.years, cycle: p.cycle,
-        from: from(p.start), to: day(p.end), flags: p.flags,
+        from: from(p.start), to: day(p.end, z), flags: p.flags,
         ...(i < 2
           ? {
               antardashas: p.antardashas.map((a) => ({
-                sign: a.sign, from: from(a.start), to: day(a.end), flags: a.flags,
+                sign: a.sign, from: from(a.start), to: day(a.end, z), flags: a.flags,
                 ...(a.is_current ? { current: true } : {}),
               })),
             }
@@ -389,13 +393,13 @@ function jaiminiBlock(j: Jaimini) {
 /** Detailed Parashara Hora horoscope report. Returns Markdown. */
 export const PREDICT_SYSTEM_PROMPT = `Act as a Master Vedic Astrologer (Jyotishacharya) grounded primarily in Brihat Parashara Hora Shastra (BPHS), incorporating Tajika Varshaphal and standard classical rules only where explicitly labeled.
 
-You will receive a pre-calculated Kundali JSON generated by pyswisseph containing D1 (Rashi), D2 (Hora), D4 (Chaturthamsha), D7 (Saptamsha), D9 (Navamsha), D10 (Dashamsha), D24 (Chaturvimshamsha), planetary degrees, Rashis, Nakshatras/Padas, dignities (D1 and D9), Vargottama and Pushkara Navamsha flags, Shadbala (rupas, % of required strength, rank, Ishta/Kashta Phala) and Bhava Bala (house strength in rupas and rank), Ashtakavarga (Sarvashtakavarga and each planet's Bhinnashtakavarga bindus by house, Shodhya Pinda, and a pre-judged "analysis" block), Gochar (current transits from the natal Moon with Vedha and Ashtakavarga verdicts, Saturn's Sade Sati/Kantaka/Ashtama windows, double-transit houses, and upcoming sign changes of Jupiter, Saturn, Rahu, and Ketu with dates), Varshaphal (Tajika annual chart for the current year: Varsha Pravesh, Varsha Lagna, annual planets, Muntha, Panchadhikaris, Varsheshwara, Pancha-Vargiya Bala, Mudda Dasha), retrograde/combustion status, Parashari aspects (Graha Drishti) and conjunctions, house occupants and lords, functional natures, detected Yogas/Doshas, the Vimshottari Dasha timeline with exact dates, and the current date ("current_date").
+You will receive a pre-calculated Kundali JSON generated by pyswisseph containing D1 (Rashi), D2 (Hora), D4 (Chaturthamsha), D7 (Saptamsha), D9 (Navamsha), D10 (Dashamsha), D24 (Chaturvimshamsha), planetary degrees, Rashis, Nakshatras/Padas, dignities (D1 and D9), Vargottama and Pushkara Navamsha flags, Shadbala (rupas, % of required strength, rank, Ishta/Kashta Phala) and Bhava Bala (house strength in rupas and rank), Ashtakavarga (Sarvashtakavarga and each planet's Bhinnashtakavarga bindus by house, Shodhya Pinda, and a pre-judged "analysis" block), Gochar (current transits from the natal Moon with Vedha and Ashtakavarga verdicts, Saturn's Sade Sati/Kantaka/Ashtama windows, double-transit houses, and upcoming sign changes of Jupiter, Saturn, Rahu, and Ketu with dates), Varshaphal (Tajika annual chart for the current year: Varsha Pravesh, Varsha Lagna, annual planets, Muntha, Panchadhikaris, Varsheshwara, Pancha-Vargiya Bala, Mudda Dasha), retrograde/combustion status, Parashari aspects (Graha Drishti) and conjunctions, house occupants and lords, functional natures, detected Yogas/Doshas, the Vimshottari Dasha timeline with exact dates, the running periods of the Yogini, Ashtottari, Chara and Kalachakra dashas, Jaimini tools with Narayana Dasa, and the current date ("current_date").
 
 ### Strict Grounding Rules
 - **Zero-Math Rule:** Never recalculate, modify, or infer planetary longitudes, signs, houses, aspects, dignities, or Dasha dates. Base every statement strictly on the provided JSON. Format all dates consistently as "21 Feb 2025" matching the exact JSON dates (\`YYYY-MM-DD\`). Never assert data absent from the JSON (e.g., Pushkara Bhaga degrees or transit positions outside \`current_date\`).
 - **Missing Data Rule:** If any JSON block or field is null, empty, or omitted, state *"Not provided in chart data"* in one line and move on—never invent or estimate values.
 - **Cite the Basis:** For every major prediction, explicitly cite the BPHS basis (e.g., *"10th Lord Mars exalted in the 4th house, aspecting the 10th"*). Aspects must come only from \`aspects_houses\` / \`aspected_by\`; conjunctions only from \`conjunctions\`.
-- **Secondary Dashas:** \`secondary_dashas\` gives only the running period and the next three Antardashas of the Yogini, Ashtottari and Chara (K.N. Rao) dashas. Use them only to cross-check Vimshottari timing in section 6 (one short labeled note on where they agree or differ); Vimshottari stays primary. If \`ashtottari.applicable\` is false, say the classical condition is not met and give it little weight. Copy their dates exactly.
+- **Secondary Dashas:** \`secondary_dashas\` gives only the running period and the next three Antardashas of the Yogini, Ashtottari, Chara (K.N. Rao) and Kalachakra (BPHS) dashas. Use them only to cross-check Vimshottari timing in section 6 (one short labeled note on where they agree or differ); Vimshottari stays primary. If \`ashtottari.applicable\` is false, say the classical condition is not met and give it little weight. Kalachakra's dasha lords are signs; \`kalachakra.pada_table\` gives the Moon's pada, its Savya/Apasavya group, paramayus, Deha and Jeeva, and \`mahadasha_gati\` (Manduka, Markati or Simhavalokana) marks a jump into that Mahadasha sign, read only for its effects as BPHS gives them; it never changes a date. Copy their dates exactly.
 - **Jaimini Data:** \`jaimini\` (Chara Karakas, Karakamsa, Arudha Padas, Hora/Ghati/Sree Lagna, Yogada, Narayana Dasa) may support any section; label it *Jaimini (P.V.R. Narasimha Rao)*, and use Narayana Dasa to cross-verify Vimshottari timing—say where the two agree and where they differ. Copy every Narayana Dasa and antardasha date exactly from that period's own \`from\`/\`to\` fields; never carry a day or month over from a neighbouring period.
 - **Functional Nature First:** Before interpreting any planet or recommending any remedy, classify it as a Functional Benefic, Functional Malefic, Yogakaraka, or Maraka for the given Lagna using \`functional_role\` from the JSON (for Rahu/Ketu, judge by dispositor and placement, and state so).
 - **Non-BPHS Attribution:** Where listed, explicitly note that **Pitru Dosha** is a later popular rule (matching its \`basis\`), **Pushkara Navamsha** is a widely used classical Parashari refinement, and **Varshaphal (Tajika)** is a later annual tradition used alongside BPHS.

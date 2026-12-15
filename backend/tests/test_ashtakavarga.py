@@ -89,8 +89,14 @@ def test_pdf_section(k):
     from app.report import _ashtakavarga
     html = _ashtakavarga(k)
     assert "<h2>Ashtakavarga</h2>" in html and "Shodhya Pinda" in html
-    # BAV grid: head + 7 grahas + Lagna + SAV; reduced SAV: head + 2 rows; pinda: head + 7.
-    assert ">337<" in html and html.count("<tr>") == (1 + 7 + 1 + 1) + (1 + 2) + (1 + 7)
+    # BAV grid: head + 7 grahas + Lagna + SAV; reduced SAV: head + 2 rows;
+    # reading: Purushartha row + planet grades head + 7; pinda: head + 7.
+    assert ">337<" in html and html.count("<tr>") == (1 + 7 + 1 + 1) + (1 + 2) + (1 + 1 + 7) + (1 + 7)
+    a = k["ashtakavarga"]["analysis"]
+    assert "Ashtakavarga reading" in html
+    assert ", ".join(map(str, a["strongest_houses"])) in html
+    for n in ("kendra", "trikona", "dusthana"):
+        assert f"<strong>{a['checks'][n + '_total']}</strong>" in html
     av = k["ashtakavarga"]
     assert f"<strong>{av['lagna_bav']['total']}</strong>" in html
     assert "Reduced Sarvashtakavarga" in html

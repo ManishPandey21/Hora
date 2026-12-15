@@ -192,7 +192,7 @@ def test_kundali_carries_the_new_systems():
     from tests.test_i18n import _req
     from app.main import compute_kundali
     k = compute_kundali(_req("en"))
-    assert set(k["dashas"]) == {"yogini", "ashtottari", "chara"}
+    assert set(k["dashas"]) == {"yogini", "ashtottari", "chara", "kalachakra"}
     assert k["dashas"]["yogini"]["start_lord"] == "Bhadrika"
     assert k["dashas"]["ashtottari"]["start_lord"] == "Mercury"
     assert k["dashas"]["chara"]["mahadashas"][0]["lord"] == "Scorpio"

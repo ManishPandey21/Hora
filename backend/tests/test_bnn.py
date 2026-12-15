@@ -88,7 +88,8 @@ def test_reference_transits(k):
     assert {"planet": "Venus", "relation": "trine"} in sat["activates"]
     assert {"planet": "Saturn", "relation": "7th"} in sat["activates"]
     first = t["upcoming"][0]
-    assert first == {"planet": "Jupiter", "date": "2027-01-24", "sign": "Cancer", "retrograde": True,
+    # Jupiter enters Cancer at 20:01 UTC on 24 Jan 2027, i.e. 01:31 IST on the 25th (birth-place calendar)
+    assert first == {"planet": "Jupiter", "date": "2027-01-25", "sign": "Cancer", "retrograde": True,
                      "activates": [{"planet": "Sun", "relation": "trine"}, {"planet": "Moon", "relation": "trine"},
                                    {"planet": "Mercury", "relation": "trine"}, {"planet": "Venus", "relation": "trine"}]}
     assert all(u["planet"] in ("Jupiter", "Saturn") for u in t["upcoming"])
