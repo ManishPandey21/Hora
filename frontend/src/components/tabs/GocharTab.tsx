@@ -4,6 +4,10 @@ import { Info, Check, X } from "lucide-react";
 import type { Kundali } from "@/lib/types";
 import { PLANET_COLOR } from "@/lib/astro";
 import { useT, type Translator } from "@/i18n";
+import { localWall } from "@/lib/birthZone";
+
+/** A birth-place calendar date from the engine, as the reader's format. */
+const day = (T: Translator, s: string) => T.date(localWall(s), { utc: true });
 
 const th = "border-b border-gold-pale/70 px-2.5 py-2 text-left text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/55";
 const pad = "px-2.5 py-1.5 tabular-nums";
@@ -50,7 +54,7 @@ function Table({ head, children }: { head: string[]; children: React.ReactNode }
 }
 
 const span = (T: Translator) => (w: { from: string | null; to: string | null }) =>
-  `${w.from ?? T.t("timing.gocharBeforeBirth")} → ${w.to ?? T.t("timing.gocharLater")}`;
+  `${w.from ? day(T, w.from) : T.t("timing.gocharBeforeBirth")} → ${w.to ? day(T, w.to) : T.t("timing.gocharLater")}`;
 
 export default function GocharTab({ k }: { k: Kundali }) {
   const T = useT();
@@ -70,7 +74,7 @@ export default function GocharTab({ k }: { k: Kundali }) {
   return (
     <div className="space-y-6">
       <div className="card p-5">
-        <h3 className="mb-1 font-serif text-lg text-indigo-night">{T.t("timing.gocharTitle", { date: g.as_of })}</h3>
+        <h3 className="mb-1 font-serif text-lg text-indigo-night">{T.t("timing.gocharTitle", { date: day(T, g.as_of) })}</h3>
         <p className="mb-3 text-xs text-indigo-ink/55">
           {T.t("timing.gocharIntro", { sign: T.term("sign", g.reference.moon_sign) })}
         </p>
@@ -141,7 +145,7 @@ export default function GocharTab({ k }: { k: Kundali }) {
                 <td className={`${td} whitespace-nowrap`}>{sp(w)}</td>
                 <td className={td}>
                   {w.phases.map((ph) => (
-                    <div key={ph.phase} className="whitespace-nowrap" title={T.term("label", ph.phase)}>{phaseShort(ph.phase)}: {ph.from} → {ph.to}</div>
+                    <div key={ph.phase} className="whitespace-nowrap" title={T.term("label", ph.phase)}>{phaseShort(ph.phase)}: {ph.from ? day(T, ph.from) : T.t("timing.gocharBeforeBirth")} → {ph.to ? day(T, ph.to) : T.t("timing.gocharLater")}</div>
                   ))}
                 </td>
               </tr>
@@ -167,7 +171,7 @@ export default function GocharTab({ k }: { k: Kundali }) {
           >
             {g.upcoming_ingresses.map((u, i) => (
               <tr key={i} className={row}>
-                <td className={`${td} whitespace-nowrap`}>{u.date}</td>
+                <td className={`${td} whitespace-nowrap`}>{day(T, u.date)}</td>
                 <td className={td}><PlanetName p={u.planet} /></td>
                 <td className={td}>{T.termLabel("sign", u.sign)}</td>
                 <td className={favCls(u.favourable_house)}>{u.house_from_moon}</td>

@@ -505,7 +505,42 @@ def _ashtakavarga(k: dict) -> str:
              f'</tr></thead><tbody>{prow}</tbody></table>'
              f'<p class="small">{L("av.pinda_note")}</p>')
     return (f'<div class="section page-break"><h2>{L("av.title")}</h2>'
-            f'<h3>{L("av.subtitle")}</h3>{grid}{reduced}{pinda}</div>')
+            f'<h3>{L("av.subtitle")}</h3>{grid}{reduced}{_av_reading(av.get("analysis"))}{pinda}</div>')
+
+
+_GRADE_COLOR = {"favourable": "#2f7d4f", "strong": "#2f7d4f", "weak": "#b4532a"}
+
+
+def _av_reading(a: dict | None) -> str:
+    """The engine's pre-judged Ashtakavarga reading: house lists, Purushartha totals,
+    the 11th/10th/12th checks and each planet's own BAV grade (values only)."""
+    if not a:
+        return ""
+    hs = lambda xs: ", ".join(str(int(x)) for x in xs) or "—"
+    grade = lambda g: (f'<span style="color:{_GRADE_COLOR.get(g, "inherit")}">'
+                       f'{_e(term("label", g).capitalize() if get_lang() == "en" else term("label", g))}</span>')
+    aims = {w: next((v for k, v in a["purushartha"].items() if k.startswith(w)), "—")
+            for w in ("Dharma", "Artha", "Kama", "Moksha")}
+    ck = a["checks"]
+    tick = lambda b: '<span style="color:#2f7d4f">✓</span>' if b else '<span style="color:#b4532a">✗</span>'
+    lists = (f'<p><strong>{L("av.strongest")}:</strong> {hs(a["strongest_houses"])} · '
+             f'<strong>{L("av.weakest")}:</strong> {hs(a["weakest_houses"])}<br>'
+             f'<strong>{L("av.favourable")}:</strong> {hs(a["favourable_houses"])} · '
+             f'<strong>{L("av.weak_list")}:</strong> {hs(a["weak_houses"])}</p>')
+    aim_row = "".join(f'<td>{L("av." + w.lower())}: <strong>{aims[w]}</strong></td>' for w in aims)
+    checks = " · ".join(
+        f'{L("av.exceeds", a=x, b=y)} {tick(ck.get(key))}'
+        for x, y, key in ((11, 10, "11th_exceeds_10th"), (10, 12, "10th_exceeds_12th"), (1, 12, "1st_exceeds_12th")))
+    totals = " · ".join(f'{L("av." + n)}: <strong>{ck[n + "_total"]}</strong>' for n in ("kendra", "trikona", "dusthana"))
+    prow = "".join(
+        f'<tr><td>{_P(p)}</td><td>{v["house"]}</td><td>{v["bindus_in_own_sign"]}</td>'
+        f'<td>{grade(v["grade"])}</td><td>{v["sav_of_house"]}</td></tr>'
+        for p, v in a["planets"].items())
+    return (f'<h3>{L("av.read")}</h3><p class="small">{L("av.read_note")}</p>{lists}'
+            f'<p><strong>{L("av.purushartha")}</strong></p><table class="data"><tbody><tr>{aim_row}</tr></tbody></table>'
+            f'<p><strong>{L("av.checks")}:</strong> {checks}<br>{totals}</p>'
+            f'<table class="data"><thead><tr>{_th("planet", "house")}<th>{L("av.col_own")}</th>'
+            f'<th>{L("av.col_grade")}</th><th>{L("av.col_sav")}</th></tr></thead><tbody>{prow}</tbody></table>')
 
 
 def _varshaphal(k: dict) -> str:
@@ -952,6 +987,18 @@ def _kp_lords(c: dict) -> str:
     return " → ".join(_e(_P(c[k])) for k in ("sign_lord", "star_lord", "sub_lord"))
 
 
+def _kp_house_sig(rows: list | None) -> str:
+    """KP house significators: for each house the planets at levels A (strongest) to D."""
+    if not rows:
+        return ""
+    ps = lambda xs: ", ".join(_e(_P(x)) for x in xs) or "—"
+    body = "".join(f'<tr><td><strong>{int(h["house"])}</strong></td>'
+                   + "".join(f'<td>{ps(h[lv])}</td>' for lv in "ABCD") + "</tr>" for h in rows)
+    return (f'<h3>{L("sp.kp.house_sig")}</h3><p class="small">{L("sp.kp.house_sig_note")}</p>'
+            f'<table class="data"><thead><tr>{_th("house")}<th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>'
+            f'<tbody>{body}</tbody></table>')
+
+
 def _kp(kp: dict | None) -> str:
     if not kp:
         return ""
@@ -992,7 +1039,8 @@ def _kp(kp: dict | None) -> str:
             f'<th>{L("sp.kp.sign_lord")} → {L("sp.kp.star_lord")} → {L("sp.kp.sub_lord")}</th>'
             '<th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>'
             f'<tbody>{prow}</tbody></table>'
-            f'<h3>{L("sp.kp.events")}</h3><p class="small">{L("sp.kp.events_note")}</p><p class="small"><em>{L("sp.kp.tested_note")}</em></p>'
+            + _kp_house_sig(kp.get("house_significators"))
+            + f'<h3>{L("sp.kp.events")}</h3><p class="small">{L("sp.kp.events_note")}</p><p class="small"><em>{L("sp.kp.tested_note")}</em></p>'
             f'<table class="data md"><thead><tr><th>{L("sp.kp.event")}</th><th>{L("sp.kp.houses")}</th>'
             f'<th>{L("sp.kp.chain")}</th><th>{L("sp.kp.verdict")}</th><th>{L("sp.kp.windows")}</th></tr></thead>'
             f'<tbody>{erow}</tbody></table>'

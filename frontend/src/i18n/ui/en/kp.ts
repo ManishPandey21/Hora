@@ -47,4 +47,7 @@ export const kp = {
   "kp.v.promised": "Promised",
   "kp.v.mixed": "Mixed",
   "kp.v.not_promised": "Not promised",
+  "kp.houseSig": "House significators",
+  "kp.houseSigNote": "Planets that signify each house, strongest level first. A: planets in the star of an occupant. B: the occupants. C: planets in the star of the house's owner. D: the owner. Rahu and Ketu also act for the lord of their sign and for the planets in the same sign.",
+  "kp.house": "House",
 } as const;

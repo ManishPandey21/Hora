@@ -119,11 +119,13 @@ def test_kp_page(k):
     set_lang("en")
     h = build_report_html(k, sections=["kp"])
     assert t("pdf.sp.kp.title") in h and t("pdf.sp.bnn.title") not in h
-    for key in ("pdf.sp.kp.cusps", "pdf.sp.kp.planets", "pdf.sp.kp.events", "pdf.sp.kp.tested_note", "pdf.sp.kp.ruling",
+    for key in ("pdf.sp.kp.cusps", "pdf.sp.kp.planets", "pdf.sp.kp.house_sig", "pdf.sp.kp.events", "pdf.sp.kp.tested_note", "pdf.sp.kp.ruling",
                 "pdf.sp.kp.ev.marriage", "pdf.sp.kp.ev.health_issue", "pdf.sp.kp.v.not_promised",
                 "pdf.sp.kp.v.promised"):
         assert t(key) in h
     assert "Scorpio" in h and "2027" in h                      # KP Lagna and a dasha window date
+    hs = k["kp"]["house_significators"]
+    assert len(hs) == 12 and h.count("<tr><td><strong>") >= 12  # one row per house
 
 
 def test_kp_page_when_unavailable_or_missing(k):

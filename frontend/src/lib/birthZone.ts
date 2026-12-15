@@ -44,3 +44,19 @@ export function birthWall(iso: string, z?: ZoneMeta): string {
 export function birthDay(iso: string, z?: ZoneMeta): string {
   return iso.includes("T") ? birthWall(iso, z).slice(0, 10) : iso.slice(0, 10);
 }
+
+/** A time the engine already gives on the birth place's clock ("YYYY-MM-DD",
+ *  "YYYY-MM-DD HH:MM:SS" or "YYYY-MM-DDTHH:MM:SS", no zone) in the same
+ *  "…Z" form as birthWall, without shifting it, for T.date(…, { utc: true }). */
+export function localWall(s: string): string {
+  const m = /^(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d(?::\d\d)?))?/.exec(s);
+  if (!m) return s;
+  const t = m[2] ? (m[2].length === 5 ? `${m[2]}:00` : m[2]) : "00:00:00";
+  return `${m[1]}T${t}Z`;
+}
+
+/** "HH:MM:SS" of a birth-place local time as the engine gives it ("" for a plain date). */
+export function localClock(s: string): string {
+  const m = /[ T](\d\d:\d\d(?::\d\d)?)/.exec(s);
+  return m ? m[1] : "";
+}
