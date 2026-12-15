@@ -18,6 +18,7 @@ quarter results).
 from __future__ import annotations
 
 from ..i18n import t, term, ordinal, month, planet as P
+from . import birthzone
 from . import constants as C
 
 DOSHA_PREFIXES = ("Kemadruma", "Mangal", "Grahan", "Pitru", "Debilitation")
@@ -63,6 +64,7 @@ def baadhaka(lagna_sign: int) -> str:
 
 # ------------------------------------------------------------------ seasons
 def _label_date(iso: str) -> str:
+    iso = birthzone.day(iso)
     return f"{month(int(iso[5:7]))} {iso[:4]}"
 
 
@@ -73,9 +75,10 @@ def next_season(planets: list[str], mahadashas: list[dict], asof: str) -> dict |
     fallback = None
     for md in mahadashas:
         for ad in md["antardashas"]:
-            if ad["end"][:10] <= asof:
+            if birthzone.day(ad["end"]) <= asof:
                 continue
-            row = {"md": md["lord"], "ad": ad["lord"], "from": ad["start"][:10], "to": ad["end"][:10]}
+            row = {"md": md["lord"], "ad": ad["lord"], "from": birthzone.day(ad["start"]),
+                   "to": birthzone.day(ad["end"])}
             if len(ps) > 1 and md["lord"] in ps and ad["lord"] in ps and md["lord"] != ad["lord"]:
                 return {**row, "pair": True,
                         "label": f"{P(md['lord'])}–{P(ad['lord'])}: {_label_date(ad['start'])}"}

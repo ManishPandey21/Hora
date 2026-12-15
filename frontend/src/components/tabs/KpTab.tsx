@@ -7,6 +7,7 @@ import type { UiKey } from "@/i18n/ui/en";
 import AiReading, { fetchReading, type AiState } from "@/components/AiReading";
 import { Fact, Switch, Table } from "./SpecializedTab";
 import { useT } from "@/i18n";
+import { birthWall } from "@/lib/birthZone";
 
 const td = "px-2.5 py-1.5 text-indigo-ink/80 tabular-nums";
 const row = "border-b border-gold-pale/40 last:border-0 even:bg-ivory-50/60";
@@ -174,7 +175,7 @@ function Ruling({ k, rp, onRefresh }: { k: Kundali; rp: KpRuling; onRefresh: (rp
   const P = (x: string) => T.term("planet", x);
   const chain = (c: KpRuling["asc"]) => `${P(c.sign_lord)} → ${P(c.star_lord)} → ${P(c.sub_lord)}`;
   // Shown in the chart's own time zone, like every other time in the app.
-  const local = new Date(Date.parse(rp.at) + k.meta.tz_offset_hours * 3600e3).toISOString();
+  const local = birthWall(rp.at, k.meta);
 
   async function refresh() {
     setBusy(true);

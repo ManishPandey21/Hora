@@ -5,6 +5,7 @@ import { Info } from "lucide-react";
 import type { Kundali, NarayanaDasa } from "@/lib/types";
 import { PLANET_COLOR } from "@/lib/astro";
 import { useT, type Translator } from "@/i18n";
+import { birthDay } from "@/lib/birthZone";
 
 const th = "border-b border-gold-pale/70 px-2.5 py-2 text-left text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/55";
 const pad = "px-2.5 py-1.5 tabular-nums";
@@ -63,10 +64,9 @@ function Flags({ f }: { f: string[] }) {
   );
 }
 
-const d = (iso: string) => iso.slice(0, 10);
-
 export default function JaiminiTab({ k }: { k: Kundali }) {
   const T = useT();
+  const d = (iso: string) => birthDay(iso, k.meta);
   const j = k.jaimini;
   const periods = j?.narayana_dasa.periods ?? [];
   const current = periods.findIndex((p) => p.is_current);

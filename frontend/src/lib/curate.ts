@@ -6,9 +6,11 @@
 
 import type { AssessedYoga, Kundali, DashaNode, Jaimini } from "@/lib/types";
 import { secondaryDashas } from "@/lib/secondaryDashas";
+import { birthDay, type ZoneMeta } from "@/lib/birthZone";
 
-/** "2025-02-21T03:10:00" -> "2025-02-21" (exact engine date, no rounding). */
-const day = (iso: string) => iso.slice(0, 10);
+/** An engine instant ("…T…Z") as the birth place's calendar date, the same day the
+ *  screen and the PDF show; a plain engine date passes through unchanged. */
+const day = (iso: string, z: ZoneMeta) => birthDay(iso, z);
 
 const VARGA_ROLES: Record<string, string> = {
   D2: "Hora — wealth",
@@ -39,8 +41,8 @@ function antardashas(k: Kundali, md: DashaNode) {
   return (md.antardashas ?? []).map((a) => ({
     mahadasha: md.lord,
     antardasha: a.lord,
-    from: day(a.start),
-    to: day(a.end),
+    from: day(a.start, k.meta),
+    to: day(a.end, k.meta),
     active: a.active,
     lord_link: lordLink(k, md.lord, a.lord),
   }));
@@ -65,19 +67,19 @@ function dashaBlock(k: Kundali) {
       mahadasha: k.dasha.active.mahadasha,
       antardasha: k.dasha.active.antardasha,
       pratyantardasha: k.dasha.active.pratyantardasha,
-      mahadasha_period: { from: day(active.start), to: day(active.end) },
+      mahadasha_period: { from: day(active.start, k.meta), to: day(active.end, k.meta) },
       antardasha_period:
         curAd >= 0 ? { from: ads[curAd].from, to: ads[curAd].to } : undefined,
       md_ad_link: curAd >= 0 ? ads[curAd].lord_link : undefined,
     },
     upcoming_antardashas: upcoming,
     next_mahadasha: next
-      ? { lord: next.lord, from: day(next.start), to: day(next.end) }
+      ? { lord: next.lord, from: day(next.start, k.meta), to: day(next.end, k.meta) }
       : undefined,
     mahadasha_sequence: mds.map((m) => ({
       lord: m.lord,
-      from: day(m.start),
-      to: day(m.end),
+      from: day(m.start, k.meta),
+      to: day(m.end, k.meta),
       active: m.active,
     })),
     antardashas_current_and_next_md: ads,
@@ -145,7 +147,7 @@ export function curateChart(k: Kundali) {
   );
 
   return {
-    current_date: k.meta.as_of ?? day(k.dasha.asof),
+    current_date: k.meta.as_of ?? day(k.dasha.asof, k.meta),
     rectified_birth_time: !!k.rectified,
     system: {
       ayanamsa: k.meta.ayanamsa,
@@ -266,8 +268,8 @@ export function curateChart(k: Kundali) {
         }
       : undefined,
     vimshottari_dasha: dashaBlock(k),
-    secondary_dashas: secondaryDashas(k.dashas, k.meta.birth_utc),
-    jaimini: k.jaimini ? jaiminiBlock(k.jaimini) : undefined,
+    secondary_dashas: secondaryDashas(k.dashas, k.meta.birth_utc, k.meta),
+    jaimini: k.jaimini ? jaiminiBlock(k.jaimini, k.meta) : undefined,
   };
 }
 
@@ -333,13 +335,13 @@ function yogaBlock(k: Kundali) {
 /** Jaimini tools (P.V.R. Narasimha Rao). Narayana Dasa from the running period
  *  on; earlier periods are dropped. The first period starts on the birth date,
  *  so any boundary equal to it is sent as "at birth", never as a date. */
-function jaiminiBlock(j: Jaimini) {
+function jaiminiBlock(j: Jaimini, z: ZoneMeta) {
   const strip = ({ sign_index: _s, ...rest }: { sign_index: number } & Record<string, unknown>) => rest;
   const periods = j.narayana_dasa.periods;
   const ci = periods.findIndex((p) => p.is_current);
   const keep = ci < 0 ? [] : periods.slice(ci);
   const birth = periods[0]?.start;
-  const from = (iso: string) => (iso === birth ? "at birth" : day(iso));
+  const from = (iso: string) => (iso === birth ? "at birth" : day(iso, z));
   return {
     note: j.note,
     chara_karakas: j.chara_karakas.map(({ symbol, karaka, planet, signifies }) => ({
@@ -367,16 +369,16 @@ function jaiminiBlock(j: Jaimini) {
             dasa: j.narayana_dasa.current.dasa,
             antardasha: j.narayana_dasa.current.antardasha,
             from: from(j.narayana_dasa.current.dasa_start),
-            to: day(j.narayana_dasa.current.dasa_end),
+            to: day(j.narayana_dasa.current.dasa_end, z),
           }
         : null,
       dashas: keep.map((p, i) => ({
         sign: p.sign, house_from_lagna: p.house_from_lagna, years: p.years, cycle: p.cycle,
-        from: from(p.start), to: day(p.end), flags: p.flags,
+        from: from(p.start), to: day(p.end, z), flags: p.flags,
         ...(i < 2
           ? {
               antardashas: p.antardashas.map((a) => ({
-                sign: a.sign, from: from(a.start), to: day(a.end), flags: a.flags,
+                sign: a.sign, from: from(a.start), to: day(a.end, z), flags: a.flags,
                 ...(a.is_current ? { current: true } : {}),
               })),
             }

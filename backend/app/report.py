@@ -13,6 +13,7 @@ import re
 from datetime import datetime
 
 from . import svg_charts
+from .engine import birthzone
 from .i18n import (get_lang, month, ordinal, planet as P, sign as S, t, term,
                    term_label, yoga_label)
 
@@ -162,8 +163,10 @@ def _date(d: datetime, with_time: bool = False, long_month: bool = False) -> str
 
 
 def _fmt_date(iso: str) -> str:
+    """A date for the reader: an instant ("…T…Z") on the birth place's calendar,
+    a plain date as it is."""
     try:
-        return _date(datetime.fromisoformat(iso.replace("Z", "")))
+        return _date(datetime.fromisoformat(birthzone.day(iso)))
     except Exception:
         return iso
 
@@ -658,14 +661,14 @@ def _jaimini(k: dict) -> str:
         return ', '.join(_flag(f) for f in fs) or '&ndash;'
     drow = "".join(
         f"<tr{_NOW if p['is_current'] else ''}><td>{_S(p['sign'])}{now if p['is_current'] else ''}</td>"
-        f"<td>{p['house_from_lagna']}</td><td>{p['years']}</td><td>{p['cycle']}</td><td>{p['start'][:10]}</td>"
-        f"<td>{p['end'][:10]}</td><td>{flags(p['flags'])}</td></tr>" for p in nd["periods"])
+        f"<td>{p['house_from_lagna']}</td><td>{p['years']}</td><td>{p['cycle']}</td><td>{birthzone.day(p['start'])}</td>"
+        f"<td>{birthzone.day(p['end'])}</td><td>{flags(p['flags'])}</td></tr>" for p in nd["periods"])
     cur = next((p for p in nd["periods"] if p["is_current"]), None)
     antar = ""
     if cur:
         arow2 = "".join(
             f"<tr{_NOW if a['is_current'] else ''}><td>{_S(a['sign'])}{now if a['is_current'] else ''}</td>"
-            f"<td>{a['start'][:10]}</td><td>{a['end'][:10]}</td><td>{flags(a['flags'])}</td></tr>"
+            f"<td>{birthzone.day(a['start'])}</td><td>{birthzone.day(a['end'])}</td><td>{flags(a['flags'])}</td></tr>"
             for a in cur["antardashas"])
         antar = (f'<h3>{L("jm.antar", sign=S(cur["sign"]))}</h3><table class="data"><thead><tr>'
                  f'{_th("sign", "from", "to", "flags")}</tr></thead><tbody>{arow2}</tbody></table>')
@@ -999,7 +1002,13 @@ SECTION_IDS: dict[str, list[str]] = {
 ALL_SECTIONS = frozenset(SECTION_IDS["core"] + SECTION_IDS["specialized"])
 
 
-def build_report_html(
+def build_report_html(kundali: dict, *args, **kwargs) -> str:
+    """Render the report with every date on the birth place's calendar."""
+    with birthzone.use(birthzone.from_meta(kundali.get("meta") or {})):
+        return _build_report_html(kundali, *args, **kwargs)
+
+
+def _build_report_html(
     kundali: dict, chart_style: str = "north", rectified: bool = False,
     predictions_markdown: str | None = None, remedies_markdown: str | None = None,
     varshaphal_markdown: str | None = None, sections: list[str] | None = None,

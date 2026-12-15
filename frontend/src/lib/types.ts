@@ -405,6 +405,8 @@ export interface Kundali {
     house_system: string;
     engine: string;
     as_of?: string;
+    /** IANA zone the chart's calendar dates are in (DST-aware); null/absent = fixed tz_offset_hours. */
+    timezone?: string | null;
     /** Language the engine sentences were built in. */
     lang?: string;
   };
@@ -452,6 +454,8 @@ export interface BirthInput {
   minute: number;
   second: number;
   tz_offset_hours: number;
+  /** IANA zone of the birth place; the engine gives calendar dates in it when it matches tz_offset_hours. */
+  timezone?: string;
   latitude: number;
   longitude: number;
   place_label: string;

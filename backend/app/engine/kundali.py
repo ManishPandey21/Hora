@@ -10,10 +10,22 @@ from datetime import datetime, timedelta, timezone
 from . import constants as C
 from . import specialized
 from . import kp_engine
+from . import birthzone
 from . import bnn, core, dignity, vargas, dasha, yogini, ashtottari, chara, kalachakra, yogas, functional, aspects, shadbala, ashtakavarga, varshaphal, gochar, jaimini, yoga_assess
 
 
-def build_kundali(
+def build_kundali(*, timezone_name: str | None = None, **kw) -> dict:
+    """Build the chart with every calendar date in the birth place's zone
+    (see birthzone.py); ``meta.timezone`` names the zone used, or is None for
+    the fixed ``tz_offset_hours``."""
+    zone = birthzone.resolve(kw["tz_offset_hours"], timezone_name, kw["birth_dt_utc"])
+    with birthzone.use(zone):
+        out = _build_kundali(**kw)
+    out["meta"]["timezone"] = zone.name
+    return out
+
+
+def _build_kundali(
     *,
     name: str,
     birth_dt_utc: datetime,
@@ -141,7 +153,7 @@ def build_kundali(
             "node_type": node_type,
             "house_system": "whole-sign",
             "engine": "Swiss Ephemeris (pyswisseph, Moshier)",
-            "as_of": as_of.date().isoformat(),
+            "as_of": birthzone.day(as_of),
         },
         "lagna": {
             "sign": ascendant.sign,
@@ -171,12 +183,12 @@ def build_kundali(
         "jaimini": jm,
     }
     out["yoga_assessment"] = yoga_assess.assess(out)
-    tz_shift = timedelta(hours=tz_offset_hours)
     out["bnn"] = bnn.compute_bnn(planets=planets_json,
                                  transits_now=transits["planets"] if transits else [],
                                  upcoming=transits["upcoming_ingresses"] if transits else [])
     out["specialized"] = specialized.compute_specialized(
-        birth_local=(birth_dt_utc + tz_shift).date(), asof_local=(as_of + tz_shift).date(),
+        birth_local=birthzone.current().local(birth_dt_utc).date(),
+        asof_local=birthzone.current().local(as_of).date(),
         lagna_sign=ascendant.sign_index, planets=planets_json, house_lords=house_lords,
         aspects=graha_drishti, sav_by_house=av["sav"]["by_house"] if av else None)
     out["kp"] = kp_engine.compute_kp(jd=jd, lat=lat, lon=lon, birth_dt_utc=birth_dt_utc,

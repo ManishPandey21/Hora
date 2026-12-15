@@ -89,6 +89,7 @@ def compute_kundali(req: KundaliRequest) -> dict:
             lat=req.latitude,
             lon=req.longitude,
             tz_offset_hours=req.tz_offset_hours,
+            timezone_name=req.timezone,
             place_label=req.place_label,
             ayanamsa=req.ayanamsa,
             node_type=req.node_type,

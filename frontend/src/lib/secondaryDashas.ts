@@ -2,14 +2,16 @@
 // Mahadasha/Antardasha and the next three Antardashas per system — selected,
 // never computed (zero-math rule). The full trees stay in the chart for the UI.
 import type { DashaNode, OtherDasha } from "./types";
+import { birthDay, type ZoneMeta } from "./birthZone.ts";
 
 type Systems = Partial<Record<"yogini" | "ashtottari" | "chara" | "kalachakra", OtherDasha>>;
 
 const UPCOMING = 3;
 
-function trim(d: OtherDasha, birthDay?: string) {
+function trim(d: OtherDasha, born?: string, zone?: ZoneMeta) {
+  // Dates are the birth place's calendar days, as on screen and in the PDF.
   // A period that starts at birth would leak the birth date to the LLM.
-  const day = (iso: string) => (birthDay && iso.slice(0, 10) === birthDay ? "birth" : iso.slice(0, 10));
+  const day = (iso: string) => (born && birthDay(iso, zone) === born ? "birth" : birthDay(iso, zone));
   const flat: { md: DashaNode; ad: DashaNode }[] = [];
   for (const md of d.mahadashas) for (const ad of md.antardashas ?? []) flat.push({ md, ad });
   const i = flat.findIndex((x) => x.md.active && x.ad.active);
@@ -48,13 +50,13 @@ function trim(d: OtherDasha, birthDay?: string) {
   };
 }
 
-export function secondaryDashas(s: Systems | undefined, birthUtc?: string) {
-  const birthDay = birthUtc?.slice(0, 10);
+export function secondaryDashas(s: Systems | undefined, birthUtc?: string, zone?: ZoneMeta) {
+  const born = birthUtc ? birthDay(birthUtc, zone) : undefined;
   if (!s) return undefined;
   const out: Partial<Record<keyof Systems, ReturnType<typeof trim>>> = {};
   for (const key of ["yogini", "ashtottari", "chara", "kalachakra"] as const) {
     const d = s[key];
-    if (d) out[key] = trim(d, birthDay);
+    if (d) out[key] = trim(d, born, zone);
   }
   return out;
 }

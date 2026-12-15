@@ -109,7 +109,7 @@ def test_bnn_page_marks_retrograde_returns_and_hides_empty_transits(k):
     from app.report import _bnn
     set_lang("en")
     h = _bnn(k["bnn"])
-    row = h[h.index("24 Jan 2027"):][:300]
+    row = h[h.index("25 Jan 2027"):][:300]                 # 24 Jan 20:01 UTC = 25 Jan in IST
     assert t("pdf.sp.bnn.retro") in row                     # Jupiter moving back into Cancer
     empty = dict(k["bnn"], transits={"current": [], "upcoming": []})
     assert t("pdf.sp.bnn.transits") not in _bnn(empty)

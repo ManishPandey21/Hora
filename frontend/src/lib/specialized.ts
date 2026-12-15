@@ -1,6 +1,7 @@
 // Specialized systems (BCP, Sudarshana Chakra, Prashna): AI payloads, prompts and
 // small pure helpers. Kept free of "@/" runtime imports so node tests can load it.
 import type { Kundali, Prashna } from "./types";
+import { birthDay } from "./birthZone.ts";
 
 /** Report sections the PDF export can include, mirroring backend report.SECTION_IDS. */
 export const SECTION_GROUPS = {
@@ -132,7 +133,7 @@ export function curateKp(k: Kundali) {
     // Bhava and significations only: the sign, star and sub of every cusp and planet together
     // would pin down the birth minute.
     planets: kp.planets.map((p) => ({ planet: p.planet, bhava: p.house, signifies: p.signifies })),
-    ruling_planets: { cast_on: rp.at.slice(0, 10), day_lord: rp.day_lord, ascendant: rp.asc, moon: rp.moon, nodes_added: rp.nodes, planets: rp.planets },
+    ruling_planets: { cast_on: birthDay(rp.at, k.meta), day_lord: rp.day_lord, ascendant: rp.asc, moon: rp.moon, nodes_added: rp.nodes, planets: rp.planets },
     running_dasha: kp.dasha_now,
     consistency_notes: kp.notes ?? [],
   };
