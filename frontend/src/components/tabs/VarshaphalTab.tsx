@@ -6,6 +6,7 @@ import type { Kundali } from "@/lib/types";
 import { PLANET_COLOR } from "@/lib/astro";
 import { renderMarkdown } from "@/lib/markdown";
 import { useT } from "@/i18n";
+import { localClock, localWall } from "@/lib/birthZone";
 
 const th = "border-b border-gold-pale/70 px-2.5 py-2 text-left text-[10px] font-semibold uppercase tracking-wide text-indigo-ink/55";
 const td = "px-2.5 py-1.5 text-indigo-ink/80 tabular-nums";
@@ -141,10 +142,10 @@ export default function VarshaphalTab({
         </p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Fact label={T.t("timing.varshaPravesh")}>
-            {v.pravesh_local}
+            {T.date(localWall(v.pravesh_local), { utc: true })}, {localClock(v.pravesh_local)}
             <div className="text-xs text-indigo-ink/55">
               {T.term("weekday", v.weekday)} · {v.day_birth ? T.t("timing.varshaDay") : T.t("timing.varshaNight")} ·{" "}
-              {T.t("timing.varshaNext", { date: v.next_pravesh_local.slice(0, 10) })}
+              {T.t("timing.varshaNext", { date: T.date(localWall(v.next_pravesh_local), { utc: true }) })}
             </div>
           </Fact>
           <Fact label={T.t("timing.varshaLagna")}>
@@ -222,8 +223,8 @@ export default function VarshaphalTab({
             {v.mudda_dasha.map((m, i) => (
               <tr key={i} className={`${row} ${m.current ? "!bg-amber-50 font-semibold" : ""}`}>
                 <td className={td}><PlanetName p={m.lord} />{m.current && <span className="ml-2 text-[10px] text-gold">{T.t("timing.varshaNow")}</span>}</td>
-                <td className={td}>{m.start}</td>
-                <td className={td}>{m.end}</td>
+                <td className={`${td} whitespace-nowrap`}>{T.date(localWall(m.start), { utc: true })}</td>
+                <td className={`${td} whitespace-nowrap`}>{T.date(localWall(m.end), { utc: true })}</td>
                 <td className={td}>{m.days.toFixed(1)}</td>
               </tr>
             ))}

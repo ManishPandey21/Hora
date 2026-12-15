@@ -227,16 +227,24 @@ export interface DashaNode {
   planet?: string;
   /** Chara dasha: 1 or 2. */
   cycle?: number;
+  /** Kalachakra: BPHS gati of the jump into this sign (Manduka, Markati, Simhavalokana). */
+  gati?: string | null;
 }
 
-/** Yogini, Ashtottari and Chara dashas: two levels (Mahadasha, Antardasha). */
+/** Yogini, Ashtottari, Chara and Kalachakra dashas: two levels (Mahadasha, Antardasha). */
 export interface OtherDasha {
-  system: "Yogini" | "Ashtottari" | "Chara";
+  system: "Yogini" | "Ashtottari" | "Chara" | "Kalachakra";
   kind: "yogini" | "planet" | "sign";
   start_lord: string;
   balance_years?: number;
   moon_nakshatra?: string;
   direction?: "forward" | "backward";
+  /** Kalachakra: the Moon's pada and its table (BPHS). */
+  moon_pada?: number;
+  group?: "savya" | "apasavya";
+  paramayus?: number;
+  deha?: string;
+  jeeva?: string;
   applicability?: { rahu_house_from_lagna_lord: number; rahu_in_lagna: boolean; met: boolean };
   applicable?: boolean;
   applicable_reason?: string;
@@ -397,6 +405,8 @@ export interface Kundali {
     house_system: string;
     engine: string;
     as_of?: string;
+    /** IANA zone the chart's calendar dates are in (DST-aware); null/absent = fixed tz_offset_hours. */
+    timezone?: string | null;
     /** Language the engine sentences were built in. */
     lang?: string;
   };
@@ -416,7 +426,7 @@ export interface Kundali {
   vargas: Record<string, VargaChart>;
   panchadha: Record<string, Record<string, string>>;
   dasha: DashaTree;
-  dashas?: { yogini: OtherDasha; ashtottari: OtherDasha; chara: OtherDasha };
+  dashas?: { yogini: OtherDasha; ashtottari: OtherDasha; chara: OtherDasha; kalachakra?: OtherDasha };
   yogas: Yoga[];
   functional?: Record<string, FunctionalNature>;
   aspects?: GrahaAspects;
@@ -444,6 +454,8 @@ export interface BirthInput {
   minute: number;
   second: number;
   tz_offset_hours: number;
+  /** IANA zone of the birth place; the engine gives calendar dates in it when it matches tz_offset_hours. */
+  timezone?: string;
   latitude: number;
   longitude: number;
   place_label: string;

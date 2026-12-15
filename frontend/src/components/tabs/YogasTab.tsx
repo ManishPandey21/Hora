@@ -5,6 +5,7 @@ import { Sparkles, AlertTriangle, ShieldCheck, CalendarClock, ChevronDown, Zap }
 import type { AssessedYoga, Band, Kundali } from "@/lib/types";
 import { PLANET_COLOR } from "@/lib/astro";
 import { useT } from "@/i18n";
+import { localWall } from "@/lib/birthZone";
 import type { UiKey } from "@/i18n/ui/en";
 
 const BAND_PILL: Record<Band, string> = {
@@ -78,7 +79,7 @@ function Season({ y, verb }: { y: AssessedYoga; verb: UiKey }) {
       </button>
       {open && (
         <div className="mt-1 rounded-md bg-ivory-50 px-2 py-1 text-indigo-ink/70">
-          {T.t("yogas.seasonPeriod", { md: T.term("planet", s.md), ad: T.term("planet", s.ad), from: s.from, to: s.to })}{" "}
+          {T.t("yogas.seasonPeriod", { md: T.term("planet", s.md), ad: T.term("planet", s.ad), from: T.date(localWall(s.from), { utc: true }), to: T.date(localWall(s.to), { utc: true }) })}{" "}
           {T.t(s.pair ? "yogas.seasonPair" : "yogas.seasonSingle")}
         </div>
       )}

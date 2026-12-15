@@ -5,15 +5,18 @@ import { ChevronRight, Dot } from "lucide-react";
 import type { DashaNode, DashaTree, OtherDasha } from "@/lib/types";
 import { PLANET_COLOR } from "@/lib/astro";
 import { useT, type Translator } from "@/i18n";
+import { birthWall, type ZoneMeta } from "@/lib/birthZone";
 
 type Kind = "planet" | "yogini" | "sign";
-type SystemId = "vimshottari" | "yogini" | "ashtottari" | "chara";
+type SystemId = "vimshottari" | "yogini" | "ashtottari" | "chara" | "kalachakra";
+type OtherId = Exclude<SystemId, "vimshottari">;
 
 const SYSTEM_NAME: Record<SystemId, string> = {
   vimshottari: "Vimshottari",
   yogini: "Yogini",
   ashtottari: "Ashtottari",
   chara: "Chara",
+  kalachakra: "Kalachakra",
 };
 
 function nodeName(T: Translator, kind: Kind, node: DashaNode): string {
@@ -31,7 +34,7 @@ function nodeColor(kind: Kind, node: DashaNode): string {
   return PLANET_COLOR[kind === "yogini" ? node.planet ?? "" : node.lord] ?? "#1e1b4b";
 }
 
-function PeriodRow({ node, depth, kind }: { node: DashaNode; depth: number; kind: Kind }) {
+function PeriodRow({ node, depth, kind, zone }: { node: DashaNode; depth: number; kind: Kind; zone?: ZoneMeta }) {
   const T = useT();
   const children = node.antardashas ?? node.pratyantardashas ?? [];
   const hasChildren = children.length > 0;
@@ -58,6 +61,9 @@ function PeriodRow({ node, depth, kind }: { node: DashaNode; depth: number; kind
         <span className={`font-medium ${node.active ? "text-indigo-night" : "text-indigo-ink/80"}`}>
           {nodeName(T, kind, node)}
         </span>
+        {depth === 0 && node.gati && (
+          <span className="text-[10px] text-indigo-ink/45">{T.term("kalachakra", node.gati)}</span>
+        )}
         {depth === 0 && node.cycle === 2 && (
           <span className="text-[10px] text-indigo-ink/45">{T.t("dashas.cycle2")}</span>
         )}
@@ -65,10 +71,10 @@ function PeriodRow({ node, depth, kind }: { node: DashaNode; depth: number; kind
           <span className="chip border-gold/40 bg-gold/15 text-[10px] text-gold">{T.t("overview.activeNow")}</span>
         )}
         <span className="ml-auto whitespace-nowrap text-xs tabular-nums text-indigo-ink/55">
-          {T.date(node.start)} – {T.date(node.end)}
+          {T.date(birthWall(node.start, zone), { utc: true })} – {T.date(birthWall(node.end, zone), { utc: true })}
         </span>
       </button>
-      {open && children.map((c, i) => <PeriodRow key={c.lord + i} node={c} depth={depth + 1} kind={kind} />)}
+      {open && children.map((c, i) => <PeriodRow key={c.lord + i} node={c} depth={depth + 1} kind={kind} zone={zone} />)}
     </div>
   );
 }
@@ -107,16 +113,34 @@ function otherNote(T: Translator, d: OtherDasha): string[] {
         : T.t("dashas.ashtottariUnmet"),
     ];
   }
+  if (d.system === "Kalachakra") {
+    return [T.t("dashas.kalachakraNote", {
+      nak: T.term("nakshatra", d.moon_nakshatra ?? ""),
+      pada: String(d.moon_pada ?? ""),
+      group: T.term("kalachakra", d.group === "apasavya" ? "Apasavya" : "Savya"),
+      years: String(d.paramayus ?? ""),
+      deha: T.term("sign", d.deha ?? ""),
+      jeeva: T.term("sign", d.jeeva ?? ""),
+      sign: T.term("sign", d.start_lord),
+      bal: years,
+    }), T.t("dashas.kalachakraGati")];
+  }
   return [T.t("dashas.charaNote", {
     sign: T.term("sign", d.start_lord),
     direction: T.t(d.direction === "backward" ? "dashas.backward" : "dashas.forward"),
   }), T.t("dashas.charaCoLord")];
 }
 
-export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?: Record<"yogini" | "ashtottari" | "chara", OtherDasha> }) {
+export default function DashaTab({ dasha, dashas, zone }: {
+  dasha: DashaTree;
+  dashas?: Partial<Record<OtherId, OtherDasha>>;
+  /** The chart's zone: every date is shown on the birth place's calendar. */
+  zone?: ZoneMeta;
+}) {
   const T = useT();
   const [system, setSystem] = useState<SystemId>("vimshottari");
-  const systems: SystemId[] = dashas ? ["vimshottari", "yogini", "ashtottari", "chara"] : ["vimshottari"];
+  // Charts saved before Kalachakra existed have no tree for it: offer only what is there.
+  const systems: SystemId[] = ["vimshottari", ...(["yogini", "ashtottari", "chara", "kalachakra"] as const).filter((s) => dashas?.[s])];
   const other = system !== "vimshottari" ? dashas?.[system] : undefined;
   const lvl = (x: string) => T.term("dasha_level", x);
 
@@ -168,7 +192,7 @@ export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?:
             </div>
             <div className="max-h-[560px] overflow-y-auto pr-1">
               {other.mahadashas.map((md, i) => (
-                <PeriodRow key={other.system + md.lord + i} node={md} depth={0} kind={other.kind} />
+                <PeriodRow key={other.system + md.lord + i} node={md} depth={0} kind={other.kind} zone={zone} />
               ))}
             </div>
           </div>
@@ -203,7 +227,7 @@ export default function DashaTab({ dasha, dashas }: { dasha: DashaTree; dashas?:
             </div>
             <div className="max-h-[560px] overflow-y-auto pr-1">
               {dasha.mahadashas.map((md, i) => (
-                <PeriodRow key={md.lord + i} node={md} depth={0} kind="planet" />
+                <PeriodRow key={md.lord + i} node={md} depth={0} kind="planet" zone={zone} />
               ))}
             </div>
           </div>

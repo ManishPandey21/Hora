@@ -13,6 +13,7 @@ import re
 from datetime import datetime
 
 from . import svg_charts
+from .engine import birthzone
 from .i18n import (get_lang, month, ordinal, planet as P, sign as S, t, term,
                    term_label, yoga_label)
 
@@ -48,8 +49,8 @@ hr { border: 0; border-top: 1px solid #e3d3a8; margin: 10px 0; }
 svg text { font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Bengali', 'Noto Sans Gujarati', sans-serif; }
 code { font-family: monospace; font-size: .9em; background: #f7f0de; padding: 0 2px; }
 .charts { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.chart { width: 46%; text-align: center; margin-bottom: 8px; }
-.chart svg { width: 230px; height: 230px; }
+.chart { width: 31%; text-align: center; margin-bottom: 8px; page-break-inside: avoid; }
+.chart svg { width: 190px; height: 190px; }
 .card { border: 1px solid #e3d6b3; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; page-break-inside: avoid; }
 .chip { display: inline-block; border-radius: 10px; padding: 1px 7px; font-size: 8.5px; font-family: 'DejaVu Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Bengali', 'Noto Sans Gujarati', sans-serif; border: 1px solid #ccc; margin-right: 3px; }
 .chip.ben { background:#eafaf1; color:#1f7a4d; border-color:#bfe6cf; }
@@ -161,9 +162,19 @@ def _date(d: datetime, with_time: bool = False, long_month: bool = False) -> str
     return out + (d.strftime(", %H:%M:%S") if with_time else "")
 
 
-def _fmt_date(iso: str) -> str:
+def _fmt_local(s: str) -> str:
+    """A birth-place wall-clock time from the engine ("YYYY-MM-DD HH:MM:SS") as a readable date and time."""
     try:
-        return _date(datetime.fromisoformat(iso.replace("Z", "")))
+        return _date(datetime.fromisoformat(s), with_time=True)
+    except Exception:
+        return s
+
+
+def _fmt_date(iso: str) -> str:
+    """A date for the reader: an instant ("…T…Z") on the birth place's calendar,
+    a plain date as it is."""
+    try:
+        return _date(datetime.fromisoformat(birthzone.day(iso)))
     except Exception:
         return iso
 
@@ -211,9 +222,11 @@ def _cover(k: dict, rectified: bool) -> str:
 def _charts(k: dict, style: str) -> str:
     charts = []
     charts.append(svg_charts.chart_svg(style, k["lagna"]["sign_index"], svg_charts.d1_placements(k), L("chart.D1")))
-    for v in ("D9", "D10", "D7"):
-        if k["vargas"].get(v):
-            charts.append(svg_charts.chart_svg(style, k["vargas"][v]["lagna_sign"], svg_charts.varga_placements(k, v), L("chart." + v)))
+    # Every divisional chart the engine computed, as on screen (D2, D4, D7, D9, D10, D24 by default).
+    extra = sorted((v for v in (k.get("vargas") or {}) if v != "D1"), key=lambda v: int(v[1:]))
+    for v in extra:
+        title = f'{v} · {term("varga", k["vargas"][v].get("name", v))}'
+        charts.append(svg_charts.chart_svg(style, k["vargas"][v]["lagna_sign"], svg_charts.varga_placements(k, v), title))
     return f'<div class="section page-break"><h2>{L("charts")}</h2><div class="charts">{"".join(charts)}</div></div>'
 
 
@@ -264,7 +277,7 @@ def _dasha_table(k: dict) -> str:
     <table class="data"><tbody>{''.join(rows)}</tbody></table></div>"""
 
 
-def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "chara")) -> str:
+def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "chara", "kalachakra")) -> str:
     ds = k.get("dashas")
     if not ds:
         return ""
@@ -295,6 +308,12 @@ def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "c
             note = L("dashas.ashtottari.note", lord=_e(P(d["start_lord"])), bal=format(d["balance_years"], ".2f"))
             note += " " + (L("dashas.ashtottari.met", house=ordinal(ap["rahu_house_from_lagna_lord"]))
                            if ap["met"] else L("dashas.ashtottari.unmet"))
+        elif key == "kalachakra":
+            note = L("dashas.kalachakra.note", nak=_e(term("nakshatra", d["moon_nakshatra"])), pada=d["moon_pada"],
+                     group=_e(term("kalachakra", d["group"].capitalize())), years=d["paramayus"],
+                     deha=_e(term("sign", d["deha"])), jeeva=_e(term("sign", d["jeeva"])),
+                     sign=_e(term("sign", d["start_lord"])), bal=format(d["balance_years"], ".2f"))
+            note += " " + L("dashas.kalachakra.gati")
         else:
             note = L("dashas.chara.note", sign=_e(term("sign", d["start_lord"])),
                      direction=L("dashas." + d["direction"])) + " " + L("dashas.chara.colord")
@@ -306,6 +325,8 @@ def _more_dashas(k: dict, systems: tuple[str, ...] = ("yogini", "ashtottari", "c
             extra = f" · {_e(P(md['planet']))}" if kind == "yogini" else ""
             if md.get("cycle") == 2:
                 extra += f' <span class="muted">({L("dashas.cycle2")})</span>'
+            if md.get("gati"):
+                extra += f' <span class="muted">({_e(term("kalachakra", md["gati"]))})</span>'
             rows.append(f'<tr><td>{name(kind, md["lord"])}{extra}{star}</td><td>{_e(_fmt_date(md["start"]))}</td>'
                         f'<td>{_e(_fmt_date(md["end"]))}</td><td>{_e(format(md["years"], "g"))}</td></tr>')
         title = L("dashas.system", system=_e(term("dasha_system", d["system"])))
@@ -337,7 +358,7 @@ def _yoga_card(y: dict, dosha: bool = False) -> str:
         s = y["season"]
         note = "" if s.get("pair") else L("one_planet_note")
         meta.append(L("peaks_in" if dosha else "activates_in", md=html.escape(P(s["md"])),
-                      ad=html.escape(P(s["ad"])), frm=s["from"], to=s["to"]) + note)
+                      ad=html.escape(P(s["ad"])), frm=_fmt_date(s["from"]), to=_fmt_date(s["to"])) + note)
     if y.get("reasons"):
         label = L("caveats") if y.get("band") == "Full" else L("softened_by")
         meta.append(f"{label}: " + html.escape("; ".join(y["reasons"])))
@@ -484,7 +505,42 @@ def _ashtakavarga(k: dict) -> str:
              f'</tr></thead><tbody>{prow}</tbody></table>'
              f'<p class="small">{L("av.pinda_note")}</p>')
     return (f'<div class="section page-break"><h2>{L("av.title")}</h2>'
-            f'<h3>{L("av.subtitle")}</h3>{grid}{reduced}{pinda}</div>')
+            f'<h3>{L("av.subtitle")}</h3>{grid}{reduced}{_av_reading(av.get("analysis"))}{pinda}</div>')
+
+
+_GRADE_COLOR = {"favourable": "#2f7d4f", "strong": "#2f7d4f", "weak": "#b4532a"}
+
+
+def _av_reading(a: dict | None) -> str:
+    """The engine's pre-judged Ashtakavarga reading: house lists, Purushartha totals,
+    the 11th/10th/12th checks and each planet's own BAV grade (values only)."""
+    if not a:
+        return ""
+    hs = lambda xs: ", ".join(str(int(x)) for x in xs) or "—"
+    grade = lambda g: (f'<span style="color:{_GRADE_COLOR.get(g, "inherit")}">'
+                       f'{_e(term("label", g).capitalize() if get_lang() == "en" else term("label", g))}</span>')
+    aims = {w: next((v for k, v in a["purushartha"].items() if k.startswith(w)), "—")
+            for w in ("Dharma", "Artha", "Kama", "Moksha")}
+    ck = a["checks"]
+    tick = lambda b: '<span style="color:#2f7d4f">✓</span>' if b else '<span style="color:#b4532a">✗</span>'
+    lists = (f'<p><strong>{L("av.strongest")}:</strong> {hs(a["strongest_houses"])} · '
+             f'<strong>{L("av.weakest")}:</strong> {hs(a["weakest_houses"])}<br>'
+             f'<strong>{L("av.favourable")}:</strong> {hs(a["favourable_houses"])} · '
+             f'<strong>{L("av.weak_list")}:</strong> {hs(a["weak_houses"])}</p>')
+    aim_row = "".join(f'<td>{L("av." + w.lower())}: <strong>{aims[w]}</strong></td>' for w in aims)
+    checks = " · ".join(
+        f'{L("av.exceeds", a=x, b=y)} {tick(ck.get(key))}'
+        for x, y, key in ((11, 10, "11th_exceeds_10th"), (10, 12, "10th_exceeds_12th"), (1, 12, "1st_exceeds_12th")))
+    totals = " · ".join(f'{L("av." + n)}: <strong>{ck[n + "_total"]}</strong>' for n in ("kendra", "trikona", "dusthana"))
+    prow = "".join(
+        f'<tr><td>{_P(p)}</td><td>{v["house"]}</td><td>{v["bindus_in_own_sign"]}</td>'
+        f'<td>{grade(v["grade"])}</td><td>{v["sav_of_house"]}</td></tr>'
+        for p, v in a["planets"].items())
+    return (f'<h3>{L("av.read")}</h3><p class="small">{L("av.read_note")}</p>{lists}'
+            f'<p><strong>{L("av.purushartha")}</strong></p><table class="data"><tbody><tr>{aim_row}</tr></tbody></table>'
+            f'<p><strong>{L("av.checks")}:</strong> {checks}<br>{totals}</p>'
+            f'<table class="data"><thead><tr>{_th("planet", "house")}<th>{L("av.col_own")}</th>'
+            f'<th>{L("av.col_grade")}</th><th>{L("av.col_sav")}</th></tr></thead><tbody>{prow}</tbody></table>')
 
 
 def _varshaphal(k: dict) -> str:
@@ -494,8 +550,8 @@ def _varshaphal(k: dict) -> str:
     vl, mu = v["varsha_lagna"], v["muntha"]
     facts = [
         (L("vp.year"), L("vp.year_val", n=v['year_number'], done=v['completed_years'])),
-        (L("vp.pravesh"), L("vp.pravesh_val", at=v['pravesh_local'], day=term("weekday", v['weekday']),
-                            dn=L("day" if v['day_birth'] else "night"), next=v['next_pravesh_local'])),
+        (L("vp.pravesh"), L("vp.pravesh_val", at=_fmt_local(v['pravesh_local']), day=term("weekday", v['weekday']),
+                            dn=L("day" if v['day_birth'] else "night"), next=_fmt_local(v['next_pravesh_local']))),
         (L("vp.lagna"), L("vp.lagna_val", sign=_S(vl['sign']), deg=format(vl['degree'], ".2f"),
                           nak=term("nakshatra", vl['nakshatra']), lord=P(vl['lord']))),
         (L("vp.muntha"), L("vp.muntha_val", sign=_S(mu['sign']), house=mu['house'],
@@ -528,8 +584,8 @@ def _varshaphal(k: dict) -> str:
             f'{_th("planet", "kshetra", "uchcha", "hadda", "drekkana", "navamsha", "total", "bala4", "class")}</tr></thead>'
             f'<tbody>{brow}</tbody></table>')
     mrow = "".join(
-        f"<tr{' style=\"background:#fbf3dc\"' if m['current'] else ''}><td>{_P(m['lord'])}</td><td>{m['start']}</td>"
-        f"<td>{m['end']}</td><td>{m['days']:.1f}</td></tr>" for m in v["mudda_dasha"])
+        f"<tr{' style=\"background:#fbf3dc\"' if m['current'] else ''}><td>{_P(m['lord'])}</td><td>{_fmt_date(m['start'])}</td>"
+        f"<td>{_fmt_date(m['end'])}</td><td>{m['days']:.1f}</td></tr>" for m in v["mudda_dasha"])
     mudda = (f'<h3>{L("vp.mudda")}</h3><table class="data"><thead><tr>{_th("lord", "from", "to", "days")}'
              f'</tr></thead><tbody>{mrow}</tbody></table>'
              f'<p class="small">{html.escape(v["conventions"])} {L("vp.tajika_note")}</p>')
@@ -561,15 +617,16 @@ def _gochar(k: dict) -> str:
     table = (f'<table class="data"><thead><tr>'
              f'{_th("planet", "transit", "from_moon", "from_lagna", "classical_vedha", "own_bav", "sav", "kakshya", "verdict")}</tr></thead>'
              f'<tbody>{"".join(rows)}</tbody></table>'
-             f'<p class="small">{L("gc.note", asof=g["as_of"], moon=S(ref["moon_sign"]), lagna=S(ref["lagna_sign"]))}</p>')
+             f'<p class="small">{L("gc.note", asof=_fmt_date(g["as_of"]), moon=S(ref["moon_sign"]), lagna=S(ref["lagna_sign"]))}</p>')
     sat = g["saturn"]
 
     def spans(ws: list[dict]) -> str:
-        return ", ".join(L("gc.span", frm=w['from'] or L('gc.before_birth'), to=w['to'] or L('gc.later'))
+        return ", ".join(L("gc.span", frm=_fmt_date(w['from']) if w['from'] else L('gc.before_birth'),
+                                to=_fmt_date(w['to']) if w['to'] else L('gc.later'))
                          + (f" <strong>{L('gc.now')}</strong>" if w["current"] else "") for w in ws) or _lab("none")
     sade_rows = "".join(
-        f"<tr><td>{w['from'] or '&ndash;'}</td><td>{w['to'] or '&ndash;'}</td><td>"
-        + "; ".join(f"{_lab(ph['phase'])}: " + L("gc.span", frm=ph['from'], to=ph['to']) for ph in w["phases"])
+        f"<tr><td>{_fmt_date(w['from']) if w['from'] else '&ndash;'}</td><td>{_fmt_date(w['to']) if w['to'] else '&ndash;'}</td><td>"
+        + "; ".join(f"{_lab(ph['phase'])}: " + L("gc.span", frm=_fmt_date(ph['from']), to=_fmt_date(ph['to'])) for ph in w["phases"])
         + f"</td><td>{L('gc.now_plain') if w['current'] else ''}</td></tr>" for w in sat["sade_sati"])
     saturn = (f'<h3>{L("gc.saturn")}</h3><p>'
               + L("gc.status", status=_lab(sat["status"]), house=sat["house_from_moon"]) + '</p>'
@@ -578,7 +635,7 @@ def _gochar(k: dict) -> str:
               f'<p class="small">{_lab("Kantaka (Ardhashtama) Shani")}: {spans(sat["kantaka_shani"])}. '
               f'{_lab("Ashtama Shani")}: {spans(sat["ashtama_shani"])}.</p>')
     up = "".join(
-        f"<tr><td>{u['date']}</td><td>{_P(u['planet'])}</td><td>{_S(u['sign'])}</td><td>{u['house_from_moon']}</td>"
+        f"<tr><td>{_fmt_date(u['date'])}</td><td>{_P(u['planet'])}</td><td>{_S(u['sign'])}</td><td>{u['house_from_moon']}</td>"
         f"<td>{_lab('favourable' if u['favourable_house'] else 'unfavourable')}</td>"
         f"<td>{u.get('bav_bindus', '&ndash;')}</td><td>{u['sav']}</td></tr>" for u in g["upcoming_ingresses"])
     upcoming = (f'<h3>{L("gc.upcoming")}</h3><table class="data"><thead><tr>'
@@ -638,7 +695,7 @@ def _jaimini(k: dict) -> str:
     lagnas = (f'<h3>{L("jm.lagnas")}</h3><table class="data"><thead><tr>{_th("lagna", "position", "house", "signifies")}'
               f'</tr></thead><tbody>{lrow}</tbody></table>'
               '<p class="small">' + L(
-                  "jm.sunrise", at=sl["sunrise_local"].replace("T", " "), sun=format(sl["sun_at_sunrise"], ".2f"),
+                  "jm.sunrise", at=_fmt_local(sl["sunrise_local"]), sun=format(sl["sun_at_sunrise"], ".2f"),
                   mins=format(sl["minutes_from_sunrise"], ".1f")) + '</p>'
               f'<p><strong>{L("jm.wealth")}</strong></p><ul>{ylist(y["wealth_HL"])}</ul>'
               f'<p><strong>{L("jm.power")}</strong></p><ul>{ylist(y["power_GL"])}</ul>'
@@ -650,14 +707,14 @@ def _jaimini(k: dict) -> str:
         return ', '.join(_flag(f) for f in fs) or '&ndash;'
     drow = "".join(
         f"<tr{_NOW if p['is_current'] else ''}><td>{_S(p['sign'])}{now if p['is_current'] else ''}</td>"
-        f"<td>{p['house_from_lagna']}</td><td>{p['years']}</td><td>{p['cycle']}</td><td>{p['start'][:10]}</td>"
-        f"<td>{p['end'][:10]}</td><td>{flags(p['flags'])}</td></tr>" for p in nd["periods"])
+        f"<td>{p['house_from_lagna']}</td><td>{p['years']}</td><td>{p['cycle']}</td><td>{_fmt_date(p['start'])}</td>"
+        f"<td>{_fmt_date(p['end'])}</td><td>{flags(p['flags'])}</td></tr>" for p in nd["periods"])
     cur = next((p for p in nd["periods"] if p["is_current"]), None)
     antar = ""
     if cur:
         arow2 = "".join(
             f"<tr{_NOW if a['is_current'] else ''}><td>{_S(a['sign'])}{now if a['is_current'] else ''}</td>"
-            f"<td>{a['start'][:10]}</td><td>{a['end'][:10]}</td><td>{flags(a['flags'])}</td></tr>"
+            f"<td>{_fmt_date(a['start'])}</td><td>{_fmt_date(a['end'])}</td><td>{flags(a['flags'])}</td></tr>"
             for a in cur["antardashas"])
         antar = (f'<h3>{L("jm.antar", sign=S(cur["sign"]))}</h3><table class="data"><thead><tr>'
                  f'{_th("sign", "from", "to", "flags")}</tr></thead><tbody>{arow2}</tbody></table>')
@@ -930,6 +987,18 @@ def _kp_lords(c: dict) -> str:
     return " → ".join(_e(_P(c[k])) for k in ("sign_lord", "star_lord", "sub_lord"))
 
 
+def _kp_house_sig(rows: list | None) -> str:
+    """KP house significators: for each house the planets at levels A (strongest) to D."""
+    if not rows:
+        return ""
+    ps = lambda xs: ", ".join(_e(_P(x)) for x in xs) or "—"
+    body = "".join(f'<tr><td><strong>{int(h["house"])}</strong></td>'
+                   + "".join(f'<td>{ps(h[lv])}</td>' for lv in "ABCD") + "</tr>" for h in rows)
+    return (f'<h3>{L("sp.kp.house_sig")}</h3><p class="small">{L("sp.kp.house_sig_note")}</p>'
+            f'<table class="data"><thead><tr>{_th("house")}<th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>'
+            f'<tbody>{body}</tbody></table>')
+
+
 def _kp(kp: dict | None) -> str:
     if not kp:
         return ""
@@ -970,7 +1039,8 @@ def _kp(kp: dict | None) -> str:
             f'<th>{L("sp.kp.sign_lord")} → {L("sp.kp.star_lord")} → {L("sp.kp.sub_lord")}</th>'
             '<th>A</th><th>B</th><th>C</th><th>D</th></tr></thead>'
             f'<tbody>{prow}</tbody></table>'
-            f'<h3>{L("sp.kp.events")}</h3><p class="small">{L("sp.kp.events_note")}</p><p class="small"><em>{L("sp.kp.tested_note")}</em></p>'
+            + _kp_house_sig(kp.get("house_significators"))
+            + f'<h3>{L("sp.kp.events")}</h3><p class="small">{L("sp.kp.events_note")}</p><p class="small"><em>{L("sp.kp.tested_note")}</em></p>'
             f'<table class="data md"><thead><tr><th>{L("sp.kp.event")}</th><th>{L("sp.kp.houses")}</th>'
             f'<th>{L("sp.kp.chain")}</th><th>{L("sp.kp.verdict")}</th><th>{L("sp.kp.windows")}</th></tr></thead>'
             f'<tbody>{erow}</tbody></table>'
@@ -984,14 +1054,20 @@ def _kp(kp: dict | None) -> str:
 
 
 SECTION_IDS: dict[str, list[str]] = {
-    "core": ["vimshottari", "yogini", "ashtottari", "chara", "yogas", "strength",
+    "core": ["vimshottari", "yogini", "ashtottari", "chara", "kalachakra", "yogas", "strength",
              "ashtakavarga", "varshaphal", "gochar", "jaimini", "predictions"],
     "specialized": ["bcp", "sudarshana", "bnn", "kp"],
 }
 ALL_SECTIONS = frozenset(SECTION_IDS["core"] + SECTION_IDS["specialized"])
 
 
-def build_report_html(
+def build_report_html(kundali: dict, *args, **kwargs) -> str:
+    """Render the report with every date on the birth place's calendar."""
+    with birthzone.use(birthzone.from_meta(kundali.get("meta") or {})):
+        return _build_report_html(kundali, *args, **kwargs)
+
+
+def _build_report_html(
     kundali: dict, chart_style: str = "north", rectified: bool = False,
     predictions_markdown: str | None = None, remedies_markdown: str | None = None,
     varshaphal_markdown: str | None = None, sections: list[str] | None = None,
@@ -1004,7 +1080,7 @@ def build_report_html(
     def on(sid: str, build) -> str:
         return build() if sid in want else ""
 
-    secondary = tuple(x for x in ("yogini", "ashtottari", "chara") if x in want)
+    secondary = tuple(x for x in ("yogini", "ashtottari", "chara", "kalachakra") if x in want)
     sp = kundali.get("specialized") or {}
     parts = [
         _cover(kundali, rectified),

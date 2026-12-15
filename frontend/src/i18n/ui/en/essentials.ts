@@ -24,4 +24,6 @@ export const essentials = {
   "dashas.backward": "backward",
   "dashas.charaCoLord": "Scorpio and Aquarius take the stronger of their two lords, chosen by P.V.R. Narasimha Rao's rules.",
   "dashas.cycle2": "2nd cycle",
+  "dashas.kalachakraNote": "BPHS (Santhanam). Moon in {nak}, pada {pada} ({group}, paramayus {years} years); Deha {deha}, Jeeva {jeeva}. Starts from {sign} with {bal} yrs left.",
+  "dashas.kalachakraGati": "A gati marks a jump between dasha signs; it is shown for its effects and does not change the period's length.",
 };

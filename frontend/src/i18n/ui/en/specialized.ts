@@ -121,6 +121,7 @@ export const specialized = {
   "sp.sec.yogini": "Yogini Dasha",
   "sp.sec.ashtottari": "Ashtottari Dasha",
   "sp.sec.chara": "Chara Dasha (Jaimini)",
+  "sp.sec.kalachakra": "Kalachakra Dasha (BPHS)",
   "sp.sec.yogas": "Yogas and doshas",
   "sp.sec.strength": "Shadbala and Bhava Bala",
   "sp.sec.ashtakavarga": "Ashtakavarga",
