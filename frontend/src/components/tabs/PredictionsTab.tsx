@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPath } from "@/lib/site";
 import { useState } from "react";
 import { Sparkles, BookOpen, Loader2, Info } from "lucide-react";
 import type { Kundali } from "@/lib/types";
@@ -27,7 +28,7 @@ export default function PredictionsTab({
     if (aiText || aiStatus === "loading") return;
     setAiStatus("loading");
     try {
-      const res = await fetch("/api/predict", {
+      const res = await fetch(apiPath("/api/predict"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kundali: k }),

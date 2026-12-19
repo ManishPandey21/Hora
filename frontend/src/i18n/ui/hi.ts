@@ -3,6 +3,9 @@ import type { UiKey } from "./en";
 export const hi: Record<UiKey, string> = {
   "common.appTitle": "ज्योतिष कुंडली",
   "common.tagline": "वैदिक जन्म कुंडली और पराशर (BPHS) फलादेश",
+  "common.vanshavali.nav": "वंशावली",
+  "common.vanshavali.back": "वंशावली पर लौटें",
+  "common.vanshavali.donate": "दान करें",
   "common.editDetails": "विवरण बदलें",
   "common.intro": "Swiss Ephemeris से गणना की गई उच्च-सटीकता वाली निरयण जन्म कुंडली, जिसका विश्लेषण शास्त्रीय {book} के आधार पर किया गया है। इसमें ग्रहों की सटीक स्थिति, नक्षत्र व पद, ग्रहों का बल-स्थान (गरिमा), वर्ग कुंडलियाँ, पूरी विंशोत्तरी दशा और पहचाने गए योग मिलते हैं — साथ ही केवल इन्हीं गणनाओं पर आधारित फलादेश।",
   "common.introBook": "बृहत् पराशर होरा शास्त्र",

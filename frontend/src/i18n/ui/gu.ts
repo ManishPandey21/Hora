@@ -3,6 +3,9 @@ import type { UiKey } from "./en";
 export const gu: Record<UiKey, string> = {
   "common.appTitle": "જ્યોતિષ કુંડળી",
   "common.tagline": "વૈદિક જન્મ કુંડળી અને પરાશર (BPHS) ફળકથન",
+  "common.vanshavali.nav": "વંશાવલી",
+  "common.vanshavali.back": "વંશાવલી પર પાછા",
+  "common.vanshavali.donate": "દાન કરો",
   "common.editDetails": "વિગતો બદલો",
   "common.intro": "Swiss Ephemeris વડે ગણેલી ઉચ્ચ ચોકસાઈવાળી નિરયન જન્મ કુંડળી, જેનું અર્થઘટન શાસ્ત્રીય {book}ના આધારે થયું છે. તેમાં ગ્રહોની ચોક્કસ સ્થિતિ, નક્ષત્ર અને ચરણ, ગ્રહોની ગરિમા, વર્ગ કુંડળીઓ, સંપૂર્ણ વિંશોત્તરી દશા અને ઓળખાયેલા યોગ મળે છે — સાથે જ ફક્ત આ ગણતરીઓ પર આધારિત ફળકથન.",
   "common.introBook": "બૃહત્ પરાશર હોરા શાસ્ત્ર",

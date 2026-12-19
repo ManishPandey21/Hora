@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPath } from "@/lib/site";
 import { useState } from "react";
 import {
   LayoutGrid, Clock, ScrollText, Sparkles, Download, Grid2x2, Diamond,
@@ -86,7 +87,7 @@ export default function Dashboard({
     const ask = (route: string, cached: string | null, save: (v: string) => void): Promise<string | undefined> =>
       cached
         ? Promise.resolve(cached)
-        : fetch(route, {
+        : fetch(apiPath(route), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ kundali: k }),
@@ -116,7 +117,7 @@ export default function Dashboard({
     setPdfLoading(true);
     try {
       const ai = await gatherAi(aiNeeds(sections));
-      const res = await fetch("/api/export-pdf", {
+      const res = await fetch(apiPath("/api/export-pdf"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

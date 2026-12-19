@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPath } from "@/lib/site";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CalendarDays, ChevronLeft, ChevronRight, FileDown, Loader2, Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
@@ -63,7 +64,7 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
     const base = { label: label || `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`, latitude, longitude, timezone: "", fallbackTz: tz_offset_hours };
     setPlace(base);
     setPlaceFromChart(true);
-    fetch(`/api/timezone?lat=${latitude}&lon=${longitude}`)
+    fetch(apiPath(`/api/timezone?lat=${latitude}&lon=${longitude}`))
       .then((r) => r.json())
       .then((d) => d.timezone && setPlace((cur) => (cur && cur.latitude === latitude && cur.longitude === longitude ? { ...cur, timezone: d.timezone } : cur)))
       .catch(() => {});
@@ -84,7 +85,7 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
     const id = ++requestId.current;
     setLoading(true);
     setError("");
-    fetch("/api/panchang", {
+    fetch(apiPath("/api/panchang"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ date, latitude: place.latitude, longitude: place.longitude, tz_offset_hours: tz,
@@ -113,7 +114,7 @@ export default function PanchangView({ kundali, onBusy }: { kundali: Kundali | n
     if (!p) return;
     setPdfLoading(true);
     try {
-      const res = await fetch("/api/export-panchang-pdf", {
+      const res = await fetch(apiPath("/api/export-panchang-pdf"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ panchang: { ...p, meta: { ...p.meta, lang: T.lang } } }),

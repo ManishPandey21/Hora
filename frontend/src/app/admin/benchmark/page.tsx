@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPath } from "@/lib/site";
 import { useEffect, useState } from "react";
 import {
   Beaker, ShieldCheck, Sparkles, Gauge, Loader2, CheckCircle2, XCircle,
@@ -57,7 +58,7 @@ function StatTile({ label, value }: { label: string; value: number }) {
 }
 
 async function call<T>(action: string, method: "GET" | "POST", body?: unknown): Promise<T> {
-  const res = await fetch(`/api/benchmark/${action}`, {
+  const res = await fetch(apiPath(`/api/benchmark/${action}`), {
     method,
     headers: { "Content-Type": "application/json" },
     ...(method === "POST" ? { body: JSON.stringify(body ?? {}) } : {}),

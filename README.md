@@ -233,6 +233,23 @@ docker compose up --build
 
 Without any LLM key the app runs fully on the deterministic rule-based layer.
 
+### Serving Hora as part of Vanshavali
+
+Hora is linked from Vanshavali's Jyotish page (vanshavali.app/jyotish, "Open Hora", set there by
+`VITE_HORA_URL`). Two build-time settings link it back. Next.js inlines `NEXT_PUBLIC_*` values
+into the bundle when it builds, so they go to `npm run build` (or `docker build --build-arg …`), not
+to `.env.local` at start-up:
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_VANSHAVALI_URL` | e.g. `https://vanshavali.app`. Shows a bar above the app with "Back to Vanshavali" and a **Donate** button that opens Vanshavali's support section (`/about#support`). Plain HTTPS without credentials only; unset or anything else hides the bar. Nothing typed into Hora goes with either link. |
+| `NEXT_PUBLIC_BASE_PATH` | The sub-path when Hora shares a domain with Vanshavali, e.g. `/hora` (then point `VITE_HORA_URL` at `https://vanshavali.app/hora/` and route `/hora/*` to this app). Leave empty on its own (sub)domain such as `hora.vanshavali.app`. Pages, assets and the app's `/api/*` calls all move under it. Not `/jyotish`: Vanshavali serves its own guide there. |
+
+```bash
+docker build --build-arg NEXT_PUBLIC_VANSHAVALI_URL=https://vanshavali.app \
+  --build-arg NEXT_PUBLIC_BASE_PATH=/hora -t hora-frontend ./frontend
+```
+
 ## The zero-math rule
 
 The LLM is **never** asked to compute positions from a birth date. The frontend

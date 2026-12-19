@@ -3,6 +3,9 @@ import type { UiKey } from "./en";
 export const bn: Record<UiKey, string> = {
   "common.appTitle": "জ্যোতিষ কুণ্ডলী",
   "common.tagline": "বৈদিক জন্মকুণ্ডলী ও পরাশর (BPHS) ফলাদেশ",
+  "common.vanshavali.nav": "বংশাবলী",
+  "common.vanshavali.back": "বংশাবলীতে ফিরুন",
+  "common.vanshavali.donate": "দান করুন",
   "common.editDetails": "বিবরণ সম্পাদনা",
   "common.intro": "Swiss Ephemeris দিয়ে গণনা করা উচ্চ-নির্ভুল নিরয়ণ জন্মকুণ্ডলী, যার ব্যাখ্যা করা হয়েছে শাস্ত্রীয় {book} অনুসারে। এতে পাবেন গ্রহের সঠিক অবস্থান, নক্ষত্র ও পাদ, গ্রহের মর্যাদা, বর্গ কুণ্ডলী, সম্পূর্ণ বিংশোত্তরী দশা এবং চিহ্নিত যোগ — সঙ্গে কেবল এই গণনার উপর ভিত্তি করে ফলাদেশ।",
   "common.introBook": "বৃহৎ পরাশর হোরা শাস্ত্র",

@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPath } from "@/lib/site";
 import { useState } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import type { Kp, KpRuling, Kundali } from "@/lib/types";
@@ -198,7 +199,7 @@ function Ruling({ k, rp, onRefresh }: { k: Kundali; rp: KpRuling; onRefresh: (rp
     setBusy(true);
     setErr(false);
     try {
-      const res = await fetch("/api/kp/ruling", {
+      const res = await fetch(apiPath("/api/kp/ruling"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ latitude: k.meta.latitude, longitude: k.meta.longitude, ayanamsa: k.meta.ayanamsa, node_type: k.meta.node_type }),
