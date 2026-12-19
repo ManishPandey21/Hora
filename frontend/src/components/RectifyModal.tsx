@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPath } from "@/lib/site";
 import { useState } from "react";
 import {
   X, Plus, Trash2, Clock, Loader2, Sparkles, CheckCircle2, Target, Info,
@@ -73,7 +74,7 @@ export default function RectifyModal({
     setLoading(true);
     setResult(null);
     try {
-      const res = await fetch("/api/rectify", {
+      const res = await fetch(apiPath("/api/rectify"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

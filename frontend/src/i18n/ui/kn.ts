@@ -4,6 +4,9 @@ export const kn: Record<UiKey, string> = {
   // common
   "common.appTitle": "ಜ್ಯೋತಿಷ ಕುಂಡಲಿ",
   "common.tagline": "ವೈದಿಕ ಜನ್ಮ ಕುಂಡಲಿ ಮತ್ತು ಪರಾಶರ (BPHS) ಫಲಾದೇಶ",
+  "common.vanshavali.nav": "ವಂಶಾವಳಿ",
+  "common.vanshavali.back": "ವಂಶಾವಳಿಗೆ ಹಿಂತಿರುಗಿ",
+  "common.vanshavali.donate": "ದೇಣಿಗೆ ನೀಡಿ",
   "common.editDetails": "ವಿವರ ಬದಲಿಸಿ",
   "common.intro": "Swiss Ephemeris ಬಳಸಿ ಲೆಕ್ಕಹಾಕಿದ ಅತ್ಯಂತ ನಿಖರವಾದ ನಿರಯಣ ಜನ್ಮ ಕುಂಡಲಿ; ಶಾಸ್ತ್ರೀಯ ಗ್ರಂಥ {book} ಆಧಾರದ ವಿಶ್ಲೇಷಣೆ. ನಿಖರ ಗ್ರಹಸ್ಥಿತಿಗಳು, ನಕ್ಷತ್ರ ಮತ್ತು ಪಾದಗಳು, ಗ್ರಹಬಲ ಸ್ಥಾನಗಳು, ವರ್ಗ ಕುಂಡಲಿಗಳು, ಸಂಪೂರ್ಣ ವಿಂಶೋತ್ತರಿ ದಶೆ ಮತ್ತು ಗುರುತಿಸಲಾದ ಯೋಗಗಳು ನಿಮಗೆ ಸಿಗುತ್ತವೆ — ಜೊತೆಗೆ ಈ ಲೆಕ್ಕಾಚಾರಗಳನ್ನೇ ಕಟ್ಟುನಿಟ್ಟಾಗಿ ಆಧರಿಸಿದ ಫಲಾದೇಶ.",
   "common.introBook": "ಬೃಹತ್ ಪರಾಶರ ಹೋರಾ ಶಾಸ್ತ್ರ",

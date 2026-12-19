@@ -2,6 +2,9 @@
 export const common = {
   "common.appTitle": "Jyotish Kundali",
   "common.tagline": "Vedic Birth Chart & Parashara (BPHS) Predictions",
+  "common.vanshavali.nav": "Vanshavali",
+  "common.vanshavali.back": "Back to Vanshavali",
+  "common.vanshavali.donate": "Donate",
   "common.editDetails": "Edit details",
   "common.intro": "A high-precision sidereal (Nirayana) birth chart computed with the Swiss Ephemeris and interpreted through the classical {book}. You get exact planetary positions, nakshatras & padas, dignities, divisional charts, the full Vimshottari Dasha and detected yogas — plus a reading grounded strictly in those calculations.",
   "common.introBook": "Brihat Parashara Hora Shastra",

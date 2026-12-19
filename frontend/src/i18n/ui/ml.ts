@@ -3,6 +3,9 @@ import type { UiKey } from "./en";
 export const ml: Record<UiKey, string> = {
   "common.appTitle": "ജ്യോതിഷ് കുണ്ഡലി",
   "common.tagline": "വൈദിക ജാതകവും പരാശര (BPHS) ഫലപ്രവചനവും",
+  "common.vanshavali.nav": "വംശാവലി",
+  "common.vanshavali.back": "വംശാവലിയിലേക്ക് മടങ്ങുക",
+  "common.vanshavali.donate": "സംഭാവന നൽകുക",
   "common.editDetails": "വിവരങ്ങൾ തിരുത്തുക",
   "common.intro": "Swiss Ephemeris ഉപയോഗിച്ച് ഗണിച്ച്, ശാസ്ത്രീയ ഗ്രന്ഥമായ {book} അടിസ്ഥാനമാക്കി വ്യാഖ്യാനിക്കുന്ന അതീവ കൃത്യതയുള്ള നിരയന ജാതകം. കൃത്യമായ ഗ്രഹസ്ഥിതികൾ, നക്ഷത്രങ്ങളും പാദങ്ങളും, സ്ഥാനമാനങ്ങൾ, വർഗചക്രങ്ങൾ, പൂർണ വിംശോത്തരി ദശ, കണ്ടെത്തിയ യോഗങ്ങൾ എന്നിവ ലഭിക്കും — ഒപ്പം ആ ഗണനകളിൽ മാത്രം അധിഷ്ഠിതമായ ഫലവിവരണവും.",
   "common.introBook": "ബൃഹത് പരാശര ഹോരാശാസ്ത്രം",

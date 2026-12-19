@@ -1,5 +1,6 @@
 "use client";
 
+import { apiPath } from "@/lib/site";
 import { useState } from "react";
 import Link from "next/link";
 import { Sun, Moon, Stars, Pencil, AlertCircle, Beaker, Languages } from "lucide-react";
@@ -39,7 +40,7 @@ export default function Home() {
       setLastInput(input);
     }
     try {
-      const res = await fetch("/api/kundali", {
+      const res = await fetch(apiPath("/api/kundali"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
