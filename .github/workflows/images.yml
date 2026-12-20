@@ -1,0 +1,54 @@
+# Publish Hora's container images for the Vanshavali pilot VM, where Hora is served at
+# hora.vanshavali.app (Vanshavali ADR-0042; its deploy/pilot/hora/compose.yml and
+# deploy/pilot/scripts/deploy-hora.sh run them).
+#
+#   ghcr.io/<owner>/hora-frontend:<commit SHA>
+#   ghcr.io/<owner>/hora-backend:<commit SHA>
+#
+# Built for the root of its own name: no NEXT_PUBLIC_BASE_PATH. Build arguments the Dockerfiles do
+# not declare are ignored, so this works with or without the subdomain build settings.
+# Deploying stays a deliberate step on the VM: deploy-hora.sh <commit SHA>.
+name: Images
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push (tag = commit SHA)
+        env:
+          VANSHAVALI_URL: ${{ vars.NEXT_PUBLIC_VANSHAVALI_URL }}
+        run: |
+          prefix="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}"
+          args=(--build-arg NEXT_PUBLIC_BASE_PATH=)
+          # Unset variable: the Dockerfile's own default return link applies.
+          [[ -n "$VANSHAVALI_URL" ]] && args+=(--build-arg "NEXT_PUBLIC_VANSHAVALI_URL=$VANSHAVALI_URL")
+          for svc in backend frontend; do
+            extra=()
+            [[ "$svc" == frontend ]] && extra=("${args[@]}")
+            docker build "${extra[@]}" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              -t "$prefix/hora-$svc:$GITHUB_SHA" "./$svc"
+            docker push "$prefix/hora-$svc:$GITHUB_SHA"
+          done
