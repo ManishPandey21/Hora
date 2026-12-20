@@ -1,21 +1,21 @@
-# ---- deps & build ----
-FROM node:20-slim AS builder
+FROM node:22-slim AS builder
 WORKDIR /app
-COPY package.json package-lock.json* ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
+ARG NEXT_PUBLIC_BASE_PATH=""
+ENV NEXT_PUBLIC_BASE_PATH=$NEXT_PUBLIC_BASE_PATH
+ARG NEXT_PUBLIC_VANSHAVALI_URL=https://vanshavali.app/jyotish
+ENV NEXT_PUBLIC_VANSHAVALI_URL=$NEXT_PUBLIC_VANSHAVALI_URL
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-# ---- runtime ----
-FROM node:20-slim AS runner
+FROM node:22-slim AS runner
 WORKDIR /app
-ENV NODE_ENV=production
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.mjs ./next.config.mjs
-
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
+USER node
 EXPOSE 3000
-ENV BACKEND_URL=http://backend:8000
-CMD ["npm", "run", "start", "--", "--port", "3000", "--hostname", "0.0.0.0"]
+CMD ["node", "server.js"]

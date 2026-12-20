@@ -1,0 +1,46 @@
+name: jyotish-20261216
+services:
+  backend:
+    build: ./backend
+    image: jyotish-backend:20261216-665c78d
+    restart: unless-stopped
+    user: "10001:10001"
+    environment:
+      HOME: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+      CORS_ORIGINS: https://vanshavali.app
+    mem_limit: 768m
+    cpus: 0.75
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_BASE_PATH: /jyotish/hora
+    image: jyotish-frontend:20261216-665c78d
+    restart: unless-stopped
+    ports: ["127.0.0.1:18086:3000"]
+    env_file: [/etc/jyotish/app.env]
+    environment:
+      BACKEND_URL: http://backend:8000
+      NEXT_PUBLIC_BASE_PATH: /jyotish/hora
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/jyotish/hora').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    mem_limit: 768m
+    cpus: 0.75
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}

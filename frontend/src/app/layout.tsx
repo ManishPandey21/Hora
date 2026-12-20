@@ -12,6 +12,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="font-sans antialiased">
+        {(process.env.NEXT_PUBLIC_VANSHAVALI_URL || process.env.NEXT_PUBLIC_BASE_PATH) && (
+          <nav aria-label="Vanshavali" className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-sm">
+            <a href={process.env.NEXT_PUBLIC_VANSHAVALI_URL || "/"} className="font-medium text-amber-900 hover:underline">← Vanshavali</a>
+          </nav>
+        )}
         <LanguageProvider>{children}</LanguageProvider>
       </body>
     </html>

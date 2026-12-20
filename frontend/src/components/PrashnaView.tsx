@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, HelpCircle, Loader2, Send } from "lucide-react";
 import PlaceSearch, { type Place } from "@/components/PlaceSearch";
@@ -50,7 +53,7 @@ export default function PrashnaView({ kundali, onBusy }: { kundali: Kundali | nu
     if (!kundali || place) return;
     const { latitude, longitude, place: label, tz_offset_hours } = kundali.meta;
     setPlace({ label: label || `${latitude.toFixed(2)}, ${longitude.toFixed(2)}`, latitude, longitude, timezone: "", fallbackTz: tz_offset_hours });
-    fetch(`/api/timezone?lat=${latitude}&lon=${longitude}`)
+    fetch(appPath(`/api/timezone?lat=${latitude}&lon=${longitude}`))
       .then((r) => r.json())
       .then((d) => d.timezone && setPlace((cur) => (cur && cur.latitude === latitude && cur.longitude === longitude ? { ...cur, timezone: d.timezone } : cur)))
       .catch(() => {});
@@ -71,7 +74,7 @@ export default function PrashnaView({ kundali, onBusy }: { kundali: Kundali | nu
     const tz = (place.timezone ? offsetAtInstant(place.timezone, now) : null)
       ?? offsetFor(place, placeNow(place.fallbackTz ?? 0, now).date);
     try {
-      const res = await fetch("/api/prashna", {
+      const res = await fetch(appPath("/api/prashna"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

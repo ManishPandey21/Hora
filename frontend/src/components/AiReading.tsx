@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { Info, Loader2, Sparkles } from "lucide-react";
 import { renderMarkdown } from "@/lib/markdown";
 import { useT } from "@/i18n";
@@ -13,7 +16,7 @@ export type AiState =
 /** POST to an AI route and map the reply onto an AiState. */
 export async function fetchReading(route: string, body: unknown): Promise<AiState> {
   try {
-    const res = await fetch(route, {
+    const res = await fetch(appPath(route), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),

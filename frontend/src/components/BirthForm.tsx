@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useEffect, useRef, useState } from "react";
 import { MapPin, ChevronDown, Settings2, Sparkles, Loader2, Search, Download, Upload } from "lucide-react";
 import type { BirthInput } from "@/lib/types";
@@ -75,7 +78,7 @@ export default function BirthForm({
     debounceRef.current = setTimeout(async () => {
       setSearching(true);
       try {
-        const res = await fetch(`/api/geocode?q=${encodeURIComponent(placeQuery)}`);
+        const res = await fetch(appPath(`/api/geocode?q=${encodeURIComponent(placeQuery)}`));
         const data = await res.json();
         setResults(data.results ?? []);
         setShowResults(true);

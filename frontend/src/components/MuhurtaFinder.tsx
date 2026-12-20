@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Info, Loader2, Search, XCircle } from "lucide-react";
 import type { Place } from "@/components/PlaceSearch";
@@ -63,7 +66,7 @@ export default function MuhurtaFinder({
         ...(activity === "travel" && direction ? { direction } : {}),
         ...(personal && natal ? natal : {}), // the natal Moon's two indices and the chart's ayanamsa, nothing else
       };
-      const res = await fetch("/api/muhurta", {
+      const res = await fetch(appPath("/api/muhurta"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

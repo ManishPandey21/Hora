@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useState } from "react";
 import Link from "next/link";
 import { Sun, Moon, Stars, Pencil, AlertCircle, Beaker, Languages } from "lucide-react";
@@ -39,7 +42,7 @@ export default function Home() {
       setLastInput(input);
     }
     try {
-      const res = await fetch("/api/kundali", {
+      const res = await fetch(appPath("/api/kundali"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
@@ -202,14 +205,14 @@ export default function Home() {
 
       <footer className="mt-12 border-t border-gold-pale/60 pt-5 text-center text-[11px] leading-relaxed text-indigo-ink/45 no-print">
         {T.t("common.footer")}
-        <span className="mt-2 block">
+        {!process.env.NEXT_PUBLIC_BASE_PATH && !process.env.NEXT_PUBLIC_VANSHAVALI_URL && <span className="mt-2 block">
           <Link
             href="/admin/benchmark"
             className="inline-flex items-center gap-1 text-indigo-ink/45 transition-colors hover:text-gold"
           >
             <Beaker size={11} /> {T.t("common.validation")}
           </Link>
-        </span>
+        </span>}
       </footer>
     </main>
   );

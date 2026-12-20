@@ -1,5 +1,8 @@
 "use client";
 
+import { appPath } from "@/lib/appPath";
+
+
 import { useState } from "react";
 import { Gem, Sparkles, BookOpen, HandCoins, AlertTriangle, Loader2, Info, ShieldCheck } from "lucide-react";
 import type { Kundali } from "@/lib/types";
@@ -41,7 +44,7 @@ export default function RemediesTab({
     if (aiText || aiStatus === "loading") return;
     setAiStatus("loading");
     try {
-      const res = await fetch("/api/remedies", {
+      const res = await fetch(appPath("/api/remedies"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ kundali: k }),
