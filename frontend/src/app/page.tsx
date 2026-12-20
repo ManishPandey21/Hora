@@ -205,7 +205,7 @@ export default function Home() {
 
       <footer className="mt-12 border-t border-gold-pale/60 pt-5 text-center text-[11px] leading-relaxed text-indigo-ink/45 no-print">
         {T.t("common.footer")}
-        {!process.env.NEXT_PUBLIC_BASE_PATH && <span className="mt-2 block">
+        {!process.env.NEXT_PUBLIC_BASE_PATH && !process.env.NEXT_PUBLIC_VANSHAVALI_URL && <span className="mt-2 block">
           <Link
             href="/admin/benchmark"
             className="inline-flex items-center gap-1 text-indigo-ink/45 transition-colors hover:text-gold"

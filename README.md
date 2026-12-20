@@ -314,3 +314,19 @@ every other step is fully offline and deterministic.
 Predictions describe classical Jyotisha tendencies and timing per *Brihat
 Parashara Hora Shastra*. They are offered for reflection and cultural interest,
 not as deterministic forecasts, and are not a substitute for professional advice.
+
+
+## Hora subdomain deployment
+
+The companion app is served at `https://hora.vanshavali.app/`. Build the frontend
+with an empty `NEXT_PUBLIC_BASE_PATH`; its default Docker build argument
+`NEXT_PUBLIC_VANSHAVALI_URL=https://vanshavali.app/jyotish` keeps the return link
+on both root and path deployments. An explicit empty return-URL argument disables
+that navigation for standalone installations.
+
+Expose only the Next.js frontend through the HTTPS reverse proxy; keep the engine
+on its private Docker network. Set its `CORS_ORIGINS` to the public app origin.
+Block `/admin` and `/api/benchmark` at the edge as on the previous path deployment.
+The public deployment hides the validation link when the return URL is configured.
+The old `/jyotish/hora` path redirects to the equivalent path on the subdomain.
+Birth details stay inside Hora; Vanshavali's link passes no person or tree data.
